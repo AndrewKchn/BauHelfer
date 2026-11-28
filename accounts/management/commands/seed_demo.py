@@ -1,7 +1,8 @@
-"""`manage.py seed_demo`: demo data for the defense and for mentors (#47).
+"""`manage.py seed_demo`: demo data for the defense and for docs/SCENARIO.md (#47, #49).
 
 Spec: docs/specs/demo-data.md. Deletes every account on @demo.example with everything that
-hangs on it, then creates 3 employers, 5 workers, open jobs ahead and done jobs with reviews.
+hangs on it, then creates 3 employers, 5 workers, open jobs ahead, done jobs with reviews and
+one job that is over but not marked done (#49).
 Run it again to reset the demo data; no other account is touched (D3).
 
 On the live site it runs from my computer with the production database address (D1):
@@ -278,6 +279,29 @@ DONE_JOBS = [
 ]
 
 
+# A job whose work is over but is not marked done yet (#49, R12, D18): part 2 of
+# docs/SCENARIO.md starts here. The crew is accepted and fills it, nobody has rated yet.
+READY_JOB = {
+    "employer": "thomas.berger",
+    "worker": "andrei.popescu",
+    "job_type": "debris_clearing",
+    "district": "pasing_obermenzing",
+    "original_language": "de",
+    "description": "Altes Gartenhaus abbauen und das Holz zum Container tragen.",
+}
+
+# Who to log in as for part 2 of docs/SCENARIO.md (R13, D19).
+SCENARIO = "docs/SCENARIO.md"
+
+EXPLANATION = f"""seed_demo fills the site with demo data, so it looks in use:
+  - {len(EMPLOYERS)} employers and {len(WORKERS)} workers, all on @{DOMAIN} (no email ever reaches them)
+  - {len(OPEN_JOBS)} open jobs in the coming week, {len(DONE_JOBS)} done jobs with reviews
+  - 1 job that is over but not marked done yet: for part 2 of {SCENARIO}
+It first deletes the old demo data (every account on @{DOMAIN}). No other account is
+touched. All demo accounts get the password you type now.
+"""
+
+
 def database_is_local():
     """True when the database runs on this computer, not on Supabase (D17)."""
     return connection.settings_dict["HOST"] in LOCAL_HOSTS
@@ -363,6 +387,8 @@ class Command(BaseCommand):
 
     @override
     def handle(self, *args, **options):
+        # What happens, before anything happens (#49, R13, D19).
+        self.stdout.write(EXPLANATION)
         # Asked without showing it, so it is not in the shell history either (D5).
         password = options["password"] or getpass.getpass(
             "Password for the demo accounts: "
@@ -380,6 +406,7 @@ class Command(BaseCommand):
             users = self.create_accounts(password)
             self.create_open_jobs(users)
             self.create_done_jobs(users)
+            self.create_ready_job(users)
 
         self.report(deleted, users)
 
@@ -476,6 +503,32 @@ class Command(BaseCommand):
                 self.review(application, employer, *data["for_workers"])
                 self.review(application, worker, *data["for_employer"])
 
+    def create_ready_job(self, users):
+        """The job of READY_JOB: yesterday, the crew accepted, not marked done (R12)."""
+        worker = users[READY_JOB["worker"]]
+        team = worker.worker_profile.team_size
+        job = Job.objects.create(
+            employer=users[READY_JOB["employer"]],
+            job_type=READY_JOB["job_type"],
+            district=READY_JOB["district"],
+            address=street_address(READY_JOB["district"]),
+            original_language=READY_JOB["original_language"],
+            description=READY_JOB["description"],
+            date=timezone.localdate() - DAY,  # over since yesterday evening
+            start_time=datetime.time(8, 0),
+            hours=6,
+            workers_needed=team,
+            hourly_rate=Decimal("17.00"),
+            status=Job.Status.FILLED,  # as accepting the whole crew leaves it
+        )
+        Application.objects.create(
+            job=job,
+            worker=worker,
+            workers_offered=team,
+            workers_accepted=team,
+            status=Application.Status.ACCEPTED,
+        )
+
     def review(self, application, author, rating, tags):
         """One side's review of the other; save() so a test can make it fail (AC8)."""
         Review.objects.create(
@@ -483,21 +536,28 @@ class Command(BaseCommand):
         )
 
     def report(self, deleted, users):
-        """What changed, the demo logins (not the password) and what to do next (R9)."""
+        """What changed, the demo logins (not the password) and what to do next (R9, R13)."""
         self.stdout.write(f"Deleted {deleted} old demo rows.")
         self.stdout.write(
-            f"Created {len(users)} demo accounts, {len(OPEN_JOBS)} open jobs and "
-            f"{len(DONE_JOBS)} done jobs with reviews."
+            f"Created {len(users)} demo accounts, {len(OPEN_JOBS)} open jobs, "
+            f"{len(DONE_JOBS)} done jobs with reviews and 1 job to mark done."
         )
         if not self.with_photos:
             self.stdout.write(
                 "Photos skipped: the database is not on this computer, and the files "
                 "would stay on this disk (D17). Add photos through the site."
             )
-        self.stdout.write("Demo logins (all with the password you gave):")
+        self.stdout.write("")
+        self.stdout.write("Demo accounts (password: the one you typed):")
         for user in users.values():
-            self.stdout.write(f"  {user.role:<9} {user.email}")
+            language = user.get_preferred_language_display()
+            self.stdout.write(
+                f"  {user.role:<9} {user.email:<34} {user.name:<18} {language}"
+            )
+        employer = users[READY_JOB["employer"]].email
+        worker = users[READY_JOB["worker"]].email
+        self.stdout.write("")
         self.stdout.write(
-            "Next: register an employer and a worker on the site and follow the "
-            "scenario of #49."
+            f"Next: follow {SCENARIO}. For part 2 log in as {employer} (employer) "
+            f"and {worker} (worker)."
         )
