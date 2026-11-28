@@ -1,6 +1,7 @@
 """Integration tests: the seed_demo command fills the database with demo data (#47).
 
-Spec: docs/specs/demo-data.md, R1-R9 and R11, acceptance criteria AC1, AC4-AC9, AC11 and AC12. The command runs
+Spec: docs/specs/demo-data.md, R1-R9 and R11-R13, acceptance criteria AC1, AC4-AC9 and
+AC11-AC14 (R12, R13, AC13, AC14 from #49). The command runs
 through call_command, as `manage.py seed_demo` does, on the test database. The footer line
 (R10, AC10) is in tests/test_base_layout.py.
 """
@@ -170,6 +171,49 @@ def test_report_lists_every_demo_login_but_not_the_password():
     for email in demo_users().values_list("email", flat=True):
         assert email in report.getvalue()
     assert PASSWORD not in report.getvalue()
+
+
+# Added in #49: the job for part 2 of docs/SCENARIO.md, the explanation (R12, R13)
+
+
+@pytest.mark.story(49)
+def test_seed_creates_a_job_that_is_over_and_can_be_marked_done():
+    """A demo employer can mark a job done right away: its work is over, nobody rated yet.
+
+    1. Run seed_demo
+    2. Expect: one demo job can be marked done (open or filled, a worker accepted, the work
+       over), and no review belongs to it yet
+    """
+    seed()
+
+    jobs = Job.objects.filter(employer__in=demo_users()).with_workers_found()
+    ready = [job for job in jobs if job.can_mark_done]
+    assert len(ready) == 1
+    assert not Review.objects.filter(application__job=ready[0]).exists()
+
+
+@pytest.mark.story(49)
+def test_seed_explains_itself_before_asking_for_the_password(monkeypatch):
+    """Before the password question the console says what the command deletes and makes.
+
+    1. Replace getpass.getpass with one that keeps what was printed so far
+    2. Run seed_demo without --password
+    3. Expect: by the time the password is asked for, the output already names the
+       @demo.example accounts it deletes and docs/SCENARIO.md
+    """
+    output = io.StringIO()
+    printed_before = []
+
+    def fake_getpass(prompt=""):
+        printed_before.append(output.getvalue())
+        return "typed-pass"
+
+    monkeypatch.setattr(getpass, "getpass", fake_getpass)
+
+    call_command("seed_demo", stdout=output)
+
+    assert "@demo.example" in printed_before[0]
+    assert "docs/SCENARIO.md" in printed_before[0]
 
 
 # What the command must not do (R7, R8, D9, D13; AC7, AC8)
