@@ -3326,3 +3326,63 @@ tested restore, HTTPS checked. Context: free tiers only (my decision in #5), 4 d
   dump command alone never showed.
 - What HSTS does that the http → https redirect cannot: the browser never sends the first
   plain http request.
+
+## 2026-11-29 · #49 End-to-end manual test scenario, fix bugs
+
+**Task given to AI:** write a full manual scenario (register an employer and a worker, post a
+job, apply, accept, chat, done, review) in two languages, that also works on localhost without
+keys, run it, and fix what it finds. Context: the defense is on 1 December, `seed_demo` (#47)
+gives the background data.
+
+**AI helped:**
+- Collected the real path from the code (URLs, emails, button labels in `locale/de`, form
+  fields in their order) and wrote `docs/SCENARIO.md`: a short story, part 1 (register →
+  chat), part 2 (done → reviews), a table of fields and values for every form.
+- Found that part 2 cannot be reached in one sitting: "Mark as done" appears only after the
+  work is over (`Job.can_mark_done`), and a job cannot be posted in the past.
+- Added a job that is over but not marked done to `seed_demo`, and the console explanation
+  before the password question (spec R12–R13, D18–D19): failing tests first, then the code;
+  7 of 7 mutations caught.
+- Checked that the local database was really the Docker one before emptying it.
+
+**AI failed:**
+- Its first draft used Russian button labels from memory; 4 of them were wrong (found when it
+  checked `locale/ru`). Later "Gefundene Helfer: 1 von 1" was wrong too, fixed after checking
+  the template.
+- Its first structure mixed three readers (mentors, the jury, the live demo) and repeated
+  README's setup in a "For mentors" section; I rejected it (see My part).
+- Its hero names (Thomas, Popescu) clashed with the `seed_demo` accounts; it noticed this
+  itself when reading the seed code.
+- It proposed moving the job's date in Django admin to reach part 2.
+- My localhost run found four gaps in its steps: no word that `seed_demo` needs a second
+  terminal, that "Job einstellen" is in the ☰ menu, that the part 2 job is in the "Besetzt"
+  tab, and that the card shows the job type, not the description.
+- It first put a real street with a house number in the example address; it replaced it
+  with "Musterstraße 1".
+
+**My part:**
+- I decided to run both walks myself, by hand: the demo must not break in front of the jury.
+- I chose to show part 2 on a prepared job instead of a "done at once" switch.
+- I rejected the "For mentors" section: the word "mentor" must not appear. The scenario is
+  like a portfolio for anyone interested, and it should first tell what happens, naturally;
+  setup belongs to README (#50), which will link to the scenario.
+- I changed the languages to German and English, the employer a German: mentors and the jury
+  do not read Russian.
+- I asked whether a story would look better than a list, then took the story: a story is
+  remembered better.
+- I asked for the worker to be a man (Mihai, not Ana): more realistic for a building site.
+- I called the admin date change a workaround and asked for part 2 on generated data
+  instead; then asked that `seed_demo` explain itself before the password and list the
+  accounts it made, because nothing explained it.
+- I asked for every form step as a table of fields and values in the hero's language, so it
+  is fast to fill, and for a note at the end of part 1 that a job can be marked done only
+  after its end date.
+- I put the defense-morning checklist into my private notes, not into the repo.
+- I had the local database emptied and walked everything on it as a new reader would, then
+  walked the live site after a backup (#46), with the old test data of my accounts removed
+  in admin, and checked the phone width, both themes and the language of every email.
+
+**Learned:**
+- Why a manual walk finds what E2E tests cannot: unclear steps, hidden menus, real emails
+  and the real translator.
+- How to get past a time-based rule with demo data instead of weakening the rule.
