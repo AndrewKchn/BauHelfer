@@ -43,6 +43,7 @@ is in the file docstring (`Unit tests:` …), not in the folder name.
 
 ```bash
 docker compose up -d                  # PostgreSQL; the tests create their own test database
+sudo apt install gettext              # once per machine, for the translation tests (macOS: brew install gettext)
 uv run playwright install chromium    # once per clone, for tests/e2e/
 uv run pytest                         # everything, E2E included (~30 s)
 uv run pytest accounts/tests/test_models.py              # one file
@@ -53,6 +54,19 @@ PWDEBUG=1 uv run pytest tests/e2e -k logs_out            # step through one test
 uv run pytest tests/e2e --tracing on                     # record every step, then:
 uv run playwright show-trace test-results/<test>/trace.zip   # replay it
 uv run pytest --cov                                      # with the coverage table
+uv run ruff check . && uv run ruff format .              # lint and format
+uv run pre-commit install                                # once per clone: ruff before every commit
+```
+
+gettext is a program, not a Python package, so `uv sync` cannot install it; the translation
+tests (`tests/test_translations.py`) use its `msgfmt` to check that every `.mo` matches its `.po`.
+
+To build the Allure report locally (needs Node.js; report settings are in `allurerc.json`):
+
+```bash
+gh issue list --state all --limit 300 --json number,title,milestone > stories.json  # optional: issue titles
+uv run pytest --alluredir=allure-results
+npx allure@3.20.0 generate allure-results && npx allure@3.20.0 open allure-report
 ```
 
 The Allure report of a pull request is only an artifact (GitHub Pages shows `main`). Opening
