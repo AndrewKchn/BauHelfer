@@ -124,7 +124,7 @@ sequenceDiagram
     participant TPL as Template
 
     B->>M: GET /jobs/42/
-    Note over M: session, language (cookie or browser;<br/>a logged-in user's profile wins), CSRF,<br/>user (guests too), onboarding: a user<br/>without a role is sent to choose one
+    Note over M: session, language (cookie or browser,<br/>a logged-in user's profile wins), CSRF,<br/>user (guests too), onboarding: a user<br/>without a role is sent to choose one
     M->>U: request
     U->>V: path "jobs/42/" → pk = 42
     V->>DB: Job + photos + the user's application
