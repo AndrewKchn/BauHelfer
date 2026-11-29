@@ -4,6 +4,59 @@ How AI (Claude Code) was used in this project: what was asked, what was decided 
 what I reviewed, changed or rejected. One entry per ticket (or per session if a ticket takes
 several). Entries are drafted with the `/ai-log` skill from the session and then edited by me.
 
+## Summary
+
+73 entries for 64 tickets, from 2 October to 29 November 2026.
+
+**How I worked with AI.** Claude Code wrote most of the code; I decided, reviewed and checked
+it. AI read the project rules ([CLAUDE.md](../CLAUDE.md)), the plan and the task board by
+itself. Every complex ticket went spec with options → my decision → failing tests → code
+([ADR-0008](adr/0008-spec-then-failing-tests.md)), and nothing was committed or pushed without
+my "yes".
+
+**Where AI failed most often** (only 8 entries, all early, say "nothing notable"):
+
+- **Tests that passed for the wrong reason** (~22 entries, the biggest group). #137: the log
+  format test passed without "ms", because `removesuffix` does nothing when the suffix is
+  missing. #35: 15 mutations first survived, e.g. a test looked for `Olga's chat`, which
+  Django escapes, so it could never fail.
+- **Phone layout that tests cannot see** (~15). #10: the header needed 460 px on a 360 px
+  screen. #28: tab tests passed in headless Chromium; I ran them `--headed` and found the bug.
+- **Outdated knowledge stated as fact** (~14). #4: `setup-uv@v10` does not exist. #31: DeepL
+  Free was suggested from memory; its terms allow keeping the texts and forbid personal data.
+- **A rule in the wrong place, a real-life case missed** (~10). #15: one minimum wage without
+  a date, so a job in 2027 would pass at the 2026 rate. #32: a job in a language outside our 7
+  would stay untranslated.
+- **Git and process slips** (~15). #124: undoing a mutation with `git checkout` wiped its own
+  uncommitted code. #28: five commits landed on local `main`.
+- **Docs not checked against the code** (~10). #98: a second, independent agent found 9 real
+  errors in the first one's docs draft. #49: four Russian button labels written from memory.
+
+**How the mistakes were caught:** breaking the code on purpose (mutation check, ~18 entries),
+my own question "why?" or "what if?" (~14), my check in the browser or on the phone (~13),
+screenshots (~11); CI alone found only 2.
+
+**What I changed or added myself:** rules from real life (#24 "Job filled" instead of
+"rejected": nobody refused those workers; #37 a filled job can be cancelled, with an email to
+every worker), cost on free plans (#35 an empty 204 instead of the whole page every 4 seconds),
+privacy (#11 no home district; #27 emails only to confirmed addresses), the UI after using it
+(#23 applications on the job page), and process ideas AI did not suggest: UI mockups in the
+repo (#122), a separate reviewer agent that sees only the result (#98).
+
+### Lessons learned
+
+1. **AI only knows what I give it.** The rules, the plan and a task board it reads by itself
+   made its work better than any long prompt.
+2. **Decide before the code.** A spec with options, then failing tests, then the code. When
+   code came first, the decisions were hidden in it.
+3. **Don't trust, check.** AI is sure of itself also when it is wrong. My question "why is the
+   minimum wage a constant?" found a bug for 2027; mutation checks found tests that tested
+   nothing.
+4. **Turn repeated work into skills.** `/ai-log` and `/sprint-docs` do the same steps the same
+   way every time.
+5. **Clear limits.** No commit, push or GitHub post without my "yes": I always know what is in
+   `main`.
+
 ## Entry format
 
 ```markdown
@@ -3386,3 +3439,80 @@ gives the background data.
 - Why a manual walk finds what E2E tests cannot: unclear steps, hidden menus, real emails
   and the real translator.
 - How to get past a time-based rule with demo data instead of weakening the rule.
+
+## 2026-11-30 · #50 Final docs: architecture diagram, ADRs, README, AI_LOG summary
+
+**Task given to AI:** finish the project docs for the defense: ~8 ADRs that sum up the big
+decisions and link down to the specs, architecture and data model diagrams, a README that a
+first-time visitor understands (six sections from the issue), and a summary of the AI_LOG with
+lessons learned. Context: issue #50 with the ADR candidates and the README sections, the
+comments addressed to #50 in "Docs sync — M8" (#100), my presentation (#51) for the lessons.
+
+**AI helped:**
+- Found the spec decisions behind each ADR candidate (406 decision titles extracted with grep)
+  and wrote 8 ADRs with an "Applied in" list of D-numbers; linked the PLAN Stack table to them.
+- Drew the diagrams in Mermaid from the real code: services, one request through Django, the
+  data model from `*/models.py`; checked every class, field and URL name it used.
+- Rewrote the README: what this is, "no account or key needed locally", the run steps, what
+  you should see, what is not built, where the decisions live; moved test details to
+  `docs/TESTING.md` so nothing is said twice.
+- Ran two agents: one that read all 3,400 lines of the AI_LOG and grouped the failures and
+  catches for the summary, one that reviewed the docs against the code without seeing its
+  conclusions.
+- Found the #100 comments addressed to the README and applied them (`seed_demo` step, the M8
+  polish, own domain), and listed the new docs in `CLAUDE.md`.
+
+**AI failed:**
+- The reviewer agent found four real errors in its docs: README said #41–#91 were "moved to
+  Stretch" (they are in M7); ADR-0003 said "0 €, no card" although Claude got a prepaid $5;
+  five `#decisions` anchors were broken (those specs have dated headings); `<pk>` in a Mermaid
+  label would vanish. Also: `shown_text()` drawn in the wrong app, the "Confirm email" step
+  missing, the Stack table still retelling the ADRs.
+- In the first README draft it wrote "M8 done" (#51 and #100 are open) and "Sign up" (the
+  button says "Register"); it found both itself before showing it.
+- Its fix after the review put a `;` into a Mermaid note, which ends the line: "One request
+  through Django" stopped rendering. I found it in the preview. It could not render Mermaid
+  itself (`mermaid-cli` was blocked), so the reviewer and it only read the diagrams.
+- The AI_LOG agent credited ADRs to me in #98; the log does not say so, it removed it.
+- For the app diagram it misread my request twice (an import graph, then file-level
+  variants) — see My part. In the side session: `translations` left outside the apps box, and
+  a reversed photo arrow that broke the layout.
+- When I said I still saw "VARIANT A", it first insisted the file had none; I was looking at
+  an old edit shown in the chat.
+
+**My part:**
+- I rejected both of its app-diagram variants (all five apps' files; one app's files) and
+  asked for the apps as boxes, like microservices inside Django. In a side session I made
+  "How the apps work together" (one box per app, URL prefixes from `config/urls.py`, no
+  templates or static, middleware and urls in one block, Supabase as one group) and checked
+  every layout in mermaid.live; I caught `translations` outside the box, PostgreSQL and
+  Supabase drawn apart, and `reviews` without a database arrow. I brought the "Inside an app"
+  diagram myself. The C4 and class diagrams stayed in the chat. I wanted to show that each app
+  owns its own part, like a microservice. But they all run in one process with one database
+  (a modular monolith), so there is no need to deploy each "microservice" on its own: one
+  deploy on one free Render server covers all five apps, and the apps call each other as plain
+  Python, not over the network.
+- I moved the admin account out of the run steps into "Optional": it is not needed to start
+  the site.
+- I asked to set the task board apart from the links: a section "How the work is organised"
+  (board, CLAUDE.md, AI_LOG, tests), separate from "Where the decisions live".
+- I removed gettext from "Before you start" (not needed to run the site), had the Tests
+  section cut down because it repeated `docs/TESTING.md`, and noticed that the gettext
+  install was easy to miss there.
+- I asked for an independent reviewer agent for the README and the docs.
+- I kept #41, #42, #44, #45, #91 in M7 instead of moving them to Stretch, as decided on
+  27 November: the board shows what was planned and not done. The README says "planned in M7,
+  not built".
+- I asked to cut the Stack table down to links to the ADRs.
+- I moved "What it does not do yet" to the end, before Status, although the issue lists it
+  among the first sections: first what is done and how it works, then what is not done.
+- I asked why `seed_demo` became step 7, and kept it there (one terminal, no second one).
+- The course name is the one from my presentation; the Status says honestly that M7 was not
+  built because I put the time into the defense.
+- I read every ADR and the AI_LOG summary before the commits and checked the diagrams in the
+  preview.
+
+**Learned:** the difference between an ADR and a spec decision: a spec decision belongs to one
+ticket, an ADR is one of the few decisions that are hard to undo, and it links down to the
+specs instead of copying them, so there is one source of truth. And how Django apps work
+together like services, but as a modular monolith: one process, one database, one deploy.
