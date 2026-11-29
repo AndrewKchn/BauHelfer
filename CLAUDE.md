@@ -62,6 +62,10 @@ Copy `.env.example` to `.env` before the first run.
   old one, change the version here and in `docs/PLAN.md`, rebuild CSS, run the tests.
 - `docs/PLAN.md` — plan; `docs/AI_LOG.md` — log of AI-assisted work; `docs/SECURITY.md` —
   what is protected, where, which tests check it, known limitations
+- `docs/adr/` — architecture decision records: the big decisions, each linking down to its spec
+  decisions; a changed one is superseded by a new record, never rewritten (#50);
+  `docs/ARCHITECTURE.md` — Mermaid diagrams of services, apps, one request, data model (#50);
+  `docs/SCENARIO.md` — the manual end-to-end scenario (#49)
 - Tests: `<app>/tests/` for one app's unit and integration tests; root `tests/` for checks
   that belong to no app (settings, layout, deploy) and `tests/e2e/` for Playwright
   (see `docs/TESTING.md`)

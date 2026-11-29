@@ -58,22 +58,21 @@ Supabase) are used only in production.
    ```
    `static/css/app.css` is not in git. While you change templates, keep it up to date in a
    second terminal: `uv run tailwindcss -i tailwind/input.css -o static/css/app.css --watch`.
-7. Start the development server and open http://127.0.0.1:8000:
+7. Optional, so the site looks in use: fill it with demo data. 3 employers and 5 workers on
+   `@demo.example` (no email ever reaches them), 8 open jobs with photos, 3 done jobs with
+   reviews. It asks for one password for all demo accounts and prints their logins at the end;
+   running it again resets them.
+   ```bash
+   uv run python manage.py seed_demo
+   ```
+8. Start the development server and open http://127.0.0.1:8000:
    ```bash
    uv run python manage.py runserver
    ```
 
-### Optional: demo data and an admin account
+### Optional: an admin account
 
-- **Demo data**, so the site looks in use: employers, workers, open jobs with photos and done
-  jobs with reviews, all on `@demo.example` (no email ever reaches them). It asks for one
-  password for all demo accounts; running it again resets them.
-  ```bash
-  uv run python manage.py seed_demo
-  ```
-  Then log in as e.g. `thomas.berger@demo.example` (employer) or `lukas.bauer@demo.example`
-  (worker) with that password.
-- **Admin account** for http://127.0.0.1:8000/admin/:
+- For http://127.0.0.1:8000/admin/:
   ```bash
   uv run python manage.py createsuperuser
   ```
@@ -84,9 +83,12 @@ Supabase) are used only in production.
 
 ## How to know it worked
 
-- http://127.0.0.1:8000 shows **"Jobs in Munich"** with a count ("0 open" on an empty database,
-  the demo jobs after `seed_demo`), the job filters and a language switcher. The page is in your
-  browser's language if it is one of the seven.
+- http://127.0.0.1:8000 shows **"Jobs in Munich"** with a count, the job filters and a language
+  switcher. The page is in your browser's language if it is one of the seven. On an empty
+  database it says "0 open"; after `seed_demo`, "8 open", with drawn photos on the cards.
+- **Ratings** (with the demo data): the employer card on a job page shows stars from the done
+  jobs. Log in as an employer with one of the printed logins and open a done job under
+  "My jobs": its workers' names lead to their pages with their ratings.
 - **Register** (top right): the confirmation email appears in the terminal where
   `runserver` runs. Open the link from it and press **Confirm email**; the site then asks whether
   you need workers or look for work, and shows the profile form for that role.
@@ -96,26 +98,6 @@ Supabase) are used only in production.
 
 The whole path, employer and worker on two phones, step by step:
 [docs/SCENARIO.md](docs/SCENARIO.md).
-
-## What it does not do yet
-
-Planned in [M7](https://github.com/AndrewKchn/BauHelfer/milestone/7), but not built: I put the
-time into the defense instead.
-
-- a map of the jobs and a "near me" filter (#41, #42)
-- deleting one's account and downloading one's data, as the GDPR asks (#44)
-- moderation: blocking a user, removing a job (#45)
-- limiting login attempts against password guessing (#91)
-
-Ideas for later, in [Stretch](https://github.com/AndrewKchn/BauHelfer/milestone/9):
-
-- Impressum and privacy policy pages (#43); until then the footer says the site holds test data
-  only
-- a real-time chat (#54; today the chat asks for new messages every 4 seconds) and crews with
-  their own members (#52; today a crew is one account with a team size)
-
-What is protected, how, and the known weak spots:
-[docs/SECURITY.md → Known limitations](docs/SECURITY.md#known-limitations).
 
 ## Where the decisions live
 
@@ -182,6 +164,31 @@ Test levels, more commands, what CI checks and how to build the test report loca
 
 What is protected and how, the known limitations and how to report a vulnerability:
 [docs/SECURITY.md](docs/SECURITY.md).
+
+## What it does not do yet
+
+Planned in [M7](https://github.com/AndrewKchn/BauHelfer/milestone/7), but not built: I put the
+time into the defense instead.
+
+- a map of the jobs and a "near me" filter (#41, #42)
+- deleting one's account and downloading one's data, as the GDPR asks (#44)
+- moderation: blocking a user, removing a job (#45)
+- limiting login attempts against password guessing (#91)
+
+Polish planned in [M8](https://github.com/AndrewKchn/BauHelfer/milestone/8), also left for
+later: a mobile and accessibility check (#48), own 404 and 500 pages (#132), a clearer test
+report (#121), tidier test comments (#133).
+
+Ideas for later, in [Stretch](https://github.com/AndrewKchn/BauHelfer/milestone/9):
+
+- an own domain instead of `bauhelfer.onrender.com` (the domain itself costs money)
+- Impressum and privacy policy pages (#43); until then the footer says the site holds test data
+  only
+- a real-time chat (#54; today the chat asks for new messages every 4 seconds) and crews with
+  their own members (#52; today a crew is one account with a team size)
+
+What is protected, how, and the known weak spots:
+[docs/SECURITY.md → Known limitations](docs/SECURITY.md#known-limitations).
 
 ## Status
 
