@@ -119,16 +119,18 @@ sequenceDiagram
     participant U as config/urls.py
     participant V as jobs.views.JobDetailView
     participant DB as Models / PostgreSQL
+    participant S as jobs/shown_text.py
     participant T as translations
     participant TPL as Template
 
     B->>M: GET /jobs/42/
-    Note over M: session, language (cookie, then profile),<br/>CSRF, login, onboarding: a user without<br/>a role is sent to choose one
+    Note over M: session, language (cookie or browser;<br/>a logged-in user's profile wins), CSRF,<br/>user (guests too), onboarding: a user<br/>without a role is sent to choose one
     M->>U: request
-    U->>V: path "jobs/<pk>/"
+    U->>V: path "jobs/42/" → pk = 42
     V->>DB: Job + photos + the user's application
     Note over V,DB: time-based states are properties,<br/>computed now (Job.accepts_applications)
-    V->>T: shown_text(): description in the reader's language
+    V->>S: description_for(): who sees which text
+    S->>T: translate(): description in the reader's language
     T->>DB: Translation by SHA-256 + language
     alt not cached
         T->>T: ask Claude (fake locally), save

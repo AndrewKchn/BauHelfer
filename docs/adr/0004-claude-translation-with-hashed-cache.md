@@ -12,7 +12,7 @@ The Claude API (`claude-haiku-5-5`) translates. The translator is a setting, lik
 `EMAIL_BACKEND`: a fake translator locally and in tests, so nothing leaves the computer.
 Translations are cached in the database under the SHA-256 of the text plus the target
 language; the source text itself is not stored there. Limits keep the cost down: 1000
-characters per text, 300 new translations a day, a spend limit in the Anthropic Console.
+characters per text at most (500 for an application message), 300 new translations a day, a spend limit in the Anthropic Console.
 
 ## Consequences
 - Each text is sent to Claude at most once per language.

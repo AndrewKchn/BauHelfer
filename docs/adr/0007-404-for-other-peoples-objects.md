@@ -8,7 +8,8 @@ says that object 42 exists and belongs to someone else.
 
 ## Decision
 A view looks objects up only among those the user may see (`get_queryset()` filtered by the
-user). Another person's job, application, chat or review is then simply not found: 404. A
+user). Editing or cancelling another employer's job, or opening another person's
+application, chat or review, then finds nothing: 404. (The job page itself is public.) A
 separate owner check with 403 is not used for objects. A **wrong role** for a whole page (a
 worker on an employer page) still gets 403: there is no object to hide.
 
@@ -18,8 +19,8 @@ worker on an employer page) still gets 403: there is no object to hide.
 - Each view needs a test that another user gets 404.
 
 ## Applied in
-- [job-form.md D2](../specs/job-form.md#decisions): another employer's job
+- [job-form.md D2](../specs/job-form.md): another employer's job
 - [applications-list.md D4](../specs/applications-list.md#decisions): another employer's worker page
 - [chat.md D4](../specs/chat.md#decisions): a chat for anyone but its two people
 - [reviews.md D10](../specs/reviews.md#decisions): a review that is not allowed
-- Exception: [worker-profile.md D7](../specs/worker-profile.md#decisions), [applications-list.md D10](../specs/applications-list.md#decisions): wrong role → 403
+- Exception: [worker-profile.md D7](../specs/worker-profile.md), [applications-list.md D10](../specs/applications-list.md#decisions): wrong role → 403

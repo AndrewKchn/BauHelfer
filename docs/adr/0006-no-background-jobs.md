@@ -20,7 +20,7 @@ request that causes them.
 - The request waits for an email or a translation; a failed email does not undo the action.
 
 ## Applied in
-- [job-list.md D2](../specs/job-list.md#decisions), [job-detail.md D2](../specs/job-detail.md#decisions): a started job is filtered, shown as "Past"
+- [job-list.md D2](../specs/job-list.md), [job-detail.md D2](../specs/job-detail.md): a started job is filtered, shown as "Past"
 - [contacts.md D4](../specs/contacts.md#decisions), [my-applications.md D6](../specs/my-applications.md#decisions): contacts and the "Past" tab
 - [reviews.md R6, D3](../specs/reviews.md#requirements): a review is visible after both sides or 14 days
 - [notifications.md D10, D11](../specs/notifications.md#decisions), [ai-translation.md D12](../specs/ai-translation.md#decisions): sent in the request, no queue
