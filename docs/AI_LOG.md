@@ -4,6 +4,59 @@ How AI (Claude Code) was used in this project: what was asked, what was decided 
 what I reviewed, changed or rejected. One entry per ticket (or per session if a ticket takes
 several). Entries are drafted with the `/ai-log` skill from the session and then edited by me.
 
+## Summary
+
+73 entries for 64 tickets, from 2 October to 29 November 2026.
+
+**How I worked with AI.** Claude Code wrote most of the code; I decided, reviewed and checked
+it. AI read the project rules ([CLAUDE.md](../CLAUDE.md)), the plan and the task board by
+itself. Every complex ticket went spec with options → my decision → failing tests → code
+([ADR-0008](adr/0008-spec-then-failing-tests.md)), and nothing was committed or pushed without
+my "yes".
+
+**Where AI failed most often** (only 8 entries, all early, say "nothing notable"):
+
+- **Tests that passed for the wrong reason** (~22 entries, the biggest group). #137: the log
+  format test passed without "ms", because `removesuffix` does nothing when the suffix is
+  missing. #35: 15 mutations first survived, e.g. a test looked for `Olga's chat`, which
+  Django escapes, so it could never fail.
+- **Phone layout that tests cannot see** (~15). #10: the header needed 460 px on a 360 px
+  screen. #28: tab tests passed in headless Chromium; I ran them `--headed` and found the bug.
+- **Outdated knowledge stated as fact** (~14). #4: `setup-uv@v10` does not exist. #31: DeepL
+  Free was suggested from memory; its terms allow keeping the texts and forbid personal data.
+- **A rule in the wrong place, a real-life case missed** (~10). #15: one minimum wage without
+  a date, so a job in 2027 would pass at the 2026 rate. #32: a job in a language outside our 7
+  would stay untranslated.
+- **Git and process slips** (~15). #124: undoing a mutation with `git checkout` wiped its own
+  uncommitted code. #28: five commits landed on local `main`.
+- **Docs not checked against the code** (~10). #98: a second, independent agent found 9 real
+  errors in the first one's docs draft. #49: four Russian button labels written from memory.
+
+**How the mistakes were caught:** breaking the code on purpose (mutation check, ~18 entries),
+my own question "why?" or "what if?" (~14), my check in the browser or on the phone (~13),
+screenshots (~11); CI alone found only 2.
+
+**What I changed or added myself:** rules from real life (#24 "Job filled" instead of
+"rejected": nobody refused those workers; #37 a filled job can be cancelled, with an email to
+every worker), cost on free plans (#35 an empty 204 instead of the whole page every 4 seconds),
+privacy (#11 no home district; #27 emails only to confirmed addresses), the UI after using it
+(#23 applications on the job page), and process ideas AI did not suggest: UI mockups in the
+repo (#122), a separate reviewer agent that sees only the result (#98).
+
+### Lessons learned
+
+1. **AI only knows what I give it.** The rules, the plan and a task board it reads by itself
+   made its work better than any long prompt.
+2. **Decide before the code.** A spec with options, then failing tests, then the code. When
+   code came first, the decisions were hidden in it.
+3. **Don't trust, check.** AI is sure of itself also when it is wrong. My question "why is the
+   minimum wage a constant?" found a bug for 2027; mutation checks found tests that tested
+   nothing.
+4. **Turn repeated work into skills.** `/ai-log` and `/sprint-docs` do the same steps the same
+   way every time.
+5. **Clear limits.** No commit, push or GitHub post without my "yes": I always know what is in
+   `main`.
+
 ## Entry format
 
 ```markdown
