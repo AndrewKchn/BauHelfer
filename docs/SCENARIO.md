@@ -213,4 +213,4 @@ confirmed address, so this part sends no emails.
 | Date | Where | Result | Bugs found (issue or commit) |
 |---|---|---|---|
 | 2026-11-28 | localhost, empty database | Parts 1 and 2 pass, and everything under "What else to look at" | None in the site. The scenario text was fixed: second terminal for `seed_demo`, the ☰ menu, field tables, tab "Besetzt" and the card names in part 2 |
-| | live site | | |
+| 2026-11-29 | live site, after a backup (#46); old test data of my accounts removed in admin | Parts 1 and 2 pass: real emails in Gmail, the real Claude translation | None |
