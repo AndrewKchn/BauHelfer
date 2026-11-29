@@ -66,11 +66,24 @@ R8. The command creates rows with the ORM and never calls `translate()`, so no t
 R9. At the end it prints what it deleted and created, the list of demo logins (addresses
     and roles, not the password), and the next step: register an employer and a worker
     through the site and follow the scenario of #49 (D15).
+    **Changed by #49 (R13, D19):** with names, languages and the part 2 pair.
 
 R11. When the database is on this computer (host `localhost`, `127.0.0.1` or empty), some open
      jobs get drawn photos (a coloured picture of a house, as in
      `tests/e2e/built_screenshots.py`), saved through `JobPhoto`, so thumbnails are made too.
      With any other host no photo is made, and the report says "Photos skipped" (D17).
+
+### Added in #49
+
+R12. One more job of the German employer (Thomas Berger), dated yesterday, whose work is over:
+     the Romanian crew (Andrei Popescu, 3 workers) is accepted and fills it, the job is not
+     marked done and has no reviews. Part 2 of `docs/SCENARIO.md` starts from it: log in
+     as the employer, mark it done, rate; log in as the worker, rate (D18).
+R13. Before anything else, also with `--password`, the command prints what it does: what it
+     creates, that it first deletes every account on `@demo.example` and nothing else, and
+     that the password typed now is for all demo accounts. Its report lists every demo
+     account with role, address, name and language, and names the two accounts for part 2
+     of `docs/SCENARIO.md` (D19).
 
 ### The footer
 
@@ -109,8 +122,12 @@ AC11. With the test database (localhost) some open demo jobs have photos whose i
       thumbnail files exist; with the host set to a Supabase address the jobs have no photos
       and the report says the photos were skipped (D17).
 AC12. The report of the command lists every demo address and not the password (R9, D12).
+AC13. After `seed_demo` there is a demo job the employer can mark done (`can_mark_done`), with
+      no reviews (R12).
+AC14. Without `--password`, the explanation of R13 is printed before the password is asked
+      for.
 
-Tests: `accounts/tests/test_seed_demo.py` (AC1, AC4-AC9, AC11, AC12) and
+Tests: `accounts/tests/test_seed_demo.py` (AC1, AC4-AC9, AC11-AC14) and
 `tests/test_base_layout.py` (AC10).
 
 ## Limitations
@@ -138,6 +155,7 @@ D3. **Running again deletes only the demo accounts and what hangs on them** (min
     2026-11-27). Rejected: wiping the whole database except the superuser (easy to delete
     something by mistake). Same idea as the local `[seed]` marker.
 D4. **The content of R3** (Claude's default, accepted 2026-11-27).
+    **Changed by #49 (D18):** one more job, over but not marked done.
 D5. **The password is an option or asked for, never in the repo** (Claude's default,
     accepted 2026-11-27). The repo is public: a password in the README would let anyone
     change the demo data before the defense.
@@ -186,3 +204,13 @@ D17. **Drawn photos, only into a local database** (mine, 2026-11-27; Claude's re
      so photos are made only when the database host is local. Rejected: no photos at all
      (D7, mentors see no photos); photos on the live site too (it needs the production
      settings, so every production secret on my computer).
+D18. **A job that is over but not marked done, for part 2 of the scenario** (mine,
+     2026-11-28, in #49). "Mark as done" appears only after the work is over, and a job can
+     only be posted for the future, so a reader cannot reach it with a job of their own
+     without waiting. Rejected: moving their job to yesterday in Django admin (a workaround,
+     not how the site is used); only looking at the reviews `seed_demo` already makes (nobody
+     marks done or writes a review by hand).
+D19. **The command explains itself in the console** (mine, 2026-11-28, in #49). Someone
+     running it for the first time does not know what it deletes and what the password is
+     for, and afterwards which account to log in with. Rejected: explaining it only in
+     `docs/SCENARIO.md` (the console is where the question comes up).
