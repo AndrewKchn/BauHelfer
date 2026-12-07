@@ -4,7 +4,9 @@ Ticket #32. Spec: docs/specs/job-translation.md, iteration 1 (R5-R9, D2, D3, D7-
 acceptance criteria AC3, AC4, AC5 (editing), AC7, AC8; iteration 2, "Show original"
 (R11, R12, D6), AC9-AC11. The Django test client runs no JavaScript: these tests check the
 HTML and the HTMX attributes, the click itself is for an E2E test (R13). Each test goes through the whole
-stack: middleware, URL, view, form, template and database. The translator is the small
+stack: middleware, URL, view, form, template and database. Since #171 a page calls the
+translator only with ?translate=1 (translation-loading.md R4, D8), so the tests of a
+translation open the page with it. The translator is the small
 class below, chosen through TRANSLATION_BACKEND; it records its calls, so nothing reaches
 the network.
 """
@@ -165,12 +167,12 @@ def test_new_description_gets_its_language_found(
 def test_new_description_forgets_the_old_translations(employer_client, job):
     """The old description's translations are deleted when the description changes (D12).
 
-    1. A Polish guest, in a browser of their own, opens the job: its German description
-       is translated and cached
+    1. A Polish guest, in a browser of their own, opens the job with ?translate=1 (#171):
+       its German description is translated and cached
     2. The employer sends the edit form with a new description
     3. Expect: no cached translation of the old description is left
     """
-    as_guest_in(Client(), "pl").get(detail_url(job))
+    as_guest_in(Client(), "pl").get(f"{detail_url(job)}?translate=1")
     assert Translation.objects.filter(source_hash=source_hash(GERMAN_TEXT)).exists()
 
     employer_client.post(
@@ -186,11 +188,11 @@ def test_new_description_forgets_the_old_translations(employer_client, job):
 def test_reader_in_another_language_gets_the_translation(client, job):
     """A Polish guest reads the German job in Polish, labelled as translated by AI.
 
-    1. As a guest with the Polish cookie, open the German job's page
+    1. As a guest with the Polish cookie, open the German job's page with ?translate=1
     2. Expect: the translation (the fake answer "pl: <text>") inside #description
     3. Expect: the label "Translated from German by AI" in Polish, with 文A
     """
-    response = as_guest_in(client, "pl").get(detail_url(job))
+    response = as_guest_in(client, "pl").get(f"{detail_url(job)}?translate=1")
 
     assertContains(response, 'id="description"')
     assertContains(response, f"pl: {GERMAN_TEXT}")
@@ -202,13 +204,13 @@ def test_unknown_language_is_labelled_without_a_name(client, job):
     """A job in a language not among our 7 says only "Translated by AI" (D3).
 
     1. Mark the job's language as unknown ("")
-    2. As a guest with the German cookie, open its page
+    2. As a guest with the German cookie, open its page with ?translate=1
     3. Expect: the translation into German and "Von KI übersetzt" (Translated by AI)
     """
     job.original_language = ""
     job.save()
 
-    response = as_guest_in(client, "de").get(detail_url(job))
+    response = as_guest_in(client, "de").get(f"{detail_url(job)}?translate=1")
 
     assertContains(response, f"de: {GERMAN_TEXT}")
     assertContains(response, "Von KI übersetzt")
@@ -249,13 +251,13 @@ def test_failed_translation_shows_the_original_and_says_so(client, job, settings
     """When the translation fails, the page shows the original and why (D10).
 
     1. The translator raises TranslationError
-    2. As a guest with the English cookie, open the German job's page
+    2. As a guest with the English cookie, open the German job's page with ?translate=1
     3. Expect: status 200, the original text, "Translation is not available right
        now.", and no "Translated from" label
     """
     settings.TRANSLATION_BACKEND = f"{__name__}.UnavailableBackend"
 
-    response = as_guest_in(client, "en").get(detail_url(job))
+    response = as_guest_in(client, "en").get(f"{detail_url(job)}?translate=1")
 
     assert response.status_code == 200
     assertContains(response, GERMAN_TEXT)
@@ -273,13 +275,14 @@ def test_translated_page_needs_one_more_query(
     """A cached translation costs one query more than the page of #19, photos or not.
 
     1. Give the job 0 or 3 photos
-    2. As a guest with the English cookie, open the page once: the translation is saved
-    3. Open it again and count the queries
+    2. As a guest with the English cookie, open the page once with ?translate=1: the
+       translation is saved
+    3. Open it again, without the flag, and count the queries
     4. Expect: 4 queries — the job, the photos, the employer's rating (#39) and the
        cached translation
     """
     add_photos(job, photos)
-    as_guest_in(client, "en").get(detail_url(job))
+    as_guest_in(client, "en").get(f"{detail_url(job)}?translate=1")
 
     with django_assert_num_queries(4):
         client.get(detail_url(job))
@@ -299,11 +302,11 @@ def htmx_link(url):
 def test_translation_offers_the_original(client, job):
     """A translated description has "Show original", a link HTMX turns into a swap.
 
-    1. As a guest with the English cookie, open the German job's page
+    1. As a guest with the English cookie, open the German job's page with ?translate=1
     2. Expect: "Show original" linking to the page with ?original=1, with hx-get to the
        same URL and hx-select / hx-target "#description", hx-swap "outerHTML"
     """
-    response = as_guest_in(client, "en").get(detail_url(job))
+    response = as_guest_in(client, "en").get(f"{detail_url(job)}?translate=1")
 
     assertContains(response, htmx_link(f"{detail_url(job)}?original=1"))
     assertContains(response, "Show original")
@@ -314,7 +317,7 @@ def test_original_offers_the_translation(client, job, recording):
 
     1. As a guest with the English cookie, open the German job's page with ?original=1
     2. Expect: the original text, no translation, "Original" and "Show translation"
-       linking to the page without the parameter, with the same HTMX attributes
+       linking to the page with ?translate=1 (#171, D8), with the same HTMX attributes
     3. Expect: no translator call
     """
     response = as_guest_in(client, "en").get(f"{detail_url(job)}?original=1")
@@ -323,7 +326,7 @@ def test_original_offers_the_translation(client, job, recording):
     assertNotContains(response, f"en: {GERMAN_TEXT}")
     assertContains(response, "Original")
     assertContains(response, "Show translation")
-    assertContains(response, htmx_link(detail_url(job)))
+    assertContains(response, htmx_link(f"{detail_url(job)}?translate=1"))
     assert recording.calls == []
 
 
@@ -332,14 +335,14 @@ def test_nothing_to_toggle_without_a_translation(client, job, settings):
 
     1. As a German guest, open the German job with ?original=1
     2. Expect: the original, no "Show translation", no "Show original"
-    3. With a failing translator, open it as an English guest
+    3. With a failing translator, open it as an English guest with ?translate=1
     4. Expect: "Translation is not available right now.", no "Show original"
     """
     response = as_guest_in(client, "de").get(f"{detail_url(job)}?original=1")
     assertNotContains(response, "hx-get")
 
     settings.TRANSLATION_BACKEND = f"{__name__}.UnavailableBackend"
-    response = as_guest_in(client, "en").get(detail_url(job))
+    response = as_guest_in(client, "en").get(f"{detail_url(job)}?translate=1")
     assertContains(response, "Translation is not available right now.")
     assertNotContains(response, "Show original")
 

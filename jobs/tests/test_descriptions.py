@@ -1,7 +1,8 @@
 """Unit tests: what the job page shows of a description, and forgetting its translations.
 
 Ticket #32. Spec: docs/specs/job-translation.md, iteration 1 (R6, R7, D7, D8, D10, D12),
-acceptance criteria AC5 (deleting) and AC6; iteration 2 (R12), AC10 and AC11. description_for() is called with a job and a
+acceptance criteria AC5 (deleting) and AC6; iteration 2 (R12), AC10 and AC11. Since #171
+the translator is asked only with `translate_now` (translation-loading.md R3, AC6). description_for() is called with a job and a
 language, without a request; its translations go through translate() and its cache
 (the database). The translators are the small classes below, chosen through
 TRANSLATION_BACKEND; nothing reaches the network.
@@ -63,10 +64,10 @@ def job():
 def test_another_language_gets_the_translation(job, recording):
     """A reader in another language gets the translation, labelled with its source.
 
-    1. Ask for the German job's description in Polish
+    1. Ask for the German job's description in Polish, with translate_now (#171)
     2. Expect: the translation, state "translated", from "de", one translator call
     """
-    result = description_for(job, "pl", is_owner=False)
+    result = description_for(job, "pl", is_owner=False, translate_now=True)
 
     assert result == ShownText(f"pl: {GERMAN_TEXT}", "translated", "de")
     assert recording.calls == [(GERMAN_TEXT, "pl")]
@@ -76,12 +77,12 @@ def test_unknown_source_language_is_translated_for_everyone(job, recording):
     """A description in a language not among our 7 is translated also for German (D3).
 
     1. Mark the job's language as unknown ("")
-    2. Ask for its description in German
+    2. Ask for its description in German, with translate_now (#171)
     3. Expect: the translation, state "translated", from ""
     """
     job.original_language = ""
 
-    result = description_for(job, "de", is_owner=False)
+    result = description_for(job, "de", is_owner=False, translate_now=True)
 
     assert result == ShownText(f"de: {GERMAN_TEXT}", "translated", "")
 
@@ -114,12 +115,12 @@ def test_failed_translation_shows_the_original(job, settings):
     """A translation that cannot be made gives the original, not labelled translated (D10).
 
     1. The translator raises TranslationError
-    2. Ask for the German job's description in Polish
+    2. Ask for the German job's description in Polish, with translate_now (#171)
     3. Expect: the original, state "unavailable"
     """
     settings.TRANSLATION_BACKEND = f"{__name__}.UnavailableBackend"
 
-    result = description_for(job, "pl", is_owner=False)
+    result = description_for(job, "pl", is_owner=False, translate_now=True)
 
     assert result == ShownText(GERMAN_TEXT, "unavailable", "de")
 
