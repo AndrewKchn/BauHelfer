@@ -12,7 +12,7 @@ from dataclasses import dataclass
 
 from django.utils.translation import gettext_lazy as _
 
-from translations.services import translate, translate_many
+from translations.services import cached_translations, translate, translate_many
 
 # One whole sentence per source language: a language name cannot be put into one sentence,
 # German says "aus dem Russischen", Russian "с немецкого" (D9). "" is a language not among
@@ -35,7 +35,8 @@ class ShownText:
 
     `state`: "translated"; "own" (the author reads their text, D7); "same" (written in the
     reader's language, D8); "unavailable" (the translation failed, the original, D10);
-    "original" (the reader asked for the original with "Show original", R12).
+    "original" (the reader asked for the original with "Show original", R12); "pending"
+    (not in the cache yet, the original while HTMX loads the translation, #171 R2).
     `from_language`: the language the text was written in, "" when unknown.
     Frozen: once the rule has decided, nobody changes the answer.
     """
@@ -57,7 +58,9 @@ def shown_text(
 
     `is_author`: the reader wrote it. `show_original`: the reader asked for the original.
     `translated`: a function giving the `Translated` of `text` in `reader_lang`; called
-    only when a translation is shown, so the other states cost no translator call.
+    only when a translation is shown, so the other states cost no translator call. It
+    gives None when the translation is not in the cache and the translator may not be
+    asked: the original, "pending" (#171, translation-loading.md R2, D3).
     """
     if is_author:
         return ShownText(text, "own", from_language)
@@ -66,22 +69,36 @@ def shown_text(
     if show_original:
         return ShownText(text, "original", from_language)
     result = translated()
+    if result is None:
+        return ShownText(text, "pending", from_language)
     if result.ok:
         return ShownText(result.text, "translated", from_language)
     return ShownText(text, "unavailable", from_language)
 
 
-def description_for(job, reader_lang, *, is_owner, show_original=False):
+def description_for(
+    job, reader_lang, *, is_owner, show_original=False, translate_now=False
+):
     """The description of `job` as a reader in `reader_lang` should see it (#32, R7, R12).
 
     `is_owner`: the reader is the job's employer, the author of the description.
+    `translate_now`: the translator may be asked (the page's ?translate=1, the request
+    HTMX makes after the page); otherwise only the cache is read, and a missing
+    translation is "pending" (#171, translation-loading.md R3, D6).
     """
+
+    def translated():
+        """The translation, from the translator if allowed, else only from the cache."""
+        if translate_now:
+            return translate(job.description, reader_lang)
+        return cached_translations([job.description], reader_lang).get(job.description)
+
     return shown_text(
         job.description,
         job.original_language,
         reader_lang,
         is_author=is_owner,
-        translated=lambda: translate(job.description, reader_lang),
+        translated=translated,
         show_original=show_original,
     )
 

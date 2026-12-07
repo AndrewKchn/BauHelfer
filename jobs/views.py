@@ -531,12 +531,15 @@ class JobDetailView(DetailView):
         show_address = is_owner or bool(application and application.shows_contacts)
         context["show_address"] = show_address
         # The original or the translation, by who reads in which language (#32, R7, R8);
-        # ?original=1 is the "Show original" link (R12).
+        # ?original=1 is the "Show original" link (R12). Without ?translate=1 only the
+        # cache is read, so the page never waits for Claude; the "Translating…" card then
+        # loads the page with it (#171, translation-loading.md R4, D1).
         context["description"] = description_for(
             job,
             translation.get_language(),
             is_owner=is_owner,
             show_original="original" in self.request.GET,
+            translate_now="translate" in self.request.GET,
         )
         # "Shown after the employer accepts you" only to someone who can still be accepted
         # (R6, D8): not to a rejected or cancelled worker, nor after the job.
