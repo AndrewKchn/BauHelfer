@@ -1,0 +1,168 @@
+# Spec: a missing translation loads after the page (#171)
+
+Status: **agreed for iteration 1**. I decided D1 on 2026-12-07. D2–D9 are Claude's
+defaults, which I accepted on 2026-12-07, before any tests.
+
+Marks: **(mine, date)** — my decision; **(Claude's default, accepted)** — Claude's default
+that I accepted; **(Claude's recommendation)** — what Claude advised where I chose
+otherwise.
+
+## Goal
+
+A translation is made inside the page's request (ADR-0006), so a reader whose language is
+not in the cache yet waits for Claude before the page opens: usually 1–2 seconds, up to
+about 20. After #171 a page never calls the translator: a text whose translation is cached
+is shown translated, as now; any other text is shown in the original with the line
+"Translating…", and HTMX loads its translation with a second request right after the page.
+
+This changes job-translation.md D4, where I dropped the "Translating…" note on 2026-11-10
+because it needed a second, HTMX-loaded request. Its "Revisit when users notice the wait"
+has come: I noticed the wait while recording the defense demo.
+
+Three iterations in one branch and one PR (D9):
+
+1. The job page: the description (`description_for()`).
+2. The employer's job page: the application messages (`messages_for()`).
+3. The chat and "Chats": the messages and the previews (`chat_messages_for()`,
+   `chat_previews_for()`), next to the 4-second polling.
+
+### Out of scope
+
+- The second request still waits for Claude, and a writer still waits for
+  `detect_language()` and the translation for the other side when sending. A real fix is a
+  task queue, which needs a worker process that Render's free plan does not have (ADR-0006).
+- Translating several texts at once in one Claude call.
+
+## Mockup (docs/mockups/job-detail.png, chat.png)
+
+| Mockup | App | Why |
+|---|---|---|
+| the translation with "文A Translated from German by AI · Show original" | the same when the translation is cached | — |
+| — | the original with "Translating…" for a moment, then the translation | D5 |
+
+## Layers
+
+| Layer | Iteration 1 changes |
+|---|---|
+| `translations/services.py` | `cached_translations()`: the cache only, never the translator (D2) |
+| `jobs/shown_text.py` | the state `pending` (D3); `description_for(..., translate_now=False)` |
+| `jobs/views.py` | `?translate=1` sets `translate_now` (D4) |
+| `templates/jobs/_job_description.html`, `_translation_label.html` | the pending card loads itself with HTMX (D1, D5, D6) |
+
+## Iteration 1: the job page
+
+### Requirements
+
+R1. `translations.services.cached_translations(texts, target_lang) -> {text: Translated}`:
+    the cached translations of `texts`, in one query, never calling the translator. A text
+    without a cached translation is not in the result. An empty text is in it as itself,
+    `ok` true, and an unknown `target_lang` raises `ValueError`, as in `translate()`.
+    `translate_many()` takes its cached part from it (D2).
+R2. `shown_text()`: `translated()` may return `None`, meaning "not in the cache, and the
+    translator may not be asked here"; the rule then gives the original with the state
+    `pending` (D3). The states `own`, `same` and `original` come first, as now, and never
+    become `pending`.
+R3. `description_for(job, reader_lang, *, is_owner, show_original=False,
+    translate_now=False)`: with `translate_now` false the translation comes only from
+    `cached_translations()`, so a missing one is `pending`; with `translate_now` true it
+    comes from `translate()`, as before #171, so the answer is never `pending`.
+R4. `JobDetailView` passes `translate_now="translate" in request.GET` (D4). `?original=1`
+    wins over it: the original, no translator call.
+R5. A `pending` description card shows the original text and, under it, the line
+    "Translating…" with daisyUI's small loading dots (D5). The card carries
+    `hx-get="<page>?translate=1" hx-trigger="load" hx-select="#description"
+    hx-swap="outerHTML"` and `aria-busy="true"`: HTMX fetches the page with the flag and
+    puts its description card in place of this one (D1, D6). Only the `pending` card has
+    `hx-trigger="load"`.
+R6. Without JavaScript the `pending` line also has a `<noscript>` link "Show translation"
+    to `<page>?translate=1` (D7).
+R7. "Show translation" in the `original` state links to `<page>?translate=1` (D8), so it
+    shows the translation in one request, also when it is not cached.
+R8. "Translating…" is translated into the 6 languages of `locale/`.
+
+### Acceptance criteria (→ tests)
+
+Unit:
+
+- AC1. `cached_translations()` gives the cached texts, leaves out the others, and never
+  calls the translator.
+- AC2. `cached_translations()` makes one query for any number of texts; an empty list
+  makes none.
+- AC3. `cached_translations()`: an empty text is itself with `ok` true; an unknown
+  language raises `ValueError`.
+- AC4. `shown_text()` with `translated` returning `None` gives the original, state
+  `pending`; the author, the same language and "Show original" stay `own`, `same`,
+  `original`.
+- AC5. `description_for()` without `translate_now`: not cached → `pending`, no translator
+  call; cached → `translated`.
+- AC6. `description_for(translate_now=True)`: not cached → `translated` through the
+  translator; a failure → `unavailable`.
+
+Integration (Django test client):
+
+- AC7. The job page with nothing cached: no translator call; the original, "Translating…",
+  `hx-get` to `?translate=1`, `hx-trigger="load"` and `aria-busy="true"` in the card.
+- AC8. `?translate=1`: the translation and its label, no "Translating…", no
+  `hx-trigger="load"` (the page cannot load itself again).
+- AC9. A cached translation: translated in the first response, no "Translating…".
+- AC10. `?translate=1` with a failing translator: the original and "Translation is not
+  available right now.".
+- AC11. The `pending` card has the `<noscript>` link to `?translate=1`.
+- AC12. The owner and a reader in the description's language: no "Translating…".
+- AC13. `?original=1` with nothing cached: the original and "Show translation" linking to
+  `?translate=1`, no translator call.
+- AC14. The query count test of the translated job page still passes (4 queries).
+
+E2E is not in this ticket (CLAUDE.md, testing level 4); the manual check in a browser goes
+into the PR's "How to test".
+
+## Iteration 2: the employer's job page
+
+Written before its tests.
+
+## Iteration 3: the chat and "Chats"
+
+Written before its tests.
+
+## Decisions
+
+D1. **The pending card loads the same page with a flag, `?translate=1`, and takes its card
+    with `hx-select`** (mine, 2026-12-07; option A; criteria: simple code and usability
+    before speed). The same way as "Show original" (job-translation.md D6): no new URL or
+    view, so the view's access rules (ADR-0007) are not repeated, and without JavaScript
+    the flag is an ordinary link. Rejected: a small view per place returning only the
+    block (B: three new entry points to protect and test, and a bare fragment without
+    JavaScript). Cost: the second request renders the whole page to swap one card, once
+    per text and language. **Revisit when** the second request's page queries matter more
+    than the wait for Claude.
+D2. **A separate `cached_translations()` reads only the cache** (Claude's default,
+    accepted): the page's "never calls the translator" is then visible in the code, not a
+    flag deep in `translate()`. `translate_many()` uses it for its cached part, so there
+    is one cache lookup in the code.
+D3. **A new state `pending` in the one rule, `shown_text()`** (Claude's default, accepted;
+    ADR-0005): the template still branches only on `shown.state`. `translated()`
+    returning `None` says "not asked", so the rule stays one function for all three
+    places.
+D4. **The flag is `?translate=1`** (Claude's default, accepted), next to `?original=1`.
+    Iteration 2 may need `?translate=<id>`, one text per request, so that several pending
+    messages do not each translate all of them; decided there.
+D5. **While loading: the original and "Translating…" with small loading dots**
+    (Claude's default, accepted; not in the mockup). The reader has something to read at
+    once, usually the German original, and sees that a translation is coming. Rejected:
+    an empty card with a spinner (nothing to read for up to 20 seconds).
+D6. **Only the `pending` card loads itself; the flagged answer is never `pending`**
+    (Claude's default, accepted): `translate_now` gives `translated` or `unavailable`, so
+    the card cannot ask again and again.
+D7. **Without JavaScript, a `<noscript>` link "Show translation"** (Claude's default,
+    accepted): the text of the existing toggle, no new string; one click translates it.
+D8. **"Show translation" goes to `?translate=1`** (Claude's default, accepted): after
+    "Show original" the reader asked for the translation, so it comes in one request, not
+    a `pending` card and a second one.
+D9. **Three iterations, one per place** (Claude's default, accepted): the job page builds
+    the way of loading; the employer's page adds several texts on one page; the chat adds
+    the polling.
+
+## Known limitations (→ docs/SECURITY.md)
+
+- A crawler following `?translate=1` makes the same calls a reader in that language would
+  make; the daily limit of ai-translation.md (#34 D17) still caps them.
