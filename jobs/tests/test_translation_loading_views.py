@@ -1,7 +1,8 @@
 """Integration tests: the job page opens without waiting; HTMX loads the translation.
 
 Ticket #171. Spec: docs/specs/translation-loading.md, iteration 1 (R3-R7, D1, D4-D8),
-acceptance criteria AC7-AC14. The Django test client runs no JavaScript: these tests check
+acceptance criteria AC7-AC14; iteration 2, the application messages on the employer's
+page (R10-R12, D10-D12), AC17-AC21. The Django test client runs no JavaScript: these tests check
 the HTML and the HTMX attributes of the "Translating…" card and the page it loads; the
 loading itself is checked by hand in a browser (the PR's "How to test"). The translator is
 the small class below, chosen through TRANSLATION_BACKEND; it records its calls, so
@@ -12,12 +13,16 @@ from typing import ClassVar
 
 import pytest
 from django.conf import settings
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from pytest_django.asserts import assertContains, assertNotContains
 
+from jobs.models import Application
 from translations.backends import TranslationError
 from translations.models import Translation
 from translations.services import source_hash
 
+from .test_application import make_worker
 from .test_job_detail_views import detail_url
 from .test_views import make_employer, make_job
 
@@ -260,3 +265,165 @@ def test_pending_page_needs_the_same_queries(english, job, django_assert_num_que
     """
     with django_assert_num_queries(4):
         english.get(detail_url(job))
+
+
+# The application messages on the employer's page (R10-R12, D10-D12; AC17-AC21)
+
+UKRAINIAN = "Ми вдвох, 5 років демонтажу."
+
+
+@pytest.fixture
+def klaus_user():
+    """An employer whose site is in English."""
+    return make_employer("klaus@example.com", preferred_language="en")
+
+
+@pytest.fixture
+def klaus(client, klaus_user):
+    """The test client logged in as that employer."""
+    client.force_login(klaus_user)
+    return client
+
+
+@pytest.fixture
+def his_job(klaus_user):
+    """An open job of that employer, in English: its description needs no translation."""
+    return make_job(klaus_user, original_language="en")
+
+
+@pytest.fixture
+def andrii(his_job):
+    """A Ukrainian application to his job; its message is not cached in English."""
+    return apply(his_job, "andrii@example.com", UKRAINIAN, "uk")
+
+
+def apply(job, email, message, language):
+    """A saved application from a new worker, with its message in `language`."""
+    return Application.objects.create(
+        job=job, worker=make_worker(email), message=message, original_language=language
+    )
+
+
+def block(response, application):
+    """The HTML of the message block #message-<id>: its opening tag and what is inside."""
+    html = response.content.decode()
+    start = html.index(f'id="message-{application.pk}"')
+    return html[html.rindex("<div", 0, start) : html.index("</div>", start)]
+
+
+def test_employer_page_opens_without_calling_the_translator(
+    klaus, his_job, andrii, recording
+):
+    """A message not cached: its original and "Translating…", no call (AC17).
+
+    1. Open the job's page as its English employer; the Ukrainian message is not cached
+    2. Expect: the original message, "Translating…", no translation
+    3. Expect: no translator call
+    """
+    response = klaus.get(detail_url(his_job))
+
+    assertContains(response, f"“{UKRAINIAN}”")
+    assertContains(response, TRANSLATING)
+    assertNotContains(response, f"en: {UKRAINIAN}")
+    assert recording.calls == []
+
+
+def test_pending_message_loads_only_itself(klaus, his_job, andrii):
+    """The pending block asks HTMX for the page with ?translate=<its id> (AC17, D10).
+
+    1. Open the job's page as its English employer; the message is not cached
+    2. Expect: in #message-<id>, hx-get to ?translate=<id>, hx-trigger "load",
+       hx-select "#message-<id>", hx-swap "outerHTML" and aria-busy "true"
+    """
+    url = f"{detail_url(his_job)}?translate={andrii.pk}"
+
+    html = block(klaus.get(detail_url(his_job)), andrii)
+
+    assert f'hx-get="{url}"' in html
+    assert 'hx-trigger="load"' in html
+    assert f'hx-select="#message-{andrii.pk}"' in html
+    assert 'hx-swap="outerHTML"' in html
+    assert 'aria-busy="true"' in html
+
+
+def test_flagged_page_translates_only_that_message(klaus, his_job, andrii, recording):
+    """?translate=<id> translates that message; another one is still pending (AC18, D12).
+
+    1. Save a second Ukrainian application, not cached either
+    2. Open the page with ?translate=<first id>
+    3. Expect: the first translated with its label, its block without hx-trigger "load"
+    4. Expect: the second block still loading itself
+    5. Expect: one translator call, for the first message
+    """
+    olena = apply(his_job, "olena@example.com", "Я одна.", "uk")
+
+    response = klaus.get(f"{detail_url(his_job)}?translate={andrii.pk}")
+
+    first = block(response, andrii)
+    assert f"en: {UKRAINIAN}" in first
+    assert "Translated from Ukrainian by AI" in first
+    assert 'hx-trigger="load"' not in first
+    assert 'hx-trigger="load"' in block(response, olena)
+    assert recording.calls == [(UKRAINIAN, "en")]
+
+
+@pytest.mark.parametrize("value", ["abc", "other-job"])
+def test_wrong_translate_id_changes_nothing(klaus, his_job, andrii, recording, value):
+    """A letter or another job's application id: the page as without it (AC19).
+
+    1. Save an application to another job of the same employer
+    2. Open the page with ?translate=abc or ?translate=<the other job's application id>
+    3. Expect: 200, the message still loading itself, no translator call
+    """
+    other_job = make_job(his_job.employer, original_language="en")
+    other = apply(other_job, "olena@example.com", "Я одна.", "uk")
+    flag = other.pk if value == "other-job" else value
+
+    response = klaus.get(f"{detail_url(his_job)}?translate={flag}")
+
+    assert response.status_code == 200
+    assert 'hx-trigger="load"' in block(response, andrii)
+    assert recording.calls == []
+
+
+def test_message_links_go_to_its_flag(klaus, his_job, andrii):
+    """<noscript> and "Show translation" go to ?translate=<id>#application-<id> (AC20).
+
+    1. Open the job's page as its employer; the message is not cached
+    2. Expect: the <noscript> link of its block goes to ?translate=<id>#application-<id>
+    3. Open the page with ?original=<id>
+    4. Expect: "Show translation" with that href, and hx-get without the anchor
+    """
+    url = f"{detail_url(his_job)}?translate={andrii.pk}"
+    href = f'href="{url}#application-{andrii.pk}"'
+
+    pending = block(klaus.get(detail_url(his_job)), andrii)
+    noscript = pending[pending.index("<noscript>") : pending.index("</noscript>")]
+    assert href in noscript
+
+    original = block(klaus.get(f"{detail_url(his_job)}?original={andrii.pk}"), andrii)
+    assert f'{href} hx-get="{url}"' in original
+
+
+def count_page_queries(client, job):
+    """How many SQL queries the job's page makes."""
+    with CaptureQueriesContext(connection) as queries:
+        response = client.get(detail_url(job))
+    assert response.status_code == 200
+    return len(queries)
+
+
+def test_queries_do_not_grow_with_pending_messages(klaus, his_job, andrii):
+    """Pending messages cost no query each: 1 or 3 of them, the same count (AC21).
+
+    1. With one pending message, count the page's queries
+    2. Save 2 more applications, not cached either; count again
+    3. Expect: the same number of queries (no "N+1")
+    """
+    with_one = count_page_queries(klaus, his_job)
+
+    apply(his_job, "ion@example.com", "Suntem doi.", "ro")
+    apply(his_job, "piotr@example.com", "Jest nas dwóch.", "pl")
+    with_three = count_page_queries(klaus, his_job)
+
+    assert with_three == with_one

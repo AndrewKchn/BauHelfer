@@ -2,8 +2,9 @@
 
 Ticket #171. Spec: docs/specs/translation-loading.md, iteration 1 (R2, R3, D3, D6),
 acceptance criteria AC4 and AC5 (AC6, the translator path with `translate_now`, is in
-test_descriptions.py). shown_text() learns the state "pending"; description_for() asks only
-the cache unless `translate_now` is given. The translator is the small class below, chosen
+test_descriptions.py); iteration 2 (R9, D10, D12), AC15 and AC16. shown_text() learns the
+state "pending"; description_for() asks only the cache unless `translate_now` is given,
+messages_for() only for the message of `translate_id`. The translator is the small class below, chosen
 through TRANSLATION_BACKEND; it records its calls, so a call would be seen.
 """
 
@@ -11,10 +12,12 @@ from typing import ClassVar
 
 import pytest
 
-from jobs.shown_text import ShownText, description_for, shown_text
+from jobs.models import Application
+from jobs.shown_text import ShownText, description_for, messages_for, shown_text
 from translations.models import Translation
 from translations.services import source_hash
 
+from .test_application import make_worker
 from .test_views import make_employer, make_job
 
 pytestmark = [pytest.mark.story(171)]
@@ -126,3 +129,54 @@ def test_cached_description_is_translated_at_once(job, recording):
 
     assert result == ShownText("Ścianę zburzyć.", "translated", "de")
     assert recording.calls == []
+
+
+# The application messages (R9, D10, D12; AC15, AC16)
+
+UKRAINIAN = "Ми вдвох, 5 років демонтажу."
+
+
+def apply(job, email, message, language):
+    """A saved application from a new worker, with its message in `language`."""
+    return Application.objects.create(
+        job=job, worker=make_worker(email), message=message, original_language=language
+    )
+
+
+def test_messages_not_cached_are_pending_without_a_call(job, recording):
+    """Without translate_id, a message not in the cache is pending, a cached one is not.
+
+    1. Save two Ukrainian applications; cache the German translation of the second
+    2. Ask for their messages as a German reader
+    3. Expect: the first in the original, "pending"; the second translated
+    4. Expect: no translator call
+    """
+    andrii = apply(job, "andrii@example.com", UKRAINIAN, "uk")
+    olena = apply(job, "olena@example.com", "Я одна.", "uk")
+    Translation.objects.create(
+        source_hash=source_hash("Я одна."), target_language="de", text="Ich allein."
+    )
+
+    first, second = messages_for([andrii, olena], "de")
+
+    assert first.shown_message == ShownText(UKRAINIAN, "pending", "uk")
+    assert second.shown_message == ShownText("Ich allein.", "translated", "uk")
+    assert recording.calls == []
+
+
+def test_translate_id_translates_only_that_message(job, recording):
+    """translate_id lets the translator translate that message only (D12).
+
+    1. Save two Ukrainian applications, nothing cached
+    2. Ask for their messages as a German reader, with the second one's id
+    3. Expect: the first still "pending"; the second translated by the translator
+    4. Expect: one translator call, for the second message
+    """
+    andrii = apply(job, "andrii@example.com", UKRAINIAN, "uk")
+    olena = apply(job, "olena@example.com", "Я одна.", "uk")
+
+    first, second = messages_for([andrii, olena], "de", translate_id=olena.pk)
+
+    assert first.shown_message.state == "pending"
+    assert second.shown_message == ShownText("de: Я одна.", "translated", "uk")
+    assert recording.calls == [("Я одна.", "de")]

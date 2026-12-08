@@ -6,7 +6,9 @@ message (R15, R16, D8), AC10-AC12. The test client runs no JavaScript: the click
 for an E2E test (R17). Each test goes through the whole
 stack: middleware, URL, view, form, template and database. The translator is the small
 class below, chosen through TRANSLATION_BACKEND; it records its calls, so nothing reaches
-the network.
+the network. Since #171 the page translates a message only with ?translate=<its id>
+(translation-loading.md R9, R10), so a test of a translation either opens the page with it
+or caches the translation first, as sending does.
 """
 
 from typing import ClassVar
@@ -224,12 +226,12 @@ def test_employer_reads_the_message_translated(employer_client, job):
     """A Ukrainian message is shown in English with its label.
 
     1. Save a Ukrainian application
-    2. Open the job's page as its English employer
+    2. Open the job's page as its English employer, with ?translate=<its id> (#171)
     3. Expect: the translation and "Translated from Ukrainian by AI"
     """
-    apply(job, "andrii@example.com", UKRAINIAN, "uk")
+    andrii = apply(job, "andrii@example.com", UKRAINIAN, "uk")
 
-    response = employer_client.get(detail_url(job))
+    response = employer_client.get(f"{detail_url(job)}?translate={andrii.pk}")
 
     assertContains(response, f"en: {UKRAINIAN}")
     assertContains(response, LABEL)
@@ -254,12 +256,12 @@ def test_message_of_unknown_language_says_translated_by_ai(employer_client, job)
     """A message in a language not among our 7 ("", D10) has the short label.
 
     1. Save an application whose language is unknown
-    2. Open the page as the employer
+    2. Open the page as the employer, with ?translate=<its id> (#171)
     3. Expect: the translation and "Translated by AI"
     """
-    apply(job, "andrii@example.com", UKRAINIAN, "")
+    andrii = apply(job, "andrii@example.com", UKRAINIAN, "")
 
-    response = employer_client.get(detail_url(job))
+    response = employer_client.get(f"{detail_url(job)}?translate={andrii.pk}")
 
     assertContains(response, f"en: {UKRAINIAN}")
     assertContains(response, "Translated by AI")
@@ -271,13 +273,13 @@ def test_failed_translation_shows_the_original_and_says_so(
     """Claude down: the employer reads the original and knows why.
 
     1. The translator raises
-    2. Open the page with a Ukrainian application
+    2. Open the page with a Ukrainian application, with ?translate=<its id> (#171)
     3. Expect: the original, "Translation is not available right now.", no label
     """
     settings.TRANSLATION_BACKEND = f"{__name__}.UnavailableBackend"
-    apply(job, "andrii@example.com", UKRAINIAN, "uk")
+    andrii = apply(job, "andrii@example.com", UKRAINIAN, "uk")
 
-    response = employer_client.get(detail_url(job))
+    response = employer_client.get(f"{detail_url(job)}?translate={andrii.pk}")
 
     assertContains(response, UKRAINIAN)
     assertContains(response, "Translation is not available right now.")
@@ -369,12 +371,13 @@ def htmx_link(text, href, url, target):
 def test_translated_message_offers_the_original(employer_client, job):
     """ "Show original" links to the page with this application's id, swapping its block.
 
-    1. Save a Ukrainian application
+    1. Save a Ukrainian application, its message translated into English, as sending does
     2. Open the page as the English employer
     3. Expect: "Show original" with href ?original=<id>#application-<id>, hx-get without
        the anchor, hx-select and hx-target #message-<id>
     """
     andrii = apply(job, "andrii@example.com", UKRAINIAN, "uk")
+    translate(UKRAINIAN, "en")
     page = detail_url(job)
 
     response = employer_client.get(page)
@@ -397,14 +400,17 @@ def test_original_shows_that_message_and_offers_the_translation(
 ):
     """?original=<id> shows that message as written; the other stays translated.
 
-    1. Save two Ukrainian applications
+    1. Save two Ukrainian applications; the second one's message is translated into
+       English, as sending does
     2. Open the page with ?original=<first id>
     3. Expect: the first in the original with "Original" and "Show translation" linking to
-       the page without the parameter; the second translated
+       the page with ?translate=<first id> (#171, translation-loading.md R12); the second
+       translated
     4. Expect: no translation of the first message
     """
     andrii = apply(job, "andrii@example.com", UKRAINIAN, "uk")
     apply(job, "olena@example.com", "Я одна.", "uk")
+    translate("Я одна.", "en")
     page = detail_url(job)
 
     response = employer_client.get(f"{page}?original={andrii.pk}")
@@ -415,8 +421,8 @@ def test_original_shows_that_message_and_offers_the_translation(
         response,
         htmx_link(
             "Show translation",
-            f"{page}#application-{andrii.pk}",
-            page,
+            f"{page}?translate={andrii.pk}#application-{andrii.pk}",
+            f"{page}?translate={andrii.pk}",
             f"message-{andrii.pk}",
         ),
         html=True,
@@ -429,11 +435,13 @@ def test_original_shows_that_message_and_offers_the_translation(
 def test_wrong_original_changes_nothing(employer_client, employer, job, value):
     """A letter or another job's application id: the page as without the parameter.
 
-    1. Save a Ukrainian application, and one to another job of the same employer
+    1. Save a Ukrainian application, its message translated into English, and one to
+       another job of the same employer
     2. Open the page with ?original=abc or ?original=<the other job's application id>
     3. Expect: 200, the message translated with "Show original"
     """
     apply(job, "andrii@example.com", UKRAINIAN, "uk")
+    translate(UKRAINIAN, "en")
     other = apply(make_job(employer), "olena@example.com", "Я одна.", "uk")
     original = other.pk if value == "other-job" else value
 
