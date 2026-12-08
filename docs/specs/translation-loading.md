@@ -1,7 +1,8 @@
 # Spec: a missing translation loads after the page (#171)
 
-Status: **agreed for iterations 1 and 2**. I decided D1 and D10 on 2026-12-07. D2–D9 and
-D11–D12 are Claude's defaults, which I accepted on 2026-12-07, before any tests.
+Status: **agreed**. I decided D1 and D10 on 2026-12-07 and D13 on 2026-12-08. D2–D9,
+D11–D12 and D14–D15 are Claude's defaults, which I accepted on 2026-12-07 and 2026-12-08,
+before the tests of their iteration.
 
 Marks: **(mine, date)** — my decision; **(Claude's default, accepted)** — Claude's default
 that I accepted; **(Claude's recommendation)** — what Claude advised where I chose
@@ -128,9 +129,9 @@ R9. `messages_for(applications, reader_lang, *, original_id=None, translate_id=N
     the cached translations of all messages come from `cached_translations()` in one
     query; a missing one is `pending`. Only the application whose pk is `translate_id`
     goes through `translate()`, so its message is never `pending` (D10, D12).
-R10. `JobDetailView` passes `translate_id` from `?translate=<id>`, read like `?original=<id>`:
-    anything that is not a number is ignored, and an id of another job's application
-    matches nothing on the page (D11).
+R10. `JobDetailView` passes `translate_id` from `?translate=<id>`, read like
+     `?original=<id>`: anything that is not a number is ignored, and an id of another
+     job's application matches nothing on the page (D11).
 R11. A `pending` message block `#message-<id>` carries `hx-get="<page>?translate=<id>"
     hx-trigger="load" hx-select="#message-<id>" hx-swap="outerHTML"` and
     `aria-busy="true"`, and shows the original with the line of R5.
@@ -163,7 +164,62 @@ Integration (Django test client):
 
 ## Iteration 3: the chat and "Chats"
 
-Written before its tests.
+A chat message is translated into the other person's language when it is sent
+(chat-translation.md D1), so a message or a preview is pending mostly after the reader
+changes the site language. The open chat asks every 4 seconds with `?after=<last id>` and,
+when something is new, replaces the whole list `#chat-messages` (chat.md R13).
+
+### Requirements
+
+R13. `chat_messages_for(messages, reader, reader_lang, *, original_id=None,
+     translate_id=None)`: as `messages_for()` (R9): all cached translations in one query,
+     a missing one `pending`, only the message whose pk is `translate_id` through
+     `translate()`.
+R14. The chat page passes `translate_id` from `?translate=<id>` (`query_id()`, R10). A
+     request with `?translate=` and without `?after=` gets the whole page, as before.
+R15. The other person's `pending` message `#message-<id>` carries `hx-get="<chat>?translate=
+     <id>" hx-trigger="load" hx-select="#message-<id>" hx-swap="outerHTML"` and
+     `aria-busy="true"`, and shows the original with the line of R5 in its footer. The
+     `<noscript>` link and "Show translation" go to `<chat>?translate=<id>#message-<id>`.
+R16. The poll is not changed (D13): a list it brings replaces the old one, loading blocks
+     too; a message whose translation is cached by then comes translated, one still
+     missing is `pending` again and loads once more.
+R17. `chat_previews_for(chats, reader, reader_lang, *, translate_id=None)`: the previews
+     from the cache in one query; a missing one `pending`; only the row whose application
+     pk is `translate_id` through `translate()`. "Chats" passes `translate_id` from
+     `?translate=<id>`.
+R18. A `pending` preview `#preview-<application id>` shows the original, cut as now, with
+     no line (D14), and carries `hx-get="<Chats>?translate=<application id>"
+     hx-trigger="load" hx-select="#preview-<application id>" hx-swap="outerHTML"` and
+     `aria-busy="true"`. It has no `<noscript>` link (D15).
+
+### Acceptance criteria (→ tests)
+
+Unit:
+
+- AC22. `chat_messages_for()` without `translate_id`: the other person's message not
+  cached is `pending`, a cached one `translated`, the reader's own `own`; no translator
+  call.
+- AC23. `chat_messages_for(translate_id=<id>)`: that message translated by the
+  translator; another one not cached stays `pending`; one call.
+- AC24. `chat_previews_for()` without `translate_id`: a preview not cached is `pending`;
+  with `translate_id`, that row is translated; one call at most.
+
+Integration (Django test client):
+
+- AC25. The chat with a message not cached: no translator call; the original,
+  "Translating…", and in `#message-<id>` the HTMX attributes of R15.
+- AC26. `?translate=<id>`: that message translated with its label, its block without
+  `hx-trigger="load"`; one call.
+- AC27. `?translate=abc` and an id of another chat's message: status 200, no call.
+- AC28. The `<noscript>` link and "Show translation" after `?original=<id>` go to
+  `?translate=<id>#message-<id>`.
+- AC29. A poll with `?after=<id>` that brings a new message draws a message still not
+  cached as `pending` again, with its loading attributes (R16).
+- AC30. "Chats" with a preview not cached: no call; the original in `#preview-<id>` with
+  the HTMX attributes of R18; `?translate=<id>` gives that row translated, one call.
+- AC31. The query count tests of the chat and of "Chats" still pass, and pending
+  messages or previews add no query each.
 
 ## Decisions
 
@@ -210,12 +266,32 @@ D10. **Each pending message loads only itself, with `?translate=<id>`** (mine, 2
      after another, and all wait for the slowest: 5 messages, 5–10 seconds); `?translate=1`
      in every block (each request would translate all of them: 5 × 5 calls). Cost: one
      page render per pending message.
-D11. **The same parameter name as the description, `?translate`** (Claude's default, accepted), as
-     `?original` already is: the owner reads their own description, never translated, and
-     only the owner sees the applications, so on one page the flag means one of the two.
-D12. **The flagged answer translates only its message** (Claude's default, accepted): the others in
-     that answer stay `pending`, but `hx-select` takes only `#message-<id>`, so no block
-     is replaced by a pending one, and no call is made twice.
+D11. **The same parameter name as the description, `?translate`** (Claude's default,
+     accepted), as `?original` already is: the owner reads their own description, never
+     translated, and only the owner sees the applications, so on one page the flag means
+     one of the two.
+D12. **The flagged answer translates only its message** (Claude's default, accepted): the
+     others in that answer stay `pending`, but `hx-select` takes only `#message-<id>`, so
+     no block is replaced by a pending one, and no call is made twice.
+D13. **The chat's poll is not coordinated with the loading blocks** (mine, 2026-12-08;
+     option B; criteria as in D1). When a new message arrives while a translation is
+     still loading, the poll replaces the list: the loading block goes, and in the new list
+     the message is `pending` again and asks once more, so Claude may be called twice for
+     one text (about $0.0001). The reader always gets the translation. It happens only
+     after a change of the site language, and only within the 1–2 seconds of a load.
+     Rejected: pausing the poll while translations load with HTMX's `hx-sync` (A: the
+     loads queue up, so after a language change 10 messages take about 15 s instead of 2,
+     a mechanism hard to explain, and a gap left when a poll is already on its way);
+     leaving the chat translated inside the request (C: after a language change a chat
+     of 20 messages waits 20 × 1–2 s, near Render's timeout). Changes the issue's "Done
+     when…": the poll never removes a translation that has loaded, and may ask again for
+     one still loading. **Revisit when** the chat moves to WebSockets (#54).
+D14. **A pending preview shows the original without "Translating…"** (Claude's default,
+     accepted): a row has no label (chat-translation.md D12), and a 60-character line has
+     no room for one; the translation replaces the original when it comes.
+D15. **A pending preview has no `<noscript>` link** (Claude's default, accepted): the row
+     is already a link to the chat, where the message has one (R15), and a link inside
+     the row's `<a>` would not be valid HTML.
 
 ## Known limitations (→ docs/SECURITY.md)
 
