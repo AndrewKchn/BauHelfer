@@ -12,8 +12,8 @@ from typing import ClassVar
 
 import pytest
 
-from translations.models import Translation
-from translations.services import forget, translate
+from apps.translations.models import Translation
+from apps.translations.services import forget, translate
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(31)]
 

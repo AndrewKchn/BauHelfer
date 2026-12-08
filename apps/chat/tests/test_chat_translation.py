@@ -17,9 +17,9 @@ import pytest
 from apps.chat.models import Message
 from apps.chat.shown_text import chat_messages_for, chat_previews_for
 from apps.jobs.shown_text import ShownText
-from translations.backends import TranslationError
-from translations.models import Translation
-from translations.services import source_hash, translate
+from apps.translations.backends import TranslationError
+from apps.translations.models import Translation
+from apps.translations.services import source_hash, translate
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(36)]
 

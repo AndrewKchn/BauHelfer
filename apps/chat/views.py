@@ -14,7 +14,7 @@ from django.views.generic import ListView
 
 from apps.jobs.models import Application
 from apps.jobs.views import query_id
-from translations.services import detect_language, translate
+from apps.translations.services import detect_language, translate
 
 from .forms import MessageForm
 from .models import Message, with_has_messages

@@ -14,8 +14,8 @@ import anthropic
 import httpx2  # the HTTP library of `anthropic`: its errors carry its requests
 import pytest
 
-from translations.backends import TranslationError
-from translations.backends.claude import ClaudeBackend
+from apps.translations.backends import TranslationError
+from apps.translations.backends.claude import ClaudeBackend
 
 pytestmark = [pytest.mark.story(31)]
 
@@ -279,7 +279,7 @@ def test_each_call_is_logged_without_the_text(client, caplog):
     """
     translate_with(client)
 
-    [record] = [r for r in caplog.records if r.name.startswith("translations")]
+    [record] = [r for r in caplog.records if r.name.startswith("apps.translations")]
     assert record.levelname == "INFO"
     assert record.getMessage().startswith("Translation created: lang=pl hash=")
     assert "input_tokens=120 output_tokens=45" in record.getMessage()

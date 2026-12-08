@@ -13,9 +13,9 @@ from typing import ClassVar
 import pytest
 from django.utils import timezone
 
-from translations.backends import TranslationError
-from translations.models import Translation
-from translations.services import Translated, translate
+from apps.translations.backends import TranslationError
+from apps.translations.models import Translation
+from apps.translations.services import Translated, translate
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(34)]
 
@@ -77,7 +77,7 @@ def skip_lines(caplog):
     return [
         r.getMessage()
         for r in caplog.records
-        if r.name.startswith("translations") and r.levelname == "WARNING"
+        if r.name.startswith("apps.translations") and r.levelname == "WARNING"
     ]
 
 

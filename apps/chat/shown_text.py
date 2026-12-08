@@ -10,7 +10,7 @@ each message.
 from functools import partial
 
 from apps.jobs.shown_text import shown_text
-from translations.services import cached_translations, translate
+from apps.translations.services import cached_translations, translate
 
 
 def chat_messages_for(

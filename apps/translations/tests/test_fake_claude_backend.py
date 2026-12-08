@@ -8,7 +8,7 @@ console: the site works without an Anthropic key, and nothing leaves the compute
 import pytest
 from django.conf import settings
 
-from translations.backends.fake_claude import FakeClaudeBackend
+from apps.translations.backends.fake_claude import FakeClaudeBackend
 
 pytestmark = [pytest.mark.story(31)]
 
@@ -33,5 +33,5 @@ def test_fake_backend_is_the_default():
     """
     assert (
         settings.TRANSLATION_BACKEND
-        == "translations.backends.fake_claude.FakeClaudeBackend"
+        == "apps.translations.backends.fake_claude.FakeClaudeBackend"
     )

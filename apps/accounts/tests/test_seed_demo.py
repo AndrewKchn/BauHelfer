@@ -19,7 +19,7 @@ from django.utils import timezone
 from apps.jobs.models import Application, Job, JobPhoto
 from apps.jobs.tests.test_views import make_employer, make_job
 from apps.reviews.models import Review
-from translations.models import Translation
+from apps.translations.models import Translation
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(47)]
 

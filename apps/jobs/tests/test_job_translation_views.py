@@ -20,9 +20,9 @@ from django.urls import reverse
 from pytest_django.asserts import assertContains, assertNotContains
 
 from apps.jobs.models import Job
-from translations.backends import TranslationError
-from translations.models import Translation
-from translations.services import source_hash
+from apps.translations.backends import TranslationError
+from apps.translations.models import Translation
+from apps.translations.services import source_hash
 
 from .test_job_detail_views import add_photos, detail_url
 from .test_views import form_data, make_employer, make_job

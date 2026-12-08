@@ -7,4 +7,4 @@ class TranslationsConfig(AppConfig):
     """Registers the translations app (translation service and its cache) with Django."""
 
     default_auto_field = "django.db.models.BigAutoField"
-    name = "translations"
+    name = "apps.translations"

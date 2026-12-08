@@ -31,7 +31,8 @@ def test_production_translates_with_claude():
     production = load_production_settings()
 
     assert (
-        production.TRANSLATION_BACKEND == "translations.backends.claude.ClaudeBackend"
+        production.TRANSLATION_BACKEND
+        == "apps.translations.backends.claude.ClaudeBackend"
     )
     assert production.ANTHROPIC_API_KEY == TRANSLATION_ENV["ANTHROPIC_API_KEY"]
 
@@ -84,5 +85,5 @@ def test_local_settings_use_the_fake_translator():
 
     assert (
         local.TRANSLATION_BACKEND
-        == "translations.backends.fake_claude.FakeClaudeBackend"
+        == "apps.translations.backends.fake_claude.FakeClaudeBackend"
     )

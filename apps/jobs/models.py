@@ -16,7 +16,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.models import Skill, User
-from translations.services import forget
+from apps.translations.services import forget
 
 from .photos import make_thumbnail
 

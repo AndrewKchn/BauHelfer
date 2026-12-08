@@ -5,7 +5,7 @@ The cache itself is tested in test_services.py; here only how a row is shown.
 
 import pytest
 
-from translations.models import Translation
+from apps.translations.models import Translation
 
 pytestmark = pytest.mark.story(40)
 

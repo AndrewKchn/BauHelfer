@@ -13,7 +13,7 @@ from functools import partial
 
 from django.utils.translation import gettext_lazy as _
 
-from translations.services import cached_translations, translate
+from apps.translations.services import cached_translations, translate
 
 # One whole sentence per source language: a language name cannot be put into one sentence,
 # German says "aus dem Russischen", Russian "с немецкого" (D9). "" is a language not among

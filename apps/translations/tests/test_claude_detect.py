@@ -8,8 +8,8 @@ the request and answers like the API, so no test reaches the network or costs mo
 import anthropic
 import pytest
 
-from translations.backends import TranslationError
-from translations.backends.claude import ClaudeBackend
+from apps.translations.backends import TranslationError
+from apps.translations.backends.claude import ClaudeBackend
 
 from .test_claude_backend import (
     API_REQUEST,
@@ -130,11 +130,11 @@ def test_each_call_is_logged_without_the_text(caplog):
     3. Expect: "Language detected: lang=other hash=<12> input_tokens=120
        output_tokens=45", without the text or its phone number
     """
-    caplog.set_level("INFO", logger="translations")
+    caplog.set_level("INFO", logger="apps.translations")
 
     detect_with(FakeClient(answer("other")))
 
-    [record] = [r for r in caplog.records if r.name.startswith("translations")]
+    [record] = [r for r in caplog.records if r.name.startswith("apps.translations")]
     message = record.getMessage()
     assert message.startswith("Language detected: lang=other hash=")
     assert message.endswith(" input_tokens=120 output_tokens=45")

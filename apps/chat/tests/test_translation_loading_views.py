@@ -18,8 +18,8 @@ from pytest_django.asserts import assertContains, assertNotContains
 
 from apps.chat.models import Message
 from apps.jobs.tests.test_application import make_worker
-from translations.models import Translation
-from translations.services import source_hash
+from apps.translations.models import Translation
+from apps.translations.services import source_hash
 
 from .helpers import apply, chat_url
 

@@ -31,7 +31,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "apps.accounts",
     "apps.jobs",
-    "translations",
+    "apps.translations",
     "apps.reviews",  # #38
     "apps.chat",  # #35
 ]
@@ -157,7 +157,7 @@ DEFAULT_FROM_EMAIL = "BauHelfer <noreply@bauhelfer.local>"
 # Translating user texts (#31)
 # Who translates jobs and messages, chosen like EMAIL_BACKEND: here a fake Claude that
 # answers "[pl] <text>" without a key or network; production.py uses the real one.
-TRANSLATION_BACKEND = "translations.backends.fake_claude.FakeClaudeBackend"
+TRANSLATION_BACKEND = "apps.translations.backends.fake_claude.FakeClaudeBackend"
 # Read by translations.backends.claude; empty locally, so only the manual check uses one.
 ANTHROPIC_API_KEY = env("ANTHROPIC_API_KEY", default="")
 # Cost limits (#34): longer texts and texts above the daily limit are shown in the original
@@ -196,7 +196,7 @@ LOGGING = {
             "level": "INFO"
         },  # also apps.accounts.views, apps.accounts.signals, …
         "apps.jobs": {"level": "INFO"},
-        "translations": {"level": "INFO"},  # one line per call to Claude (#31)
+        "apps.translations": {"level": "INFO"},  # one line per call to Claude (#31)
         "config": {"level": "INFO"},  # the request log in production (#137)
         "django": {"level": "INFO"},
     },

@@ -10,8 +10,8 @@ from typing import ClassVar
 
 import pytest
 
-from translations.models import Translation
-from translations.services import Translated, cached_translations, source_hash
+from apps.translations.models import Translation
+from apps.translations.services import Translated, cached_translations, source_hash
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(171)]
 

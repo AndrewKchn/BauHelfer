@@ -22,9 +22,9 @@ from pytest_django.asserts import assertContains, assertNotContains, assertRedir
 
 from apps.jobs.models import Application
 from apps.jobs.shown_text import ShownText
-from translations.backends import TranslationError
-from translations.models import Translation
-from translations.services import source_hash, translate
+from apps.translations.backends import TranslationError
+from apps.translations.models import Translation
+from apps.translations.services import source_hash, translate
 
 from .test_application import make_worker
 from .test_views import make_employer, make_job

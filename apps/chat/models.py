@@ -8,7 +8,7 @@ from django.dispatch import receiver
 from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.models import User
-from translations.services import forget
+from apps.translations.services import forget
 
 
 class Message(models.Model):

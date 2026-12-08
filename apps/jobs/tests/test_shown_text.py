@@ -10,7 +10,7 @@ import pytest
 from django.utils import translation
 
 from apps.jobs.shown_text import ShownText, shown_text
-from translations.services import Translated
+from apps.translations.services import Translated
 
 pytestmark = [pytest.mark.story(33)]
 

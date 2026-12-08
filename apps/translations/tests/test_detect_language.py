@@ -10,9 +10,9 @@ from typing import ClassVar
 
 import pytest
 
-from translations.backends import TranslationError
-from translations.backends.fake_claude import FakeClaudeBackend
-from translations.services import detect_language
+from apps.translations.backends import TranslationError
+from apps.translations.backends.fake_claude import FakeClaudeBackend
+from apps.translations.services import detect_language
 
 pytestmark = [pytest.mark.story(32)]
 
@@ -101,7 +101,7 @@ def test_failing_translator_gives_none_and_a_log_line(settings, caplog):
 
     assert detect_language(JOB_TEXT) is None
 
-    [record] = [r for r in caplog.records if r.name.startswith("translations")]
+    [record] = [r for r in caplog.records if r.name.startswith("apps.translations")]
     assert record.levelname == "WARNING"
     message = record.getMessage()
     assert message.startswith("Language detection failed: hash=")

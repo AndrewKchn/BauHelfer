@@ -18,9 +18,9 @@ from django.test.utils import CaptureQueriesContext
 from pytest_django.asserts import assertContains, assertNotContains
 
 from apps.jobs.models import Application
-from translations.backends import TranslationError
-from translations.models import Translation
-from translations.services import source_hash
+from apps.translations.backends import TranslationError
+from apps.translations.models import Translation
+from apps.translations.services import source_hash
 
 from .test_application import make_worker
 from .test_job_detail_views import detail_url
