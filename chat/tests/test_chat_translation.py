@@ -4,7 +4,8 @@ Ticket #36. Spec: docs/specs/chat-translation.md, iteration 1 (R4, R7, D4-D6, D9
 acceptance criteria AC3 and AC5; iteration 2 (R12, D8), AC8; iteration 3, the last
 message on "Chats" (R15, D11, D12), AC10. chat_previews_for() gets plain objects with the
 three values the page's query gives each row. chat_messages_for() is called with saved messages, a
-reader and a language, without a request. The translator is the small class below, chosen
+reader and a language, without a request. Since #171 both ask the translator only for the
+message or row of `translate_id` (translation-loading.md R13, R17). The translator is the small class below, chosen
 through TRANSLATION_BACKEND; it records its calls, so nothing reaches the network.
 """
 
@@ -69,7 +70,8 @@ def test_each_message_gets_what_its_reader_should_see(
     """The other person's message in another language is translated, the rest is not.
 
     1. Save Ivan's Ukrainian question, Anna's German answer and Anna's own Ukrainian line
-    2. Ask for the messages as Anna, reading German
+    2. Ask for the messages as Anna, reading German, with the question's id as
+       translate_id (#171)
     3. Expect: Ivan's question translated from "uk"; Anna's German answer and her
        Ukrainian line as written, "own" (her own texts, whatever their language)
     4. Expect: one translator call, for Ivan's question
@@ -78,7 +80,9 @@ def test_each_message_gets_what_its_reader_should_see(
     answer = say(application, employer, GERMAN, "de")
     own_ukrainian = say(application, employer, "Дякую!", "uk")
 
-    messages = chat_messages_for([question, answer, own_ukrainian], employer, "de")
+    messages = chat_messages_for(
+        [question, answer, own_ukrainian], employer, "de", translate_id=question.pk
+    )
 
     assert [m.shown for m in messages] == [
         ShownText(f"de: {UKRAINIAN}", "translated", "uk"),
@@ -109,13 +113,16 @@ def test_the_author_is_decided_per_message(application, employer, worker):
     """The same chat read by the other side: now Anna's text is the translated one (D5).
 
     1. Save Ivan's Ukrainian question and Anna's German answer
-    2. Ask for the messages as Ivan, reading Ukrainian
+    2. Ask for the messages as Ivan, reading Ukrainian, with the answer's id as
+       translate_id (#171)
     3. Expect: his question "own"; Anna's answer translated from "de"
     """
     question = say(application, worker, UKRAINIAN, "uk")
     answer = say(application, employer, GERMAN, "de")
 
-    messages = chat_messages_for([question, answer], worker, "uk")
+    messages = chat_messages_for(
+        [question, answer], worker, "uk", translate_id=answer.pk
+    )
 
     assert [m.shown.state for m in messages] == ["own", "translated"]
     assert messages[1].shown.text == f"uk: {GERMAN}"
@@ -144,13 +151,14 @@ def test_failed_translation_gives_the_original(application, employer, worker, se
     """Claude down: the reader gets the original, marked unavailable (D10).
 
     1. The translator raises
-    2. Ask for Ivan's Ukrainian message as Anna, reading German
+    2. Ask for Ivan's Ukrainian message as Anna, reading German, with its id as
+       translate_id (#171)
     3. Expect: the original text, state "unavailable"
     """
     settings.TRANSLATION_BACKEND = f"{__name__}.UnavailableBackend"
     message = say(application, worker, UKRAINIAN, "uk")
 
-    (shown,) = chat_messages_for([message], employer, "de")
+    (shown,) = chat_messages_for([message], employer, "de", translate_id=message.pk)
 
     assert shown.shown == ShownText(UKRAINIAN, "unavailable", "uk")
 
@@ -196,14 +204,17 @@ def test_show_original_switches_only_that_message(
     """The message asked for is shown in the original, the others stay translated.
 
     1. Save two Ukrainian messages of Ivan
-    2. Ask for them as Anna, reading German, with original_id = the first one
+    2. Ask for them as Anna, reading German, with original_id = the first one and
+       translate_id = the second (#171)
     3. Expect: the first as written, state "original"; the second translated
     4. Expect: one translator call, for the second only
     """
     first = say(application, worker, UKRAINIAN, "uk")
     second = say(application, worker, "Дякую!", "uk")
 
-    messages = chat_messages_for([first, second], employer, "de", original_id=first.pk)
+    messages = chat_messages_for(
+        [first, second], employer, "de", original_id=first.pk, translate_id=second.pk
+    )
 
     assert [m.shown for m in messages] == [
         ShownText(UKRAINIAN, "original", "uk"),
@@ -215,9 +226,11 @@ def test_show_original_switches_only_that_message(
 # The last message on "Chats" (R15, D11, D12; AC10)
 
 
-def row(text, language, sender):
-    """A row of "Chats" as its query gives it: the last message's text, language, sender."""
+def row(text, language, sender, pk=1):
+    """A row of "Chats" as its query gives it: the application's pk (#171) and the last
+    message's text, language and sender."""
     return SimpleNamespace(
+        pk=pk,
         last_text=text,
         last_language=language,
         last_sender_id=sender.pk if sender else None,
@@ -229,16 +242,16 @@ def test_each_preview_gets_what_its_reader_should_see(employer, worker, recordin
 
     1. Three rows as Anna reads them in German: Ivan's Ukrainian question, her own
        Ukrainian answer, Ivan's German "Danke"
-    2. Ask for the previews
+    2. Ask for the previews, with the first row's pk as translate_id (#171)
     3. Expect: translated from "uk"; "own"; "same"; one translator call
     """
     rows = [
-        row(UKRAINIAN, "uk", worker),
-        row("Так, у дворі.", "uk", employer),
-        row("Danke", "de", worker),
+        row(UKRAINIAN, "uk", worker, pk=1),
+        row("Так, у дворі.", "uk", employer, pk=2),
+        row("Danke", "de", worker, pk=3),
     ]
 
-    chats = chat_previews_for(rows, employer, "de")
+    chats = chat_previews_for(rows, employer, "de", translate_id=1)
 
     assert [c.shown_last for c in chats] == [
         ShownText(f"de: {UKRAINIAN}", "translated", "uk"),
