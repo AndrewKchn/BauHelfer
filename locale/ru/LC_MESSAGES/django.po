@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 00:37+0100\n"
+"POT-Creation-Date: 2026-12-09 00:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -403,6 +403,46 @@ msgstr "Ваш email подтверждён. Добро пожаловать в 
 msgid "Profile saved."
 msgstr "Профиль сохранён."
 
+#: apps/chat/forms.py
+msgid "Message"
+msgstr "Сообщение"
+
+#: apps/chat/forms.py
+msgid "Write a message…"
+msgstr "Напишите сообщение…"
+
+#: apps/chat/models.py apps/jobs/models.py reviews/models.py
+msgid "application"
+msgstr "заявка"
+
+#: apps/chat/models.py
+msgid "sender"
+msgstr "отправитель"
+
+#: apps/chat/models.py
+msgid "text"
+msgstr "текст"
+
+#: apps/chat/models.py apps/jobs/models.py
+msgid "original language"
+msgstr "язык оригинала"
+
+#: apps/chat/models.py apps/jobs/models.py reviews/models.py
+msgid "created at"
+msgstr "создана"
+
+#: apps/chat/models.py
+msgid "read at"
+msgstr "прочитано"
+
+#: apps/chat/models.py apps/jobs/models.py
+msgid "message"
+msgstr "сообщение"
+
+#: apps/chat/models.py
+msgid "messages"
+msgstr "сообщения"
+
 #: apps/jobs/forms.py
 msgid "Hourly rate, €"
 msgstr "Ставка в час, €"
@@ -515,10 +555,6 @@ msgstr "вид работы"
 msgid "description"
 msgstr "описание"
 
-#: apps/jobs/models.py chat/models.py
-msgid "original language"
-msgstr "язык оригинала"
-
 #: apps/jobs/models.py
 msgid "address"
 msgstr "адрес"
@@ -558,10 +594,6 @@ msgstr "ставка в час (€)"
 #: apps/jobs/models.py
 msgid "status"
 msgstr "статус"
-
-#: apps/jobs/models.py chat/models.py reviews/models.py
-msgid "created at"
-msgstr "создана"
 
 #: apps/jobs/models.py
 msgid "done at"
@@ -619,10 +651,6 @@ msgstr "Отозвана"
 msgid "worker"
 msgstr "рабочий"
 
-#: apps/jobs/models.py chat/models.py
-msgid "message"
-msgstr "сообщение"
-
 #: apps/jobs/models.py
 msgid "workers offered"
 msgstr "предложено рабочих"
@@ -630,10 +658,6 @@ msgstr "предложено рабочих"
 #: apps/jobs/models.py
 msgid "workers accepted"
 msgstr "принято рабочих"
-
-#: apps/jobs/models.py chat/models.py reviews/models.py
-msgid "application"
-msgstr "заявка"
 
 #: apps/jobs/models.py
 msgid "applications"
@@ -775,30 +799,6 @@ msgstr "Эту заявку уже нельзя отозвать."
 #: apps/jobs/views.py
 msgid "Application withdrawn."
 msgstr "Заявка отозвана."
-
-#: chat/forms.py
-msgid "Message"
-msgstr "Сообщение"
-
-#: chat/forms.py
-msgid "Write a message…"
-msgstr "Напишите сообщение…"
-
-#: chat/models.py
-msgid "sender"
-msgstr "отправитель"
-
-#: chat/models.py
-msgid "text"
-msgstr "текст"
-
-#: chat/models.py
-msgid "read at"
-msgstr "прочитано"
-
-#: chat/models.py
-msgid "messages"
-msgstr "сообщения"
 
 #: reviews/forms.py
 msgid "Rating"

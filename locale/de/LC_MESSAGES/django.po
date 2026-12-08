@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 00:37+0100\n"
+"POT-Creation-Date: 2026-12-09 00:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -403,6 +403,46 @@ msgstr "Ihre E-Mail ist bestätigt. Willkommen bei BauHelfer!"
 msgid "Profile saved."
 msgstr "Profil gespeichert."
 
+#: apps/chat/forms.py
+msgid "Message"
+msgstr "Nachricht"
+
+#: apps/chat/forms.py
+msgid "Write a message…"
+msgstr "Nachricht schreiben…"
+
+#: apps/chat/models.py apps/jobs/models.py reviews/models.py
+msgid "application"
+msgstr "Bewerbung"
+
+#: apps/chat/models.py
+msgid "sender"
+msgstr "Absender"
+
+#: apps/chat/models.py
+msgid "text"
+msgstr "Text"
+
+#: apps/chat/models.py apps/jobs/models.py
+msgid "original language"
+msgstr "Originalsprache"
+
+#: apps/chat/models.py apps/jobs/models.py reviews/models.py
+msgid "created at"
+msgstr "erstellt am"
+
+#: apps/chat/models.py
+msgid "read at"
+msgstr "gelesen am"
+
+#: apps/chat/models.py apps/jobs/models.py
+msgid "message"
+msgstr "Nachricht"
+
+#: apps/chat/models.py
+msgid "messages"
+msgstr "Nachrichten"
+
 #: apps/jobs/forms.py
 msgid "Hourly rate, €"
 msgstr "Stundenlohn, €"
@@ -515,10 +555,6 @@ msgstr "Art der Arbeit"
 msgid "description"
 msgstr "Beschreibung"
 
-#: apps/jobs/models.py chat/models.py
-msgid "original language"
-msgstr "Originalsprache"
-
 #: apps/jobs/models.py
 msgid "address"
 msgstr "Adresse"
@@ -558,10 +594,6 @@ msgstr "Stundenlohn (€)"
 #: apps/jobs/models.py
 msgid "status"
 msgstr "Status"
-
-#: apps/jobs/models.py chat/models.py reviews/models.py
-msgid "created at"
-msgstr "erstellt am"
 
 #: apps/jobs/models.py
 msgid "done at"
@@ -619,10 +651,6 @@ msgstr "Zurückgezogen"
 msgid "worker"
 msgstr "Helfer"
 
-#: apps/jobs/models.py chat/models.py
-msgid "message"
-msgstr "Nachricht"
-
 #: apps/jobs/models.py
 msgid "workers offered"
 msgstr "angebotene Helfer"
@@ -630,10 +658,6 @@ msgstr "angebotene Helfer"
 #: apps/jobs/models.py
 msgid "workers accepted"
 msgstr "angenommene Helfer"
-
-#: apps/jobs/models.py chat/models.py reviews/models.py
-msgid "application"
-msgstr "Bewerbung"
 
 #: apps/jobs/models.py
 msgid "applications"
@@ -773,30 +797,6 @@ msgstr "Diese Bewerbung kann nicht mehr zurückgezogen werden."
 #: apps/jobs/views.py
 msgid "Application withdrawn."
 msgstr "Bewerbung zurückgezogen."
-
-#: chat/forms.py
-msgid "Message"
-msgstr "Nachricht"
-
-#: chat/forms.py
-msgid "Write a message…"
-msgstr "Nachricht schreiben…"
-
-#: chat/models.py
-msgid "sender"
-msgstr "Absender"
-
-#: chat/models.py
-msgid "text"
-msgstr "Text"
-
-#: chat/models.py
-msgid "read at"
-msgstr "gelesen am"
-
-#: chat/models.py
-msgid "messages"
-msgstr "Nachrichten"
 
 #: reviews/forms.py
 msgid "Rating"

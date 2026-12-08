@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 00:37+0100\n"
+"POT-Creation-Date: 2026-12-09 00:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -405,6 +405,46 @@ msgstr "E-mail potwierdzony. Witamy w BauHelfer!"
 msgid "Profile saved."
 msgstr "Profil zapisany."
 
+#: apps/chat/forms.py
+msgid "Message"
+msgstr "Wiadomość"
+
+#: apps/chat/forms.py
+msgid "Write a message…"
+msgstr "Napisz wiadomość…"
+
+#: apps/chat/models.py apps/jobs/models.py reviews/models.py
+msgid "application"
+msgstr "zgłoszenie"
+
+#: apps/chat/models.py
+msgid "sender"
+msgstr "nadawca"
+
+#: apps/chat/models.py
+msgid "text"
+msgstr "treść"
+
+#: apps/chat/models.py apps/jobs/models.py
+msgid "original language"
+msgstr "język oryginału"
+
+#: apps/chat/models.py apps/jobs/models.py reviews/models.py
+msgid "created at"
+msgstr "utworzono"
+
+#: apps/chat/models.py
+msgid "read at"
+msgstr "przeczytano"
+
+#: apps/chat/models.py apps/jobs/models.py
+msgid "message"
+msgstr "wiadomość"
+
+#: apps/chat/models.py
+msgid "messages"
+msgstr "wiadomości"
+
 #: apps/jobs/forms.py
 msgid "Hourly rate, €"
 msgstr "Stawka godzinowa, €"
@@ -519,10 +559,6 @@ msgstr "rodzaj pracy"
 msgid "description"
 msgstr "opis"
 
-#: apps/jobs/models.py chat/models.py
-msgid "original language"
-msgstr "język oryginału"
-
 #: apps/jobs/models.py
 msgid "address"
 msgstr "adres"
@@ -562,10 +598,6 @@ msgstr "stawka godzinowa (€)"
 #: apps/jobs/models.py
 msgid "status"
 msgstr "status"
-
-#: apps/jobs/models.py chat/models.py reviews/models.py
-msgid "created at"
-msgstr "utworzono"
 
 #: apps/jobs/models.py
 msgid "done at"
@@ -623,10 +655,6 @@ msgstr "Wycofane"
 msgid "worker"
 msgstr "pracownik"
 
-#: apps/jobs/models.py chat/models.py
-msgid "message"
-msgstr "wiadomość"
-
 #: apps/jobs/models.py
 msgid "workers offered"
 msgstr "zaoferowani pracownicy"
@@ -634,10 +662,6 @@ msgstr "zaoferowani pracownicy"
 #: apps/jobs/models.py
 msgid "workers accepted"
 msgstr "przyjęci pracownicy"
-
-#: apps/jobs/models.py chat/models.py reviews/models.py
-msgid "application"
-msgstr "zgłoszenie"
 
 #: apps/jobs/models.py
 msgid "applications"
@@ -779,30 +803,6 @@ msgstr "Tego zgłoszenia nie można już wycofać."
 #: apps/jobs/views.py
 msgid "Application withdrawn."
 msgstr "Zgłoszenie wycofane."
-
-#: chat/forms.py
-msgid "Message"
-msgstr "Wiadomość"
-
-#: chat/forms.py
-msgid "Write a message…"
-msgstr "Napisz wiadomość…"
-
-#: chat/models.py
-msgid "sender"
-msgstr "nadawca"
-
-#: chat/models.py
-msgid "text"
-msgstr "treść"
-
-#: chat/models.py
-msgid "read at"
-msgstr "przeczytano"
-
-#: chat/models.py
-msgid "messages"
-msgstr "wiadomości"
 
 #: reviews/forms.py
 msgid "Rating"

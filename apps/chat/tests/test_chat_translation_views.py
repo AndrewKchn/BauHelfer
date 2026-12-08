@@ -21,9 +21,9 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from pytest_django.asserts import assertContains, assertNotContains, assertRedirects
 
+from apps.chat.models import Message
 from apps.jobs.shown_text import ShownText
 from apps.jobs.tests.test_application import make_worker
-from chat.models import Message
 from translations.backends import TranslationError
 from translations.models import Translation
 from translations.services import source_hash, translate
@@ -303,7 +303,7 @@ def test_template_draws_what_the_rule_decided(
             message.shown = ShownText(message.text, "same", "uk")
         return messages
 
-    monkeypatch.setattr("chat.views.chat_messages_for", says_same)
+    monkeypatch.setattr("apps.chat.views.chat_messages_for", says_same)
 
     response = anna_client.get(chat_url(application))
 

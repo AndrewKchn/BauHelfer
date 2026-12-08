@@ -7,4 +7,4 @@ class ChatConfig(AppConfig):
     """Registers the chat app with Django (#35)."""
 
     default_auto_field = "django.db.models.BigAutoField"
-    name = "chat"
+    name = "apps.chat"

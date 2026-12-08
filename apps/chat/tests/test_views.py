@@ -13,10 +13,10 @@ from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from pytest_django.asserts import assertContains, assertNotContains
 
+from apps.chat.models import Message
 from apps.jobs.models import Application
 from apps.jobs.tests.test_application import make_worker
 from apps.jobs.tests.test_views import make_employer
-from chat.models import Message
 
 from .helpers import DAY, MUNICH, NOW, TODAY, apply, chat_url, write
 

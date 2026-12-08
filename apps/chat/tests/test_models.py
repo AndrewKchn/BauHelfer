@@ -12,10 +12,10 @@ from django.db import DataError, connection, transaction
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
+from apps.chat.models import Message, with_has_messages
 from apps.jobs.models import Application
 from apps.jobs.tests.test_application import make_worker
 from apps.jobs.tests.test_views import make_employer, make_job
-from chat.models import Message, with_has_messages
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(35)]
 

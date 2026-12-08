@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 00:37+0100\n"
+"POT-Creation-Date: 2026-12-09 00:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -401,6 +401,46 @@ msgstr "E-postanız onaylandı. BauHelfer'e hoş geldiniz!"
 msgid "Profile saved."
 msgstr "Profil kaydedildi."
 
+#: apps/chat/forms.py
+msgid "Message"
+msgstr "Mesaj"
+
+#: apps/chat/forms.py
+msgid "Write a message…"
+msgstr "Bir mesaj yazın…"
+
+#: apps/chat/models.py apps/jobs/models.py reviews/models.py
+msgid "application"
+msgstr "başvuru"
+
+#: apps/chat/models.py
+msgid "sender"
+msgstr "gönderen"
+
+#: apps/chat/models.py
+msgid "text"
+msgstr "metin"
+
+#: apps/chat/models.py apps/jobs/models.py
+msgid "original language"
+msgstr "orijinal dil"
+
+#: apps/chat/models.py apps/jobs/models.py reviews/models.py
+msgid "created at"
+msgstr "oluşturulma tarihi"
+
+#: apps/chat/models.py
+msgid "read at"
+msgstr "okunma zamanı"
+
+#: apps/chat/models.py apps/jobs/models.py
+msgid "message"
+msgstr "mesaj"
+
+#: apps/chat/models.py
+msgid "messages"
+msgstr "mesajlar"
+
 #: apps/jobs/forms.py
 msgid "Hourly rate, €"
 msgstr "Saatlik ücret, €"
@@ -512,10 +552,6 @@ msgstr "iş türü"
 msgid "description"
 msgstr "açıklama"
 
-#: apps/jobs/models.py chat/models.py
-msgid "original language"
-msgstr "orijinal dil"
-
 #: apps/jobs/models.py
 msgid "address"
 msgstr "adres"
@@ -555,10 +591,6 @@ msgstr "saatlik ücret (€)"
 #: apps/jobs/models.py
 msgid "status"
 msgstr "durum"
-
-#: apps/jobs/models.py chat/models.py reviews/models.py
-msgid "created at"
-msgstr "oluşturulma tarihi"
 
 #: apps/jobs/models.py
 msgid "done at"
@@ -616,10 +648,6 @@ msgstr "Geri çekildi"
 msgid "worker"
 msgstr "işçi"
 
-#: apps/jobs/models.py chat/models.py
-msgid "message"
-msgstr "mesaj"
-
 #: apps/jobs/models.py
 msgid "workers offered"
 msgstr "önerilen işçi sayısı"
@@ -627,10 +655,6 @@ msgstr "önerilen işçi sayısı"
 #: apps/jobs/models.py
 msgid "workers accepted"
 msgstr "kabul edilen işçi sayısı"
-
-#: apps/jobs/models.py chat/models.py reviews/models.py
-msgid "application"
-msgstr "başvuru"
 
 #: apps/jobs/models.py
 msgid "applications"
@@ -768,30 +792,6 @@ msgstr "Bu başvuru artık geri çekilemez."
 #: apps/jobs/views.py
 msgid "Application withdrawn."
 msgstr "Başvuru geri çekildi."
-
-#: chat/forms.py
-msgid "Message"
-msgstr "Mesaj"
-
-#: chat/forms.py
-msgid "Write a message…"
-msgstr "Bir mesaj yazın…"
-
-#: chat/models.py
-msgid "sender"
-msgstr "gönderen"
-
-#: chat/models.py
-msgid "text"
-msgstr "metin"
-
-#: chat/models.py
-msgid "read at"
-msgstr "okunma zamanı"
-
-#: chat/models.py
-msgid "messages"
-msgstr "mesajlar"
 
 #: reviews/forms.py
 msgid "Rating"

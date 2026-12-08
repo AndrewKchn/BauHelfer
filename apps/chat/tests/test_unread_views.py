@@ -13,9 +13,9 @@ from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from pytest_django.asserts import assertContains, assertNotContains
 
+from apps.chat.models import Message
 from apps.jobs.tests.test_application import make_worker
 from apps.jobs.tests.test_views import make_employer
-from chat.models import Message
 
 from .helpers import NOW, apply, chat_url, write
 
@@ -183,7 +183,7 @@ def test_guest_page_does_not_count(client, monkeypatch):
         """Fails the test if a guest's page counts."""
         raise AssertionError("counted for a guest")
 
-    monkeypatch.setattr("chat.context_processors.unread_count", must_not_run)
+    monkeypatch.setattr("apps.chat.context_processors.unread_count", must_not_run)
 
     response = client.get(reverse("home"))
 

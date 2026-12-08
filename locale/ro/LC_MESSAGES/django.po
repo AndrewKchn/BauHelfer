@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 00:37+0100\n"
+"POT-Creation-Date: 2026-12-09 00:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -404,6 +404,46 @@ msgstr "Adresa de e-mail este confirmată. Bun venit la BauHelfer!"
 msgid "Profile saved."
 msgstr "Profil salvat."
 
+#: apps/chat/forms.py
+msgid "Message"
+msgstr "Mesaj"
+
+#: apps/chat/forms.py
+msgid "Write a message…"
+msgstr "Scrieți un mesaj…"
+
+#: apps/chat/models.py apps/jobs/models.py reviews/models.py
+msgid "application"
+msgstr "candidatură"
+
+#: apps/chat/models.py
+msgid "sender"
+msgstr "expeditor"
+
+#: apps/chat/models.py
+msgid "text"
+msgstr "text"
+
+#: apps/chat/models.py apps/jobs/models.py
+msgid "original language"
+msgstr "limba originală"
+
+#: apps/chat/models.py apps/jobs/models.py reviews/models.py
+msgid "created at"
+msgstr "creată la"
+
+#: apps/chat/models.py
+msgid "read at"
+msgstr "citit la"
+
+#: apps/chat/models.py apps/jobs/models.py
+msgid "message"
+msgstr "mesaj"
+
+#: apps/chat/models.py
+msgid "messages"
+msgstr "mesaje"
+
 #: apps/jobs/forms.py
 msgid "Hourly rate, €"
 msgstr "Tarif orar, €"
@@ -517,10 +557,6 @@ msgstr "tipul lucrării"
 msgid "description"
 msgstr "descriere"
 
-#: apps/jobs/models.py chat/models.py
-msgid "original language"
-msgstr "limba originală"
-
 #: apps/jobs/models.py
 msgid "address"
 msgstr "adresă"
@@ -560,10 +596,6 @@ msgstr "tarif orar (€)"
 #: apps/jobs/models.py
 msgid "status"
 msgstr "stare"
-
-#: apps/jobs/models.py chat/models.py reviews/models.py
-msgid "created at"
-msgstr "creată la"
 
 #: apps/jobs/models.py
 msgid "done at"
@@ -621,10 +653,6 @@ msgstr "Retrasă"
 msgid "worker"
 msgstr "muncitor"
 
-#: apps/jobs/models.py chat/models.py
-msgid "message"
-msgstr "mesaj"
-
 #: apps/jobs/models.py
 msgid "workers offered"
 msgstr "muncitori oferiți"
@@ -632,10 +660,6 @@ msgstr "muncitori oferiți"
 #: apps/jobs/models.py
 msgid "workers accepted"
 msgstr "muncitori acceptați"
-
-#: apps/jobs/models.py chat/models.py reviews/models.py
-msgid "application"
-msgstr "candidatură"
 
 #: apps/jobs/models.py
 msgid "applications"
@@ -777,30 +801,6 @@ msgstr "Această candidatură nu mai poate fi retrasă."
 #: apps/jobs/views.py
 msgid "Application withdrawn."
 msgstr "Candidatura a fost retrasă."
-
-#: chat/forms.py
-msgid "Message"
-msgstr "Mesaj"
-
-#: chat/forms.py
-msgid "Write a message…"
-msgstr "Scrieți un mesaj…"
-
-#: chat/models.py
-msgid "sender"
-msgstr "expeditor"
-
-#: chat/models.py
-msgid "text"
-msgstr "text"
-
-#: chat/models.py
-msgid "read at"
-msgstr "citit la"
-
-#: chat/models.py
-msgid "messages"
-msgstr "mesaje"
 
 #: reviews/forms.py
 msgid "Rating"
