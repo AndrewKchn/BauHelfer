@@ -211,7 +211,7 @@ def test_failed_send_leaves_the_time_empty(rf, settings):
     2. Send the confirmation email to a new user
     3. Expect: verification_sent_at stays empty
     """
-    settings.EMAIL_BACKEND = "jobs.tests.test_notifications.FailingBackend"
+    settings.EMAIL_BACKEND = "apps.jobs.tests.test_notifications.FailingBackend"
     user = make_user()
 
     send_verification_email(rf.get("/"), user)

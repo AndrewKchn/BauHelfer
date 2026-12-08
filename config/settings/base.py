@@ -30,7 +30,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "apps.accounts",
-    "jobs",
+    "apps.jobs",
     "translations",
     "reviews",  # #38
     "chat",  # #35
@@ -195,7 +195,7 @@ LOGGING = {
         "apps.accounts": {
             "level": "INFO"
         },  # also apps.accounts.views, apps.accounts.signals, …
-        "jobs": {"level": "INFO"},
+        "apps.jobs": {"level": "INFO"},
         "translations": {"level": "INFO"},  # one line per call to Claude (#31)
         "config": {"level": "INFO"},  # the request log in production (#137)
         "django": {"level": "INFO"},

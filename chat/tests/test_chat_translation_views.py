@@ -21,9 +21,9 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from pytest_django.asserts import assertContains, assertNotContains, assertRedirects
 
+from apps.jobs.shown_text import ShownText
+from apps.jobs.tests.test_application import make_worker
 from chat.models import Message
-from jobs.shown_text import ShownText
-from jobs.tests.test_application import make_worker
 from translations.backends import TranslationError
 from translations.models import Translation
 from translations.services import source_hash, translate

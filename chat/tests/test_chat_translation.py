@@ -14,9 +14,9 @@ from typing import ClassVar
 
 import pytest
 
+from apps.jobs.shown_text import ShownText
 from chat.models import Message
 from chat.shown_text import chat_messages_for, chat_previews_for
-from jobs.shown_text import ShownText
 from translations.backends import TranslationError
 from translations.models import Translation
 from translations.services import source_hash, translate

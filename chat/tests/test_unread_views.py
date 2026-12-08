@@ -13,9 +13,9 @@ from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from pytest_django.asserts import assertContains, assertNotContains
 
+from apps.jobs.tests.test_application import make_worker
+from apps.jobs.tests.test_views import make_employer
 from chat.models import Message
-from jobs.tests.test_application import make_worker
-from jobs.tests.test_views import make_employer
 
 from .helpers import NOW, apply, chat_url, write
 

@@ -12,7 +12,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
 
-from jobs.models import Application
+from apps.jobs.models import Application
 
 
 class WorkerTag(models.TextChoices):

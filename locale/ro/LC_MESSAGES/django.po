@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 00:35+0100\n"
+"POT-Creation-Date: 2026-12-09 00:37+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -404,6 +404,380 @@ msgstr "Adresa de e-mail este confirmată. Bun venit la BauHelfer!"
 msgid "Profile saved."
 msgstr "Profil salvat."
 
+#: apps/jobs/forms.py
+msgid "Hourly rate, €"
+msgstr "Tarif orar, €"
+
+#: apps/jobs/forms.py
+msgid ""
+"Write in your language, up to 1000 characters. Workers read it in theirs."
+msgstr ""
+"Scrieți în limba dumneavoastră, până la 1000 de caractere. Muncitorii citesc "
+"în limba lor."
+
+#: apps/jobs/forms.py
+msgid "The date cannot be in the past."
+msgstr "Data nu poate fi în trecut."
+
+#: apps/jobs/forms.py
+#, python-format
+msgid "At least %(wage)s € on this date (German minimum wage)."
+msgstr "Cel puțin %(wage)s € la această dată (salariul minim din Germania)."
+
+#: apps/jobs/forms.py
+msgid "Any day"
+msgstr "Orice zi"
+
+#: apps/jobs/forms.py
+msgid "Next 7 days"
+msgstr "Următoarele 7 zile"
+
+#: apps/jobs/forms.py
+msgid "Next 30 days"
+msgstr "Următoarele 30 de zile"
+
+#: apps/jobs/forms.py
+msgid "Date"
+msgstr "Data"
+
+#: apps/jobs/forms.py
+msgid "All types"
+msgstr "Toate tipurile"
+
+#: apps/jobs/forms.py
+msgid "Job type"
+msgstr "Tipul lucrării"
+
+#: apps/jobs/forms.py
+msgid "All districts"
+msgstr "Toate cartierele"
+
+#: apps/jobs/forms.py
+msgid "District"
+msgstr "Cartier"
+
+#: apps/jobs/forms.py
+msgid "Photos"
+msgstr "Fotografii"
+
+#: apps/jobs/forms.py
+msgid "Choose at least one photo."
+msgstr "Alegeți cel puțin o fotografie."
+
+#: apps/jobs/forms.py
+#, python-format
+msgid "You can add %(count)d more photo."
+msgid_plural "You can add %(count)d more photos."
+msgstr[0] "Mai puteți adăuga %(count)d fotografie."
+msgstr[1] "Mai puteți adăuga %(count)d fotografii."
+msgstr[2] "Mai puteți adăuga %(count)d de fotografii."
+
+#: apps/jobs/forms.py
+#, python-format
+msgid "%(name)s: %(error)s"
+msgstr "%(name)s: %(error)s"
+
+#: apps/jobs/forms.py
+msgid "Message to the employer"
+msgstr "Mesaj pentru angajator"
+
+#: apps/jobs/forms.py
+msgid "Workers I bring"
+msgstr "Muncitori aduși de mine"
+
+#: apps/jobs/models.py
+msgid "Munich area (outside the city)"
+msgstr "Zona München (în afara orașului)"
+
+#: apps/jobs/models.py
+msgid "Open"
+msgstr "Deschisă"
+
+#: apps/jobs/models.py
+msgid "Filled"
+msgstr "Ocupată"
+
+#: apps/jobs/models.py apps/jobs/views.py
+msgid "Done"
+msgstr "Finalizată"
+
+#: apps/jobs/models.py
+msgid "Cancelled"
+msgstr "Anulată"
+
+#: apps/jobs/models.py
+msgid "employer"
+msgstr "angajator"
+
+#: apps/jobs/models.py
+msgid "job type"
+msgstr "tipul lucrării"
+
+#: apps/jobs/models.py
+msgid "description"
+msgstr "descriere"
+
+#: apps/jobs/models.py chat/models.py
+msgid "original language"
+msgstr "limba originală"
+
+#: apps/jobs/models.py
+msgid "address"
+msgstr "adresă"
+
+#: apps/jobs/models.py
+msgid "district"
+msgstr "cartier"
+
+#: apps/jobs/models.py
+msgid "latitude"
+msgstr "latitudine"
+
+#: apps/jobs/models.py
+msgid "longitude"
+msgstr "longitudine"
+
+#: apps/jobs/models.py
+msgid "date"
+msgstr "dată"
+
+#: apps/jobs/models.py
+msgid "start time"
+msgstr "ora de începere"
+
+#: apps/jobs/models.py
+msgid "hours"
+msgstr "ore"
+
+#: apps/jobs/models.py
+msgid "workers needed"
+msgstr "muncitori necesari"
+
+#: apps/jobs/models.py
+msgid "hourly rate (€)"
+msgstr "tarif orar (€)"
+
+#: apps/jobs/models.py
+msgid "status"
+msgstr "stare"
+
+#: apps/jobs/models.py chat/models.py reviews/models.py
+msgid "created at"
+msgstr "creată la"
+
+#: apps/jobs/models.py
+msgid "done at"
+msgstr "data finalizării"
+
+#: apps/jobs/models.py
+msgid "job"
+msgstr "lucrare"
+
+#: apps/jobs/models.py
+msgid "jobs"
+msgstr "lucrări"
+
+#: apps/jobs/models.py
+msgid "photo"
+msgstr "fotografie"
+
+#: apps/jobs/models.py
+msgid "thumbnail"
+msgstr "miniatură"
+
+#: apps/jobs/models.py
+msgid "uploaded at"
+msgstr "încărcată la"
+
+#: apps/jobs/models.py
+msgid "job photo"
+msgstr "fotografie a lucrării"
+
+#: apps/jobs/models.py
+msgid "job photos"
+msgstr "fotografii ale lucrărilor"
+
+#: apps/jobs/models.py
+msgid "Pending"
+msgstr "În așteptare"
+
+#: apps/jobs/models.py
+msgid "Accepted"
+msgstr "Acceptată"
+
+#: apps/jobs/models.py
+msgid "Rejected"
+msgstr "Respinsă"
+
+#: apps/jobs/models.py
+msgid "Job filled"
+msgstr "Lucrare ocupată"
+
+#: apps/jobs/models.py
+msgid "Withdrawn"
+msgstr "Retrasă"
+
+#: apps/jobs/models.py
+msgid "worker"
+msgstr "muncitor"
+
+#: apps/jobs/models.py chat/models.py
+msgid "message"
+msgstr "mesaj"
+
+#: apps/jobs/models.py
+msgid "workers offered"
+msgstr "muncitori oferiți"
+
+#: apps/jobs/models.py
+msgid "workers accepted"
+msgstr "muncitori acceptați"
+
+#: apps/jobs/models.py chat/models.py reviews/models.py
+msgid "application"
+msgstr "candidatură"
+
+#: apps/jobs/models.py
+msgid "applications"
+msgstr "candidaturi"
+
+#: apps/jobs/photos.py
+msgid "Upload a photo in JPEG, PNG or WebP format."
+msgstr "Încărcați o fotografie în format JPEG, PNG sau WebP."
+
+#: apps/jobs/photos.py
+msgid "This picture has too many pixels. Please upload a normal photo."
+msgstr ""
+"Această imagine are prea mulți pixeli. Încărcați o fotografie obișnuită."
+
+#: apps/jobs/photos.py
+msgid "A photo can be at most 5 MB."
+msgstr "O fotografie poate avea cel mult 5 MB."
+
+#: apps/jobs/shown_text.py
+msgid "Translated from German by AI"
+msgstr "Tradus de AI din germană"
+
+#: apps/jobs/shown_text.py
+msgid "Translated from English by AI"
+msgstr "Tradus de AI din engleză"
+
+#: apps/jobs/shown_text.py
+msgid "Translated from Russian by AI"
+msgstr "Tradus de AI din rusă"
+
+#: apps/jobs/shown_text.py
+msgid "Translated from Ukrainian by AI"
+msgstr "Tradus de AI din ucraineană"
+
+#: apps/jobs/shown_text.py
+msgid "Translated from Polish by AI"
+msgstr "Tradus de AI din poloneză"
+
+#: apps/jobs/shown_text.py
+msgid "Translated from Romanian by AI"
+msgstr "Tradus de AI din română"
+
+#: apps/jobs/shown_text.py
+msgid "Translated from Turkish by AI"
+msgstr "Tradus de AI din turcă"
+
+#: apps/jobs/shown_text.py
+msgid "Translated by AI"
+msgstr "Tradus de AI"
+
+#: apps/jobs/views.py
+msgid "Please fill in your company profile before posting a job."
+msgstr "Completați profilul firmei înainte de a publica o lucrare."
+
+#: apps/jobs/views.py
+msgid "Job posted. You can add photos below."
+msgstr "Lucrarea a fost publicată. Puteți adăuga fotografii mai jos."
+
+#: apps/jobs/views.py templates/jobs/job_detail.html
+msgid "Past"
+msgstr "Trecută"
+
+#: apps/jobs/views.py
+msgid "Job saved."
+msgstr "Lucrarea a fost salvată."
+
+#: apps/jobs/views.py
+#, python-format
+msgid "%(count)d photo added."
+msgid_plural "%(count)d photos added."
+msgstr[0] "%(count)d fotografie adăugată."
+msgstr[1] "%(count)d fotografii adăugate."
+msgstr[2] "%(count)d de fotografii adăugate."
+
+#: apps/jobs/views.py
+msgid "Photo deleted."
+msgstr "Fotografia a fost ștearsă."
+
+#: apps/jobs/views.py
+msgid "Job cancelled."
+msgstr "Lucrarea a fost anulată."
+
+#: apps/jobs/views.py
+msgid "Job marked as done."
+msgstr "Lucrarea a fost marcată ca finalizată."
+
+#: apps/jobs/views.py
+msgid "Complete your profile to apply."
+msgstr "Completați profilul pentru a candida."
+
+#: apps/jobs/views.py
+msgid "This job no longer takes applications."
+msgstr "Această lucrare nu mai primește candidaturi."
+
+#: apps/jobs/views.py
+msgid "You have already applied to this job."
+msgstr "Ați candidat deja la această lucrare."
+
+#: apps/jobs/views.py
+msgid "Application sent."
+msgstr "Candidatura a fost trimisă."
+
+#: apps/jobs/views.py
+msgid "This application was already decided."
+msgstr "S-a luat deja o decizie pentru această candidatură."
+
+#: apps/jobs/views.py
+#, python-format
+msgid "Accepted: %(count)d worker from %(name)s."
+msgid_plural "Accepted: %(count)d workers from %(name)s."
+msgstr[0] "Acceptat: %(count)d muncitor de la %(name)s."
+msgstr[1] "Acceptați: %(count)d muncitori de la %(name)s."
+msgstr[2] "Acceptați: %(count)d de muncitori de la %(name)s."
+
+#: apps/jobs/views.py
+msgid "The job is filled. The other pending applications were closed."
+msgstr ""
+"Lucrarea este ocupată. Celelalte candidaturi în așteptare au fost închise."
+
+#: apps/jobs/views.py
+#, python-format
+msgid "Rejected: %(name)s."
+msgstr "Respins: %(name)s."
+
+#: apps/jobs/views.py
+#, python-format
+msgid "Cancelled: %(name)s. The job is open again."
+msgstr "Anulat: %(name)s. Lucrarea este din nou deschisă."
+
+#: apps/jobs/views.py
+#, python-format
+msgid "Cancelled: %(name)s."
+msgstr "Anulat: %(name)s."
+
+#: apps/jobs/views.py
+msgid "This application can no longer be withdrawn."
+msgstr "Această candidatură nu mai poate fi retrasă."
+
+#: apps/jobs/views.py
+msgid "Application withdrawn."
+msgstr "Candidatura a fost retrasă."
+
 #: chat/forms.py
 msgid "Message"
 msgstr "Mesaj"
@@ -411,10 +785,6 @@ msgstr "Mesaj"
 #: chat/forms.py
 msgid "Write a message…"
 msgstr "Scrieți un mesaj…"
-
-#: chat/models.py jobs/models.py reviews/models.py
-msgid "application"
-msgstr "candidatură"
 
 #: chat/models.py
 msgid "sender"
@@ -424,383 +794,13 @@ msgstr "expeditor"
 msgid "text"
 msgstr "text"
 
-#: chat/models.py jobs/models.py
-msgid "original language"
-msgstr "limba originală"
-
-#: chat/models.py jobs/models.py reviews/models.py
-msgid "created at"
-msgstr "creată la"
-
 #: chat/models.py
 msgid "read at"
 msgstr "citit la"
 
-#: chat/models.py jobs/models.py
-msgid "message"
-msgstr "mesaj"
-
 #: chat/models.py
 msgid "messages"
 msgstr "mesaje"
-
-#: jobs/forms.py
-msgid "Hourly rate, €"
-msgstr "Tarif orar, €"
-
-#: jobs/forms.py
-msgid ""
-"Write in your language, up to 1000 characters. Workers read it in theirs."
-msgstr ""
-"Scrieți în limba dumneavoastră, până la 1000 de caractere. Muncitorii citesc "
-"în limba lor."
-
-#: jobs/forms.py
-msgid "The date cannot be in the past."
-msgstr "Data nu poate fi în trecut."
-
-#: jobs/forms.py
-#, python-format
-msgid "At least %(wage)s € on this date (German minimum wage)."
-msgstr "Cel puțin %(wage)s € la această dată (salariul minim din Germania)."
-
-#: jobs/forms.py
-msgid "Any day"
-msgstr "Orice zi"
-
-#: jobs/forms.py
-msgid "Next 7 days"
-msgstr "Următoarele 7 zile"
-
-#: jobs/forms.py
-msgid "Next 30 days"
-msgstr "Următoarele 30 de zile"
-
-#: jobs/forms.py
-msgid "Date"
-msgstr "Data"
-
-#: jobs/forms.py
-msgid "All types"
-msgstr "Toate tipurile"
-
-#: jobs/forms.py
-msgid "Job type"
-msgstr "Tipul lucrării"
-
-#: jobs/forms.py
-msgid "All districts"
-msgstr "Toate cartierele"
-
-#: jobs/forms.py
-msgid "District"
-msgstr "Cartier"
-
-#: jobs/forms.py
-msgid "Photos"
-msgstr "Fotografii"
-
-#: jobs/forms.py
-msgid "Choose at least one photo."
-msgstr "Alegeți cel puțin o fotografie."
-
-#: jobs/forms.py
-#, python-format
-msgid "You can add %(count)d more photo."
-msgid_plural "You can add %(count)d more photos."
-msgstr[0] "Mai puteți adăuga %(count)d fotografie."
-msgstr[1] "Mai puteți adăuga %(count)d fotografii."
-msgstr[2] "Mai puteți adăuga %(count)d de fotografii."
-
-#: jobs/forms.py
-#, python-format
-msgid "%(name)s: %(error)s"
-msgstr "%(name)s: %(error)s"
-
-#: jobs/forms.py
-msgid "Message to the employer"
-msgstr "Mesaj pentru angajator"
-
-#: jobs/forms.py
-msgid "Workers I bring"
-msgstr "Muncitori aduși de mine"
-
-#: jobs/models.py
-msgid "Munich area (outside the city)"
-msgstr "Zona München (în afara orașului)"
-
-#: jobs/models.py
-msgid "Open"
-msgstr "Deschisă"
-
-#: jobs/models.py
-msgid "Filled"
-msgstr "Ocupată"
-
-#: jobs/models.py jobs/views.py
-msgid "Done"
-msgstr "Finalizată"
-
-#: jobs/models.py
-msgid "Cancelled"
-msgstr "Anulată"
-
-#: jobs/models.py
-msgid "employer"
-msgstr "angajator"
-
-#: jobs/models.py
-msgid "job type"
-msgstr "tipul lucrării"
-
-#: jobs/models.py
-msgid "description"
-msgstr "descriere"
-
-#: jobs/models.py
-msgid "address"
-msgstr "adresă"
-
-#: jobs/models.py
-msgid "district"
-msgstr "cartier"
-
-#: jobs/models.py
-msgid "latitude"
-msgstr "latitudine"
-
-#: jobs/models.py
-msgid "longitude"
-msgstr "longitudine"
-
-#: jobs/models.py
-msgid "date"
-msgstr "dată"
-
-#: jobs/models.py
-msgid "start time"
-msgstr "ora de începere"
-
-#: jobs/models.py
-msgid "hours"
-msgstr "ore"
-
-#: jobs/models.py
-msgid "workers needed"
-msgstr "muncitori necesari"
-
-#: jobs/models.py
-msgid "hourly rate (€)"
-msgstr "tarif orar (€)"
-
-#: jobs/models.py
-msgid "status"
-msgstr "stare"
-
-#: jobs/models.py
-msgid "done at"
-msgstr "data finalizării"
-
-#: jobs/models.py
-msgid "job"
-msgstr "lucrare"
-
-#: jobs/models.py
-msgid "jobs"
-msgstr "lucrări"
-
-#: jobs/models.py
-msgid "photo"
-msgstr "fotografie"
-
-#: jobs/models.py
-msgid "thumbnail"
-msgstr "miniatură"
-
-#: jobs/models.py
-msgid "uploaded at"
-msgstr "încărcată la"
-
-#: jobs/models.py
-msgid "job photo"
-msgstr "fotografie a lucrării"
-
-#: jobs/models.py
-msgid "job photos"
-msgstr "fotografii ale lucrărilor"
-
-#: jobs/models.py
-msgid "Pending"
-msgstr "În așteptare"
-
-#: jobs/models.py
-msgid "Accepted"
-msgstr "Acceptată"
-
-#: jobs/models.py
-msgid "Rejected"
-msgstr "Respinsă"
-
-#: jobs/models.py
-msgid "Job filled"
-msgstr "Lucrare ocupată"
-
-#: jobs/models.py
-msgid "Withdrawn"
-msgstr "Retrasă"
-
-#: jobs/models.py
-msgid "worker"
-msgstr "muncitor"
-
-#: jobs/models.py
-msgid "workers offered"
-msgstr "muncitori oferiți"
-
-#: jobs/models.py
-msgid "workers accepted"
-msgstr "muncitori acceptați"
-
-#: jobs/models.py
-msgid "applications"
-msgstr "candidaturi"
-
-#: jobs/photos.py
-msgid "Upload a photo in JPEG, PNG or WebP format."
-msgstr "Încărcați o fotografie în format JPEG, PNG sau WebP."
-
-#: jobs/photos.py
-msgid "This picture has too many pixels. Please upload a normal photo."
-msgstr ""
-"Această imagine are prea mulți pixeli. Încărcați o fotografie obișnuită."
-
-#: jobs/photos.py
-msgid "A photo can be at most 5 MB."
-msgstr "O fotografie poate avea cel mult 5 MB."
-
-#: jobs/shown_text.py
-msgid "Translated from German by AI"
-msgstr "Tradus de AI din germană"
-
-#: jobs/shown_text.py
-msgid "Translated from English by AI"
-msgstr "Tradus de AI din engleză"
-
-#: jobs/shown_text.py
-msgid "Translated from Russian by AI"
-msgstr "Tradus de AI din rusă"
-
-#: jobs/shown_text.py
-msgid "Translated from Ukrainian by AI"
-msgstr "Tradus de AI din ucraineană"
-
-#: jobs/shown_text.py
-msgid "Translated from Polish by AI"
-msgstr "Tradus de AI din poloneză"
-
-#: jobs/shown_text.py
-msgid "Translated from Romanian by AI"
-msgstr "Tradus de AI din română"
-
-#: jobs/shown_text.py
-msgid "Translated from Turkish by AI"
-msgstr "Tradus de AI din turcă"
-
-#: jobs/shown_text.py
-msgid "Translated by AI"
-msgstr "Tradus de AI"
-
-#: jobs/views.py
-msgid "Please fill in your company profile before posting a job."
-msgstr "Completați profilul firmei înainte de a publica o lucrare."
-
-#: jobs/views.py
-msgid "Job posted. You can add photos below."
-msgstr "Lucrarea a fost publicată. Puteți adăuga fotografii mai jos."
-
-#: jobs/views.py templates/jobs/job_detail.html
-msgid "Past"
-msgstr "Trecută"
-
-#: jobs/views.py
-msgid "Job saved."
-msgstr "Lucrarea a fost salvată."
-
-#: jobs/views.py
-#, python-format
-msgid "%(count)d photo added."
-msgid_plural "%(count)d photos added."
-msgstr[0] "%(count)d fotografie adăugată."
-msgstr[1] "%(count)d fotografii adăugate."
-msgstr[2] "%(count)d de fotografii adăugate."
-
-#: jobs/views.py
-msgid "Photo deleted."
-msgstr "Fotografia a fost ștearsă."
-
-#: jobs/views.py
-msgid "Job cancelled."
-msgstr "Lucrarea a fost anulată."
-
-#: jobs/views.py
-msgid "Job marked as done."
-msgstr "Lucrarea a fost marcată ca finalizată."
-
-#: jobs/views.py
-msgid "Complete your profile to apply."
-msgstr "Completați profilul pentru a candida."
-
-#: jobs/views.py
-msgid "This job no longer takes applications."
-msgstr "Această lucrare nu mai primește candidaturi."
-
-#: jobs/views.py
-msgid "You have already applied to this job."
-msgstr "Ați candidat deja la această lucrare."
-
-#: jobs/views.py
-msgid "Application sent."
-msgstr "Candidatura a fost trimisă."
-
-#: jobs/views.py
-msgid "This application was already decided."
-msgstr "S-a luat deja o decizie pentru această candidatură."
-
-#: jobs/views.py
-#, python-format
-msgid "Accepted: %(count)d worker from %(name)s."
-msgid_plural "Accepted: %(count)d workers from %(name)s."
-msgstr[0] "Acceptat: %(count)d muncitor de la %(name)s."
-msgstr[1] "Acceptați: %(count)d muncitori de la %(name)s."
-msgstr[2] "Acceptați: %(count)d de muncitori de la %(name)s."
-
-#: jobs/views.py
-msgid "The job is filled. The other pending applications were closed."
-msgstr ""
-"Lucrarea este ocupată. Celelalte candidaturi în așteptare au fost închise."
-
-#: jobs/views.py
-#, python-format
-msgid "Rejected: %(name)s."
-msgstr "Respins: %(name)s."
-
-#: jobs/views.py
-#, python-format
-msgid "Cancelled: %(name)s. The job is open again."
-msgstr "Anulat: %(name)s. Lucrarea este din nou deschisă."
-
-#: jobs/views.py
-#, python-format
-msgid "Cancelled: %(name)s."
-msgstr "Anulat: %(name)s."
-
-#: jobs/views.py
-msgid "This application can no longer be withdrawn."
-msgstr "Această candidatură nu mai poate fi retrasă."
-
-#: jobs/views.py
-msgid "Application withdrawn."
-msgstr "Candidatura a fost retrasă."
 
 #: reviews/forms.py
 msgid "Rating"

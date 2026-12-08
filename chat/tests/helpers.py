@@ -8,9 +8,9 @@ from zoneinfo import ZoneInfo
 
 from django.urls import reverse
 
+from apps.jobs.models import Application
+from apps.jobs.tests.test_views import make_job
 from chat.models import Message
-from jobs.models import Application
-from jobs.tests.test_views import make_job
 
 # A fixed "now": 17 November 2026, 10:00 in Munich.
 MUNICH = ZoneInfo("Europe/Berlin")

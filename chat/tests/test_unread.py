@@ -8,9 +8,9 @@ import pytest
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 
+from apps.jobs.tests.test_application import make_worker
+from apps.jobs.tests.test_views import make_employer
 from chat.models import unread_count
-from jobs.tests.test_application import make_worker
-from jobs.tests.test_views import make_employer
 
 from .helpers import NOW, apply, write
 

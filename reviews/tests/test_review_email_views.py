@@ -12,14 +12,14 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
 
-from jobs.models import Application, Job
-from jobs.tests.test_application import make_worker
-from jobs.tests.test_notifications import confirmed
-from jobs.tests.test_views import make_employer, make_job
+from apps.jobs.models import Application, Job
+from apps.jobs.tests.test_application import make_worker
+from apps.jobs.tests.test_notifications import confirmed
+from apps.jobs.tests.test_views import make_employer, make_job
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(38)]
 
-FAILING_BACKEND = "jobs.tests.test_notifications.FailingBackend"
+FAILING_BACKEND = "apps.jobs.tests.test_notifications.FailingBackend"
 DAY = datetime.timedelta(days=1)
 
 

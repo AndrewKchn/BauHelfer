@@ -21,7 +21,7 @@ pytestmark = [pytest.mark.django_db, pytest.mark.story(81)]
 User = get_user_model()
 
 PASSWORD = "Gerüst-2026-Munich"
-FAILING_BACKEND = "jobs.tests.test_notifications.FailingBackend"
+FAILING_BACKEND = "apps.jobs.tests.test_notifications.FailingBackend"
 
 
 def sign_up(client, email="ben@example.com", **kwargs):

@@ -9,7 +9,7 @@ each message.
 
 from functools import partial
 
-from jobs.shown_text import shown_text
+from apps.jobs.shown_text import shown_text
 from translations.services import cached_translations, translate
 
 

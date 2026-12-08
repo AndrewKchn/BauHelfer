@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 00:35+0100\n"
+"POT-Creation-Date: 2026-12-09 00:37+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -403,6 +403,377 @@ msgstr "Ihre E-Mail ist bestätigt. Willkommen bei BauHelfer!"
 msgid "Profile saved."
 msgstr "Profil gespeichert."
 
+#: apps/jobs/forms.py
+msgid "Hourly rate, €"
+msgstr "Stundenlohn, €"
+
+#: apps/jobs/forms.py
+msgid ""
+"Write in your language, up to 1000 characters. Workers read it in theirs."
+msgstr ""
+"Schreiben Sie in Ihrer Sprache, bis zu 1000 Zeichen. Helfer lesen es in "
+"ihrer."
+
+#: apps/jobs/forms.py
+msgid "The date cannot be in the past."
+msgstr "Das Datum darf nicht in der Vergangenheit liegen."
+
+#: apps/jobs/forms.py
+#, python-format
+msgid "At least %(wage)s € on this date (German minimum wage)."
+msgstr "Mindestens %(wage)s € an diesem Datum (deutscher Mindestlohn)."
+
+#: apps/jobs/forms.py
+msgid "Any day"
+msgstr "Beliebiger Tag"
+
+#: apps/jobs/forms.py
+msgid "Next 7 days"
+msgstr "Nächste 7 Tage"
+
+#: apps/jobs/forms.py
+msgid "Next 30 days"
+msgstr "Nächste 30 Tage"
+
+#: apps/jobs/forms.py
+msgid "Date"
+msgstr "Datum"
+
+#: apps/jobs/forms.py
+msgid "All types"
+msgstr "Alle Arten"
+
+#: apps/jobs/forms.py
+msgid "Job type"
+msgstr "Art der Arbeit"
+
+#: apps/jobs/forms.py
+msgid "All districts"
+msgstr "Alle Stadtteile"
+
+#: apps/jobs/forms.py
+msgid "District"
+msgstr "Stadtteil"
+
+#: apps/jobs/forms.py
+msgid "Photos"
+msgstr "Fotos"
+
+#: apps/jobs/forms.py
+msgid "Choose at least one photo."
+msgstr "Wählen Sie mindestens ein Foto."
+
+#: apps/jobs/forms.py
+#, python-format
+msgid "You can add %(count)d more photo."
+msgid_plural "You can add %(count)d more photos."
+msgstr[0] "Sie können noch %(count)d Foto hinzufügen."
+msgstr[1] "Sie können noch %(count)d Fotos hinzufügen."
+
+#: apps/jobs/forms.py
+#, python-format
+msgid "%(name)s: %(error)s"
+msgstr "%(name)s: %(error)s"
+
+#: apps/jobs/forms.py
+msgid "Message to the employer"
+msgstr "Nachricht an den Auftraggeber"
+
+#: apps/jobs/forms.py
+msgid "Workers I bring"
+msgstr "Helfer, die ich mitbringe"
+
+#: apps/jobs/models.py
+msgid "Munich area (outside the city)"
+msgstr "Umland von München (außerhalb der Stadt)"
+
+#: apps/jobs/models.py
+msgid "Open"
+msgstr "Offen"
+
+#: apps/jobs/models.py
+msgid "Filled"
+msgstr "Besetzt"
+
+#: apps/jobs/models.py apps/jobs/views.py
+msgid "Done"
+msgstr "Erledigt"
+
+#: apps/jobs/models.py
+msgid "Cancelled"
+msgstr "Abgesagt"
+
+#: apps/jobs/models.py
+msgid "employer"
+msgstr "Auftraggeber"
+
+#: apps/jobs/models.py
+msgid "job type"
+msgstr "Art der Arbeit"
+
+#: apps/jobs/models.py
+msgid "description"
+msgstr "Beschreibung"
+
+#: apps/jobs/models.py chat/models.py
+msgid "original language"
+msgstr "Originalsprache"
+
+#: apps/jobs/models.py
+msgid "address"
+msgstr "Adresse"
+
+#: apps/jobs/models.py
+msgid "district"
+msgstr "Stadtteil"
+
+#: apps/jobs/models.py
+msgid "latitude"
+msgstr "Breitengrad"
+
+#: apps/jobs/models.py
+msgid "longitude"
+msgstr "Längengrad"
+
+#: apps/jobs/models.py
+msgid "date"
+msgstr "Datum"
+
+#: apps/jobs/models.py
+msgid "start time"
+msgstr "Beginn"
+
+#: apps/jobs/models.py
+msgid "hours"
+msgstr "Stunden"
+
+#: apps/jobs/models.py
+msgid "workers needed"
+msgstr "benötigte Helfer"
+
+#: apps/jobs/models.py
+msgid "hourly rate (€)"
+msgstr "Stundenlohn (€)"
+
+#: apps/jobs/models.py
+msgid "status"
+msgstr "Status"
+
+#: apps/jobs/models.py chat/models.py reviews/models.py
+msgid "created at"
+msgstr "erstellt am"
+
+#: apps/jobs/models.py
+msgid "done at"
+msgstr "erledigt am"
+
+#: apps/jobs/models.py
+msgid "job"
+msgstr "Job"
+
+#: apps/jobs/models.py
+msgid "jobs"
+msgstr "Jobs"
+
+#: apps/jobs/models.py
+msgid "photo"
+msgstr "Foto"
+
+#: apps/jobs/models.py
+msgid "thumbnail"
+msgstr "Vorschaubild"
+
+#: apps/jobs/models.py
+msgid "uploaded at"
+msgstr "hochgeladen am"
+
+#: apps/jobs/models.py
+msgid "job photo"
+msgstr "Jobfoto"
+
+#: apps/jobs/models.py
+msgid "job photos"
+msgstr "Jobfotos"
+
+#: apps/jobs/models.py
+msgid "Pending"
+msgstr "Ausstehend"
+
+#: apps/jobs/models.py
+msgid "Accepted"
+msgstr "Angenommen"
+
+#: apps/jobs/models.py
+msgid "Rejected"
+msgstr "Abgelehnt"
+
+#: apps/jobs/models.py
+msgid "Job filled"
+msgstr "Job besetzt"
+
+#: apps/jobs/models.py
+msgid "Withdrawn"
+msgstr "Zurückgezogen"
+
+#: apps/jobs/models.py
+msgid "worker"
+msgstr "Helfer"
+
+#: apps/jobs/models.py chat/models.py
+msgid "message"
+msgstr "Nachricht"
+
+#: apps/jobs/models.py
+msgid "workers offered"
+msgstr "angebotene Helfer"
+
+#: apps/jobs/models.py
+msgid "workers accepted"
+msgstr "angenommene Helfer"
+
+#: apps/jobs/models.py chat/models.py reviews/models.py
+msgid "application"
+msgstr "Bewerbung"
+
+#: apps/jobs/models.py
+msgid "applications"
+msgstr "Bewerbungen"
+
+#: apps/jobs/photos.py
+msgid "Upload a photo in JPEG, PNG or WebP format."
+msgstr "Laden Sie ein Foto im Format JPEG, PNG oder WebP hoch."
+
+#: apps/jobs/photos.py
+msgid "This picture has too many pixels. Please upload a normal photo."
+msgstr ""
+"Dieses Bild hat zu viele Pixel. Bitte laden Sie ein normales Foto hoch."
+
+#: apps/jobs/photos.py
+msgid "A photo can be at most 5 MB."
+msgstr "Ein Foto darf höchstens 5 MB groß sein."
+
+#: apps/jobs/shown_text.py
+msgid "Translated from German by AI"
+msgstr "Von KI aus dem Deutschen übersetzt"
+
+#: apps/jobs/shown_text.py
+msgid "Translated from English by AI"
+msgstr "Von KI aus dem Englischen übersetzt"
+
+#: apps/jobs/shown_text.py
+msgid "Translated from Russian by AI"
+msgstr "Von KI aus dem Russischen übersetzt"
+
+#: apps/jobs/shown_text.py
+msgid "Translated from Ukrainian by AI"
+msgstr "Von KI aus dem Ukrainischen übersetzt"
+
+#: apps/jobs/shown_text.py
+msgid "Translated from Polish by AI"
+msgstr "Von KI aus dem Polnischen übersetzt"
+
+#: apps/jobs/shown_text.py
+msgid "Translated from Romanian by AI"
+msgstr "Von KI aus dem Rumänischen übersetzt"
+
+#: apps/jobs/shown_text.py
+msgid "Translated from Turkish by AI"
+msgstr "Von KI aus dem Türkischen übersetzt"
+
+#: apps/jobs/shown_text.py
+msgid "Translated by AI"
+msgstr "Von KI übersetzt"
+
+#: apps/jobs/views.py
+msgid "Please fill in your company profile before posting a job."
+msgstr "Bitte füllen Sie Ihr Firmenprofil aus, bevor Sie einen Job einstellen."
+
+#: apps/jobs/views.py
+msgid "Job posted. You can add photos below."
+msgstr "Job eingestellt. Unten können Sie Fotos hinzufügen."
+
+#: apps/jobs/views.py templates/jobs/job_detail.html
+msgid "Past"
+msgstr "Vorbei"
+
+#: apps/jobs/views.py
+msgid "Job saved."
+msgstr "Job gespeichert."
+
+#: apps/jobs/views.py
+#, python-format
+msgid "%(count)d photo added."
+msgid_plural "%(count)d photos added."
+msgstr[0] "%(count)d Foto hinzugefügt."
+msgstr[1] "%(count)d Fotos hinzugefügt."
+
+#: apps/jobs/views.py
+msgid "Photo deleted."
+msgstr "Foto gelöscht."
+
+#: apps/jobs/views.py
+msgid "Job cancelled."
+msgstr "Job abgesagt."
+
+#: apps/jobs/views.py
+msgid "Job marked as done."
+msgstr "Job als erledigt markiert."
+
+#: apps/jobs/views.py
+msgid "Complete your profile to apply."
+msgstr "Vervollständigen Sie Ihr Profil, um sich zu bewerben."
+
+#: apps/jobs/views.py
+msgid "This job no longer takes applications."
+msgstr "Für diesen Job sind keine Bewerbungen mehr möglich."
+
+#: apps/jobs/views.py
+msgid "You have already applied to this job."
+msgstr "Sie haben sich bereits auf diesen Job beworben."
+
+#: apps/jobs/views.py
+msgid "Application sent."
+msgstr "Bewerbung gesendet."
+
+#: apps/jobs/views.py
+msgid "This application was already decided."
+msgstr "Über diese Bewerbung wurde bereits entschieden."
+
+#: apps/jobs/views.py
+#, python-format
+msgid "Accepted: %(count)d worker from %(name)s."
+msgid_plural "Accepted: %(count)d workers from %(name)s."
+msgstr[0] "Angenommen: %(count)d Helfer von %(name)s."
+msgstr[1] "Angenommen: %(count)d Helfer von %(name)s."
+
+#: apps/jobs/views.py
+msgid "The job is filled. The other pending applications were closed."
+msgstr ""
+"Der Job ist besetzt. Die anderen ausstehenden Bewerbungen wurden geschlossen."
+
+#: apps/jobs/views.py
+#, python-format
+msgid "Rejected: %(name)s."
+msgstr "Abgelehnt: %(name)s."
+
+#: apps/jobs/views.py
+#, python-format
+msgid "Cancelled: %(name)s. The job is open again."
+msgstr "Abgesagt: %(name)s. Der Job ist wieder offen."
+
+#: apps/jobs/views.py
+#, python-format
+msgid "Cancelled: %(name)s."
+msgstr "Abgesagt: %(name)s."
+
+#: apps/jobs/views.py
+msgid "This application can no longer be withdrawn."
+msgstr "Diese Bewerbung kann nicht mehr zurückgezogen werden."
+
+#: apps/jobs/views.py
+msgid "Application withdrawn."
+msgstr "Bewerbung zurückgezogen."
+
 #: chat/forms.py
 msgid "Message"
 msgstr "Nachricht"
@@ -410,10 +781,6 @@ msgstr "Nachricht"
 #: chat/forms.py
 msgid "Write a message…"
 msgstr "Nachricht schreiben…"
-
-#: chat/models.py jobs/models.py reviews/models.py
-msgid "application"
-msgstr "Bewerbung"
 
 #: chat/models.py
 msgid "sender"
@@ -423,380 +790,13 @@ msgstr "Absender"
 msgid "text"
 msgstr "Text"
 
-#: chat/models.py jobs/models.py
-msgid "original language"
-msgstr "Originalsprache"
-
-#: chat/models.py jobs/models.py reviews/models.py
-msgid "created at"
-msgstr "erstellt am"
-
 #: chat/models.py
 msgid "read at"
 msgstr "gelesen am"
 
-#: chat/models.py jobs/models.py
-msgid "message"
-msgstr "Nachricht"
-
 #: chat/models.py
 msgid "messages"
 msgstr "Nachrichten"
-
-#: jobs/forms.py
-msgid "Hourly rate, €"
-msgstr "Stundenlohn, €"
-
-#: jobs/forms.py
-msgid ""
-"Write in your language, up to 1000 characters. Workers read it in theirs."
-msgstr ""
-"Schreiben Sie in Ihrer Sprache, bis zu 1000 Zeichen. Helfer lesen es in "
-"ihrer."
-
-#: jobs/forms.py
-msgid "The date cannot be in the past."
-msgstr "Das Datum darf nicht in der Vergangenheit liegen."
-
-#: jobs/forms.py
-#, python-format
-msgid "At least %(wage)s € on this date (German minimum wage)."
-msgstr "Mindestens %(wage)s € an diesem Datum (deutscher Mindestlohn)."
-
-#: jobs/forms.py
-msgid "Any day"
-msgstr "Beliebiger Tag"
-
-#: jobs/forms.py
-msgid "Next 7 days"
-msgstr "Nächste 7 Tage"
-
-#: jobs/forms.py
-msgid "Next 30 days"
-msgstr "Nächste 30 Tage"
-
-#: jobs/forms.py
-msgid "Date"
-msgstr "Datum"
-
-#: jobs/forms.py
-msgid "All types"
-msgstr "Alle Arten"
-
-#: jobs/forms.py
-msgid "Job type"
-msgstr "Art der Arbeit"
-
-#: jobs/forms.py
-msgid "All districts"
-msgstr "Alle Stadtteile"
-
-#: jobs/forms.py
-msgid "District"
-msgstr "Stadtteil"
-
-#: jobs/forms.py
-msgid "Photos"
-msgstr "Fotos"
-
-#: jobs/forms.py
-msgid "Choose at least one photo."
-msgstr "Wählen Sie mindestens ein Foto."
-
-#: jobs/forms.py
-#, python-format
-msgid "You can add %(count)d more photo."
-msgid_plural "You can add %(count)d more photos."
-msgstr[0] "Sie können noch %(count)d Foto hinzufügen."
-msgstr[1] "Sie können noch %(count)d Fotos hinzufügen."
-
-#: jobs/forms.py
-#, python-format
-msgid "%(name)s: %(error)s"
-msgstr "%(name)s: %(error)s"
-
-#: jobs/forms.py
-msgid "Message to the employer"
-msgstr "Nachricht an den Auftraggeber"
-
-#: jobs/forms.py
-msgid "Workers I bring"
-msgstr "Helfer, die ich mitbringe"
-
-#: jobs/models.py
-msgid "Munich area (outside the city)"
-msgstr "Umland von München (außerhalb der Stadt)"
-
-#: jobs/models.py
-msgid "Open"
-msgstr "Offen"
-
-#: jobs/models.py
-msgid "Filled"
-msgstr "Besetzt"
-
-#: jobs/models.py jobs/views.py
-msgid "Done"
-msgstr "Erledigt"
-
-#: jobs/models.py
-msgid "Cancelled"
-msgstr "Abgesagt"
-
-#: jobs/models.py
-msgid "employer"
-msgstr "Auftraggeber"
-
-#: jobs/models.py
-msgid "job type"
-msgstr "Art der Arbeit"
-
-#: jobs/models.py
-msgid "description"
-msgstr "Beschreibung"
-
-#: jobs/models.py
-msgid "address"
-msgstr "Adresse"
-
-#: jobs/models.py
-msgid "district"
-msgstr "Stadtteil"
-
-#: jobs/models.py
-msgid "latitude"
-msgstr "Breitengrad"
-
-#: jobs/models.py
-msgid "longitude"
-msgstr "Längengrad"
-
-#: jobs/models.py
-msgid "date"
-msgstr "Datum"
-
-#: jobs/models.py
-msgid "start time"
-msgstr "Beginn"
-
-#: jobs/models.py
-msgid "hours"
-msgstr "Stunden"
-
-#: jobs/models.py
-msgid "workers needed"
-msgstr "benötigte Helfer"
-
-#: jobs/models.py
-msgid "hourly rate (€)"
-msgstr "Stundenlohn (€)"
-
-#: jobs/models.py
-msgid "status"
-msgstr "Status"
-
-#: jobs/models.py
-msgid "done at"
-msgstr "erledigt am"
-
-#: jobs/models.py
-msgid "job"
-msgstr "Job"
-
-#: jobs/models.py
-msgid "jobs"
-msgstr "Jobs"
-
-#: jobs/models.py
-msgid "photo"
-msgstr "Foto"
-
-#: jobs/models.py
-msgid "thumbnail"
-msgstr "Vorschaubild"
-
-#: jobs/models.py
-msgid "uploaded at"
-msgstr "hochgeladen am"
-
-#: jobs/models.py
-msgid "job photo"
-msgstr "Jobfoto"
-
-#: jobs/models.py
-msgid "job photos"
-msgstr "Jobfotos"
-
-#: jobs/models.py
-msgid "Pending"
-msgstr "Ausstehend"
-
-#: jobs/models.py
-msgid "Accepted"
-msgstr "Angenommen"
-
-#: jobs/models.py
-msgid "Rejected"
-msgstr "Abgelehnt"
-
-#: jobs/models.py
-msgid "Job filled"
-msgstr "Job besetzt"
-
-#: jobs/models.py
-msgid "Withdrawn"
-msgstr "Zurückgezogen"
-
-#: jobs/models.py
-msgid "worker"
-msgstr "Helfer"
-
-#: jobs/models.py
-msgid "workers offered"
-msgstr "angebotene Helfer"
-
-#: jobs/models.py
-msgid "workers accepted"
-msgstr "angenommene Helfer"
-
-#: jobs/models.py
-msgid "applications"
-msgstr "Bewerbungen"
-
-#: jobs/photos.py
-msgid "Upload a photo in JPEG, PNG or WebP format."
-msgstr "Laden Sie ein Foto im Format JPEG, PNG oder WebP hoch."
-
-#: jobs/photos.py
-msgid "This picture has too many pixels. Please upload a normal photo."
-msgstr ""
-"Dieses Bild hat zu viele Pixel. Bitte laden Sie ein normales Foto hoch."
-
-#: jobs/photos.py
-msgid "A photo can be at most 5 MB."
-msgstr "Ein Foto darf höchstens 5 MB groß sein."
-
-#: jobs/shown_text.py
-msgid "Translated from German by AI"
-msgstr "Von KI aus dem Deutschen übersetzt"
-
-#: jobs/shown_text.py
-msgid "Translated from English by AI"
-msgstr "Von KI aus dem Englischen übersetzt"
-
-#: jobs/shown_text.py
-msgid "Translated from Russian by AI"
-msgstr "Von KI aus dem Russischen übersetzt"
-
-#: jobs/shown_text.py
-msgid "Translated from Ukrainian by AI"
-msgstr "Von KI aus dem Ukrainischen übersetzt"
-
-#: jobs/shown_text.py
-msgid "Translated from Polish by AI"
-msgstr "Von KI aus dem Polnischen übersetzt"
-
-#: jobs/shown_text.py
-msgid "Translated from Romanian by AI"
-msgstr "Von KI aus dem Rumänischen übersetzt"
-
-#: jobs/shown_text.py
-msgid "Translated from Turkish by AI"
-msgstr "Von KI aus dem Türkischen übersetzt"
-
-#: jobs/shown_text.py
-msgid "Translated by AI"
-msgstr "Von KI übersetzt"
-
-#: jobs/views.py
-msgid "Please fill in your company profile before posting a job."
-msgstr "Bitte füllen Sie Ihr Firmenprofil aus, bevor Sie einen Job einstellen."
-
-#: jobs/views.py
-msgid "Job posted. You can add photos below."
-msgstr "Job eingestellt. Unten können Sie Fotos hinzufügen."
-
-#: jobs/views.py templates/jobs/job_detail.html
-msgid "Past"
-msgstr "Vorbei"
-
-#: jobs/views.py
-msgid "Job saved."
-msgstr "Job gespeichert."
-
-#: jobs/views.py
-#, python-format
-msgid "%(count)d photo added."
-msgid_plural "%(count)d photos added."
-msgstr[0] "%(count)d Foto hinzugefügt."
-msgstr[1] "%(count)d Fotos hinzugefügt."
-
-#: jobs/views.py
-msgid "Photo deleted."
-msgstr "Foto gelöscht."
-
-#: jobs/views.py
-msgid "Job cancelled."
-msgstr "Job abgesagt."
-
-#: jobs/views.py
-msgid "Job marked as done."
-msgstr "Job als erledigt markiert."
-
-#: jobs/views.py
-msgid "Complete your profile to apply."
-msgstr "Vervollständigen Sie Ihr Profil, um sich zu bewerben."
-
-#: jobs/views.py
-msgid "This job no longer takes applications."
-msgstr "Für diesen Job sind keine Bewerbungen mehr möglich."
-
-#: jobs/views.py
-msgid "You have already applied to this job."
-msgstr "Sie haben sich bereits auf diesen Job beworben."
-
-#: jobs/views.py
-msgid "Application sent."
-msgstr "Bewerbung gesendet."
-
-#: jobs/views.py
-msgid "This application was already decided."
-msgstr "Über diese Bewerbung wurde bereits entschieden."
-
-#: jobs/views.py
-#, python-format
-msgid "Accepted: %(count)d worker from %(name)s."
-msgid_plural "Accepted: %(count)d workers from %(name)s."
-msgstr[0] "Angenommen: %(count)d Helfer von %(name)s."
-msgstr[1] "Angenommen: %(count)d Helfer von %(name)s."
-
-#: jobs/views.py
-msgid "The job is filled. The other pending applications were closed."
-msgstr ""
-"Der Job ist besetzt. Die anderen ausstehenden Bewerbungen wurden geschlossen."
-
-#: jobs/views.py
-#, python-format
-msgid "Rejected: %(name)s."
-msgstr "Abgelehnt: %(name)s."
-
-#: jobs/views.py
-#, python-format
-msgid "Cancelled: %(name)s. The job is open again."
-msgstr "Abgesagt: %(name)s. Der Job ist wieder offen."
-
-#: jobs/views.py
-#, python-format
-msgid "Cancelled: %(name)s."
-msgstr "Abgesagt: %(name)s."
-
-#: jobs/views.py
-msgid "This application can no longer be withdrawn."
-msgstr "Diese Bewerbung kann nicht mehr zurückgezogen werden."
-
-#: jobs/views.py
-msgid "Application withdrawn."
-msgstr "Bewerbung zurückgezogen."
 
 #: reviews/forms.py
 msgid "Rating"

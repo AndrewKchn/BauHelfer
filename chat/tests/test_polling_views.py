@@ -10,7 +10,7 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from pytest_django.asserts import assertContains, assertNotContains
 
-from jobs.tests.test_application import make_worker
+from apps.jobs.tests.test_application import make_worker
 
 from .helpers import DAY, NOW, TODAY, apply, chat_url, write
 

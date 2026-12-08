@@ -12,7 +12,7 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.generic import CreateView
 
-from jobs.models import Application
+from apps.jobs.models import Application
 
 from .forms import ReviewForm
 from .models import EmployerTag, WorkerTag

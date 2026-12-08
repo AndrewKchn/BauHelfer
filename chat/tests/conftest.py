@@ -7,8 +7,8 @@ here.
 import pytest
 from django.utils import timezone
 
-from jobs.tests.test_application import make_worker
-from jobs.tests.test_views import make_employer
+from apps.jobs.tests.test_application import make_worker
+from apps.jobs.tests.test_views import make_employer
 
 from .helpers import NOW, apply
 

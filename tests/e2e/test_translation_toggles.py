@@ -9,8 +9,8 @@ without a reload. Translations come from FakeClaudeBackend: "[en] Abriss" is the
 import pytest
 from playwright.sync_api import expect
 
-from jobs.models import Application
-from jobs.tests.test_views import make_job
+from apps.jobs.models import Application
+from apps.jobs.tests.test_views import make_job
 
 from .helpers import (
     assert_fits_the_screen,

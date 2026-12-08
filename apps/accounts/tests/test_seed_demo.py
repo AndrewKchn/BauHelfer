@@ -16,8 +16,8 @@ from django.core.management import call_command
 from django.db import connection
 from django.utils import timezone
 
-from jobs.models import Application, Job, JobPhoto
-from jobs.tests.test_views import make_employer, make_job
+from apps.jobs.models import Application, Job, JobPhoto
+from apps.jobs.tests.test_views import make_employer, make_job
 from reviews.models import Review
 from translations.models import Translation
 

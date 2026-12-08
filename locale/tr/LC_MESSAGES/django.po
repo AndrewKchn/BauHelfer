@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 00:35+0100\n"
+"POT-Creation-Date: 2026-12-09 00:37+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -401,6 +401,374 @@ msgstr "E-postanız onaylandı. BauHelfer'e hoş geldiniz!"
 msgid "Profile saved."
 msgstr "Profil kaydedildi."
 
+#: apps/jobs/forms.py
+msgid "Hourly rate, €"
+msgstr "Saatlik ücret, €"
+
+#: apps/jobs/forms.py
+msgid ""
+"Write in your language, up to 1000 characters. Workers read it in theirs."
+msgstr ""
+"Kendi dilinizde yazın, en fazla 1000 karakter. İşçiler kendi dillerinde okur."
+
+#: apps/jobs/forms.py
+msgid "The date cannot be in the past."
+msgstr "Tarih geçmişte olamaz."
+
+#: apps/jobs/forms.py
+#, python-format
+msgid "At least %(wage)s € on this date (German minimum wage)."
+msgstr "Bu tarihte en az %(wage)s € (Almanya asgari ücreti)."
+
+#: apps/jobs/forms.py
+msgid "Any day"
+msgstr "Herhangi bir gün"
+
+#: apps/jobs/forms.py
+msgid "Next 7 days"
+msgstr "Önümüzdeki 7 gün"
+
+#: apps/jobs/forms.py
+msgid "Next 30 days"
+msgstr "Önümüzdeki 30 gün"
+
+#: apps/jobs/forms.py
+msgid "Date"
+msgstr "Tarih"
+
+#: apps/jobs/forms.py
+msgid "All types"
+msgstr "Tüm türler"
+
+#: apps/jobs/forms.py
+msgid "Job type"
+msgstr "İş türü"
+
+#: apps/jobs/forms.py
+msgid "All districts"
+msgstr "Tüm semtler"
+
+#: apps/jobs/forms.py
+msgid "District"
+msgstr "Semt"
+
+#: apps/jobs/forms.py
+msgid "Photos"
+msgstr "Fotoğraflar"
+
+#: apps/jobs/forms.py
+msgid "Choose at least one photo."
+msgstr "En az bir fotoğraf seçin."
+
+#: apps/jobs/forms.py
+#, python-format
+msgid "You can add %(count)d more photo."
+msgid_plural "You can add %(count)d more photos."
+msgstr[0] "%(count)d fotoğraf daha ekleyebilirsiniz."
+msgstr[1] "%(count)d fotoğraf daha ekleyebilirsiniz."
+
+#: apps/jobs/forms.py
+#, python-format
+msgid "%(name)s: %(error)s"
+msgstr "%(name)s: %(error)s"
+
+#: apps/jobs/forms.py
+msgid "Message to the employer"
+msgstr "İşverene mesaj"
+
+#: apps/jobs/forms.py
+msgid "Workers I bring"
+msgstr "Getirdiğim işçi sayısı"
+
+#: apps/jobs/models.py
+msgid "Munich area (outside the city)"
+msgstr "Münih çevresi (şehir dışı)"
+
+#: apps/jobs/models.py
+msgid "Open"
+msgstr "Açık"
+
+#: apps/jobs/models.py
+msgid "Filled"
+msgstr "Dolu"
+
+#: apps/jobs/models.py apps/jobs/views.py
+msgid "Done"
+msgstr "Tamamlandı"
+
+#: apps/jobs/models.py
+msgid "Cancelled"
+msgstr "İptal edildi"
+
+#: apps/jobs/models.py
+msgid "employer"
+msgstr "işveren"
+
+#: apps/jobs/models.py
+msgid "job type"
+msgstr "iş türü"
+
+#: apps/jobs/models.py
+msgid "description"
+msgstr "açıklama"
+
+#: apps/jobs/models.py chat/models.py
+msgid "original language"
+msgstr "orijinal dil"
+
+#: apps/jobs/models.py
+msgid "address"
+msgstr "adres"
+
+#: apps/jobs/models.py
+msgid "district"
+msgstr "semt"
+
+#: apps/jobs/models.py
+msgid "latitude"
+msgstr "enlem"
+
+#: apps/jobs/models.py
+msgid "longitude"
+msgstr "boylam"
+
+#: apps/jobs/models.py
+msgid "date"
+msgstr "tarih"
+
+#: apps/jobs/models.py
+msgid "start time"
+msgstr "başlangıç saati"
+
+#: apps/jobs/models.py
+msgid "hours"
+msgstr "saat"
+
+#: apps/jobs/models.py
+msgid "workers needed"
+msgstr "gereken işçi sayısı"
+
+#: apps/jobs/models.py
+msgid "hourly rate (€)"
+msgstr "saatlik ücret (€)"
+
+#: apps/jobs/models.py
+msgid "status"
+msgstr "durum"
+
+#: apps/jobs/models.py chat/models.py reviews/models.py
+msgid "created at"
+msgstr "oluşturulma tarihi"
+
+#: apps/jobs/models.py
+msgid "done at"
+msgstr "tamamlanma tarihi"
+
+#: apps/jobs/models.py
+msgid "job"
+msgstr "iş"
+
+#: apps/jobs/models.py
+msgid "jobs"
+msgstr "işler"
+
+#: apps/jobs/models.py
+msgid "photo"
+msgstr "fotoğraf"
+
+#: apps/jobs/models.py
+msgid "thumbnail"
+msgstr "küçük resim"
+
+#: apps/jobs/models.py
+msgid "uploaded at"
+msgstr "yüklenme tarihi"
+
+#: apps/jobs/models.py
+msgid "job photo"
+msgstr "iş fotoğrafı"
+
+#: apps/jobs/models.py
+msgid "job photos"
+msgstr "iş fotoğrafları"
+
+#: apps/jobs/models.py
+msgid "Pending"
+msgstr "Beklemede"
+
+#: apps/jobs/models.py
+msgid "Accepted"
+msgstr "Kabul edildi"
+
+#: apps/jobs/models.py
+msgid "Rejected"
+msgstr "Reddedildi"
+
+#: apps/jobs/models.py
+msgid "Job filled"
+msgstr "İş doldu"
+
+#: apps/jobs/models.py
+msgid "Withdrawn"
+msgstr "Geri çekildi"
+
+#: apps/jobs/models.py
+msgid "worker"
+msgstr "işçi"
+
+#: apps/jobs/models.py chat/models.py
+msgid "message"
+msgstr "mesaj"
+
+#: apps/jobs/models.py
+msgid "workers offered"
+msgstr "önerilen işçi sayısı"
+
+#: apps/jobs/models.py
+msgid "workers accepted"
+msgstr "kabul edilen işçi sayısı"
+
+#: apps/jobs/models.py chat/models.py reviews/models.py
+msgid "application"
+msgstr "başvuru"
+
+#: apps/jobs/models.py
+msgid "applications"
+msgstr "başvurular"
+
+#: apps/jobs/photos.py
+msgid "Upload a photo in JPEG, PNG or WebP format."
+msgstr "JPEG, PNG veya WebP biçiminde bir fotoğraf yükleyin."
+
+#: apps/jobs/photos.py
+msgid "This picture has too many pixels. Please upload a normal photo."
+msgstr "Bu resimde çok fazla piksel var. Lütfen normal bir fotoğraf yükleyin."
+
+#: apps/jobs/photos.py
+msgid "A photo can be at most 5 MB."
+msgstr "Bir fotoğraf en fazla 5 MB olabilir."
+
+#: apps/jobs/shown_text.py
+msgid "Translated from German by AI"
+msgstr "Yapay zekâ ile Almancadan çevrildi"
+
+#: apps/jobs/shown_text.py
+msgid "Translated from English by AI"
+msgstr "Yapay zekâ ile İngilizceden çevrildi"
+
+#: apps/jobs/shown_text.py
+msgid "Translated from Russian by AI"
+msgstr "Yapay zekâ ile Rusçadan çevrildi"
+
+#: apps/jobs/shown_text.py
+msgid "Translated from Ukrainian by AI"
+msgstr "Yapay zekâ ile Ukraynacadan çevrildi"
+
+#: apps/jobs/shown_text.py
+msgid "Translated from Polish by AI"
+msgstr "Yapay zekâ ile Lehçeden çevrildi"
+
+#: apps/jobs/shown_text.py
+msgid "Translated from Romanian by AI"
+msgstr "Yapay zekâ ile Rumenceden çevrildi"
+
+#: apps/jobs/shown_text.py
+msgid "Translated from Turkish by AI"
+msgstr "Yapay zekâ ile Türkçeden çevrildi"
+
+#: apps/jobs/shown_text.py
+msgid "Translated by AI"
+msgstr "Yapay zekâ ile çevrildi"
+
+#: apps/jobs/views.py
+msgid "Please fill in your company profile before posting a job."
+msgstr "İş ilanı vermeden önce lütfen şirket profilinizi doldurun."
+
+#: apps/jobs/views.py
+msgid "Job posted. You can add photos below."
+msgstr "İş ilanı yayınlandı. Aşağıdan fotoğraf ekleyebilirsiniz."
+
+#: apps/jobs/views.py templates/jobs/job_detail.html
+msgid "Past"
+msgstr "Geçmiş"
+
+#: apps/jobs/views.py
+msgid "Job saved."
+msgstr "İş kaydedildi."
+
+#: apps/jobs/views.py
+#, python-format
+msgid "%(count)d photo added."
+msgid_plural "%(count)d photos added."
+msgstr[0] "%(count)d fotoğraf eklendi."
+msgstr[1] "%(count)d fotoğraf eklendi."
+
+#: apps/jobs/views.py
+msgid "Photo deleted."
+msgstr "Fotoğraf silindi."
+
+#: apps/jobs/views.py
+msgid "Job cancelled."
+msgstr "İş iptal edildi."
+
+#: apps/jobs/views.py
+msgid "Job marked as done."
+msgstr "İş tamamlandı olarak işaretlendi."
+
+#: apps/jobs/views.py
+msgid "Complete your profile to apply."
+msgstr "Başvurmak için profilinizi tamamlayın."
+
+#: apps/jobs/views.py
+msgid "This job no longer takes applications."
+msgstr "Bu iş artık başvuru kabul etmiyor."
+
+#: apps/jobs/views.py
+msgid "You have already applied to this job."
+msgstr "Bu işe zaten başvurdunuz."
+
+#: apps/jobs/views.py
+msgid "Application sent."
+msgstr "Başvuru gönderildi."
+
+#: apps/jobs/views.py
+msgid "This application was already decided."
+msgstr "Bu başvuru hakkında zaten karar verildi."
+
+#: apps/jobs/views.py
+#, python-format
+msgid "Accepted: %(count)d worker from %(name)s."
+msgid_plural "Accepted: %(count)d workers from %(name)s."
+msgstr[0] "Kabul edildi: %(name)s, %(count)d işçi."
+msgstr[1] "Kabul edildi: %(name)s, %(count)d işçi."
+
+#: apps/jobs/views.py
+msgid "The job is filled. The other pending applications were closed."
+msgstr "İş doldu. Bekleyen diğer başvurular kapatıldı."
+
+#: apps/jobs/views.py
+#, python-format
+msgid "Rejected: %(name)s."
+msgstr "Reddedildi: %(name)s."
+
+#: apps/jobs/views.py
+#, python-format
+msgid "Cancelled: %(name)s. The job is open again."
+msgstr "İptal edildi: %(name)s. İş yeniden açık."
+
+#: apps/jobs/views.py
+#, python-format
+msgid "Cancelled: %(name)s."
+msgstr "İptal edildi: %(name)s."
+
+#: apps/jobs/views.py
+msgid "This application can no longer be withdrawn."
+msgstr "Bu başvuru artık geri çekilemez."
+
+#: apps/jobs/views.py
+msgid "Application withdrawn."
+msgstr "Başvuru geri çekildi."
+
 #: chat/forms.py
 msgid "Message"
 msgstr "Mesaj"
@@ -408,10 +776,6 @@ msgstr "Mesaj"
 #: chat/forms.py
 msgid "Write a message…"
 msgstr "Bir mesaj yazın…"
-
-#: chat/models.py jobs/models.py reviews/models.py
-msgid "application"
-msgstr "başvuru"
 
 #: chat/models.py
 msgid "sender"
@@ -421,377 +785,13 @@ msgstr "gönderen"
 msgid "text"
 msgstr "metin"
 
-#: chat/models.py jobs/models.py
-msgid "original language"
-msgstr "orijinal dil"
-
-#: chat/models.py jobs/models.py reviews/models.py
-msgid "created at"
-msgstr "oluşturulma tarihi"
-
 #: chat/models.py
 msgid "read at"
 msgstr "okunma zamanı"
 
-#: chat/models.py jobs/models.py
-msgid "message"
-msgstr "mesaj"
-
 #: chat/models.py
 msgid "messages"
 msgstr "mesajlar"
-
-#: jobs/forms.py
-msgid "Hourly rate, €"
-msgstr "Saatlik ücret, €"
-
-#: jobs/forms.py
-msgid ""
-"Write in your language, up to 1000 characters. Workers read it in theirs."
-msgstr ""
-"Kendi dilinizde yazın, en fazla 1000 karakter. İşçiler kendi dillerinde okur."
-
-#: jobs/forms.py
-msgid "The date cannot be in the past."
-msgstr "Tarih geçmişte olamaz."
-
-#: jobs/forms.py
-#, python-format
-msgid "At least %(wage)s € on this date (German minimum wage)."
-msgstr "Bu tarihte en az %(wage)s € (Almanya asgari ücreti)."
-
-#: jobs/forms.py
-msgid "Any day"
-msgstr "Herhangi bir gün"
-
-#: jobs/forms.py
-msgid "Next 7 days"
-msgstr "Önümüzdeki 7 gün"
-
-#: jobs/forms.py
-msgid "Next 30 days"
-msgstr "Önümüzdeki 30 gün"
-
-#: jobs/forms.py
-msgid "Date"
-msgstr "Tarih"
-
-#: jobs/forms.py
-msgid "All types"
-msgstr "Tüm türler"
-
-#: jobs/forms.py
-msgid "Job type"
-msgstr "İş türü"
-
-#: jobs/forms.py
-msgid "All districts"
-msgstr "Tüm semtler"
-
-#: jobs/forms.py
-msgid "District"
-msgstr "Semt"
-
-#: jobs/forms.py
-msgid "Photos"
-msgstr "Fotoğraflar"
-
-#: jobs/forms.py
-msgid "Choose at least one photo."
-msgstr "En az bir fotoğraf seçin."
-
-#: jobs/forms.py
-#, python-format
-msgid "You can add %(count)d more photo."
-msgid_plural "You can add %(count)d more photos."
-msgstr[0] "%(count)d fotoğraf daha ekleyebilirsiniz."
-msgstr[1] "%(count)d fotoğraf daha ekleyebilirsiniz."
-
-#: jobs/forms.py
-#, python-format
-msgid "%(name)s: %(error)s"
-msgstr "%(name)s: %(error)s"
-
-#: jobs/forms.py
-msgid "Message to the employer"
-msgstr "İşverene mesaj"
-
-#: jobs/forms.py
-msgid "Workers I bring"
-msgstr "Getirdiğim işçi sayısı"
-
-#: jobs/models.py
-msgid "Munich area (outside the city)"
-msgstr "Münih çevresi (şehir dışı)"
-
-#: jobs/models.py
-msgid "Open"
-msgstr "Açık"
-
-#: jobs/models.py
-msgid "Filled"
-msgstr "Dolu"
-
-#: jobs/models.py jobs/views.py
-msgid "Done"
-msgstr "Tamamlandı"
-
-#: jobs/models.py
-msgid "Cancelled"
-msgstr "İptal edildi"
-
-#: jobs/models.py
-msgid "employer"
-msgstr "işveren"
-
-#: jobs/models.py
-msgid "job type"
-msgstr "iş türü"
-
-#: jobs/models.py
-msgid "description"
-msgstr "açıklama"
-
-#: jobs/models.py
-msgid "address"
-msgstr "adres"
-
-#: jobs/models.py
-msgid "district"
-msgstr "semt"
-
-#: jobs/models.py
-msgid "latitude"
-msgstr "enlem"
-
-#: jobs/models.py
-msgid "longitude"
-msgstr "boylam"
-
-#: jobs/models.py
-msgid "date"
-msgstr "tarih"
-
-#: jobs/models.py
-msgid "start time"
-msgstr "başlangıç saati"
-
-#: jobs/models.py
-msgid "hours"
-msgstr "saat"
-
-#: jobs/models.py
-msgid "workers needed"
-msgstr "gereken işçi sayısı"
-
-#: jobs/models.py
-msgid "hourly rate (€)"
-msgstr "saatlik ücret (€)"
-
-#: jobs/models.py
-msgid "status"
-msgstr "durum"
-
-#: jobs/models.py
-msgid "done at"
-msgstr "tamamlanma tarihi"
-
-#: jobs/models.py
-msgid "job"
-msgstr "iş"
-
-#: jobs/models.py
-msgid "jobs"
-msgstr "işler"
-
-#: jobs/models.py
-msgid "photo"
-msgstr "fotoğraf"
-
-#: jobs/models.py
-msgid "thumbnail"
-msgstr "küçük resim"
-
-#: jobs/models.py
-msgid "uploaded at"
-msgstr "yüklenme tarihi"
-
-#: jobs/models.py
-msgid "job photo"
-msgstr "iş fotoğrafı"
-
-#: jobs/models.py
-msgid "job photos"
-msgstr "iş fotoğrafları"
-
-#: jobs/models.py
-msgid "Pending"
-msgstr "Beklemede"
-
-#: jobs/models.py
-msgid "Accepted"
-msgstr "Kabul edildi"
-
-#: jobs/models.py
-msgid "Rejected"
-msgstr "Reddedildi"
-
-#: jobs/models.py
-msgid "Job filled"
-msgstr "İş doldu"
-
-#: jobs/models.py
-msgid "Withdrawn"
-msgstr "Geri çekildi"
-
-#: jobs/models.py
-msgid "worker"
-msgstr "işçi"
-
-#: jobs/models.py
-msgid "workers offered"
-msgstr "önerilen işçi sayısı"
-
-#: jobs/models.py
-msgid "workers accepted"
-msgstr "kabul edilen işçi sayısı"
-
-#: jobs/models.py
-msgid "applications"
-msgstr "başvurular"
-
-#: jobs/photos.py
-msgid "Upload a photo in JPEG, PNG or WebP format."
-msgstr "JPEG, PNG veya WebP biçiminde bir fotoğraf yükleyin."
-
-#: jobs/photos.py
-msgid "This picture has too many pixels. Please upload a normal photo."
-msgstr "Bu resimde çok fazla piksel var. Lütfen normal bir fotoğraf yükleyin."
-
-#: jobs/photos.py
-msgid "A photo can be at most 5 MB."
-msgstr "Bir fotoğraf en fazla 5 MB olabilir."
-
-#: jobs/shown_text.py
-msgid "Translated from German by AI"
-msgstr "Yapay zekâ ile Almancadan çevrildi"
-
-#: jobs/shown_text.py
-msgid "Translated from English by AI"
-msgstr "Yapay zekâ ile İngilizceden çevrildi"
-
-#: jobs/shown_text.py
-msgid "Translated from Russian by AI"
-msgstr "Yapay zekâ ile Rusçadan çevrildi"
-
-#: jobs/shown_text.py
-msgid "Translated from Ukrainian by AI"
-msgstr "Yapay zekâ ile Ukraynacadan çevrildi"
-
-#: jobs/shown_text.py
-msgid "Translated from Polish by AI"
-msgstr "Yapay zekâ ile Lehçeden çevrildi"
-
-#: jobs/shown_text.py
-msgid "Translated from Romanian by AI"
-msgstr "Yapay zekâ ile Rumenceden çevrildi"
-
-#: jobs/shown_text.py
-msgid "Translated from Turkish by AI"
-msgstr "Yapay zekâ ile Türkçeden çevrildi"
-
-#: jobs/shown_text.py
-msgid "Translated by AI"
-msgstr "Yapay zekâ ile çevrildi"
-
-#: jobs/views.py
-msgid "Please fill in your company profile before posting a job."
-msgstr "İş ilanı vermeden önce lütfen şirket profilinizi doldurun."
-
-#: jobs/views.py
-msgid "Job posted. You can add photos below."
-msgstr "İş ilanı yayınlandı. Aşağıdan fotoğraf ekleyebilirsiniz."
-
-#: jobs/views.py templates/jobs/job_detail.html
-msgid "Past"
-msgstr "Geçmiş"
-
-#: jobs/views.py
-msgid "Job saved."
-msgstr "İş kaydedildi."
-
-#: jobs/views.py
-#, python-format
-msgid "%(count)d photo added."
-msgid_plural "%(count)d photos added."
-msgstr[0] "%(count)d fotoğraf eklendi."
-msgstr[1] "%(count)d fotoğraf eklendi."
-
-#: jobs/views.py
-msgid "Photo deleted."
-msgstr "Fotoğraf silindi."
-
-#: jobs/views.py
-msgid "Job cancelled."
-msgstr "İş iptal edildi."
-
-#: jobs/views.py
-msgid "Job marked as done."
-msgstr "İş tamamlandı olarak işaretlendi."
-
-#: jobs/views.py
-msgid "Complete your profile to apply."
-msgstr "Başvurmak için profilinizi tamamlayın."
-
-#: jobs/views.py
-msgid "This job no longer takes applications."
-msgstr "Bu iş artık başvuru kabul etmiyor."
-
-#: jobs/views.py
-msgid "You have already applied to this job."
-msgstr "Bu işe zaten başvurdunuz."
-
-#: jobs/views.py
-msgid "Application sent."
-msgstr "Başvuru gönderildi."
-
-#: jobs/views.py
-msgid "This application was already decided."
-msgstr "Bu başvuru hakkında zaten karar verildi."
-
-#: jobs/views.py
-#, python-format
-msgid "Accepted: %(count)d worker from %(name)s."
-msgid_plural "Accepted: %(count)d workers from %(name)s."
-msgstr[0] "Kabul edildi: %(name)s, %(count)d işçi."
-msgstr[1] "Kabul edildi: %(name)s, %(count)d işçi."
-
-#: jobs/views.py
-msgid "The job is filled. The other pending applications were closed."
-msgstr "İş doldu. Bekleyen diğer başvurular kapatıldı."
-
-#: jobs/views.py
-#, python-format
-msgid "Rejected: %(name)s."
-msgstr "Reddedildi: %(name)s."
-
-#: jobs/views.py
-#, python-format
-msgid "Cancelled: %(name)s. The job is open again."
-msgstr "İptal edildi: %(name)s. İş yeniden açık."
-
-#: jobs/views.py
-#, python-format
-msgid "Cancelled: %(name)s."
-msgstr "İptal edildi: %(name)s."
-
-#: jobs/views.py
-msgid "This application can no longer be withdrawn."
-msgstr "Bu başvuru artık geri çekilemez."
-
-#: jobs/views.py
-msgid "Application withdrawn."
-msgstr "Başvuru geri çekildi."
 
 #: reviews/forms.py
 msgid "Rating"
