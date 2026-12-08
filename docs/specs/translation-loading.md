@@ -58,7 +58,8 @@ R1. `translations.services.cached_translations(texts, target_lang) -> {text: Tra
     the cached translations of `texts`, in one query, never calling the translator. A text
     without a cached translation is not in the result. An empty text is in it as itself,
     `ok` true, and an unknown `target_lang` raises `ValueError`, as in `translate()`.
-    `translate_many()` takes its cached part from it (D2).
+    `translate_many()` takes its cached part from it (D2). Changed in iteration 3:
+    `translate_many()` had no caller left and was removed (D16).
 R2. `shown_text()`: `translated()` may return `None`, meaning "not in the cache, and the
     translator may not be asked here"; the rule then gives the original with the state
     `pending` (D3). The states `own`, `same` and `original` come first, as now, and never
@@ -235,7 +236,7 @@ D1. **The pending card loads the same page with a flag, `?translate=1`, and take
 D2. **A separate `cached_translations()` reads only the cache** (Claude's default,
     accepted): the page's "never calls the translator" is then visible in the code, not a
     flag deep in `translate()`. `translate_many()` uses it for its cached part, so there
-    is one cache lookup in the code.
+    is one cache lookup in the code. Changed by D16.
 D3. **A new state `pending` in the one rule, `shown_text()`** (Claude's default, accepted;
     ADR-0005): the template still branches only on `shown.state`. `translated()`
     returning `None` says "not asked", so the rule stays one function for all three
@@ -292,6 +293,10 @@ D14. **A pending preview shows the original without "Translating…"** (Claude's
 D15. **A pending preview has no `<noscript>` link** (Claude's default, accepted): the row
      is already a link to the chat, where the message has one (R15), and a link inside
      the row's `<a>` would not be valid HTML.
+D16. **`translate_many()` is removed** (Claude's default, accepted 2026-12-08): after
+     iteration 3 every page reads the cache with `cached_translations()` and translates one
+     text per HTMX request, so it had no caller; its tests went with it, and
+     `cached_translations()` has tests of its own (AC1–AC3).
 
 ## Known limitations (→ docs/SECURITY.md)
 
