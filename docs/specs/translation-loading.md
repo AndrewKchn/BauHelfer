@@ -1,7 +1,7 @@
 # Spec: a missing translation loads after the page (#171)
 
-Status: **agreed for iteration 1**. I decided D1 on 2026-12-07. D2–D9 are Claude's
-defaults, which I accepted on 2026-12-07, before any tests.
+Status: **agreed for iterations 1 and 2**. I decided D1 and D10 on 2026-12-07. D2–D9 and
+D11–D12 are Claude's defaults, which I accepted on 2026-12-07, before any tests.
 
 Marks: **(mine, date)** — my decision; **(Claude's default, accepted)** — Claude's default
 that I accepted; **(Claude's recommendation)** — what Claude advised where I chose
@@ -118,7 +118,48 @@ into the PR's "How to test".
 
 ## Iteration 2: the employer's job page
 
-Written before its tests.
+An application message is translated for the employer when it is sent (application-
+translation.md D1), so a message is pending mostly after the employer changes the site
+language. Unlike the description, a page may hold several pending messages at once.
+
+### Requirements
+
+R9. `messages_for(applications, reader_lang, *, original_id=None, translate_id=None)`:
+    the cached translations of all messages come from `cached_translations()` in one
+    query; a missing one is `pending`. Only the application whose pk is `translate_id`
+    goes through `translate()`, so its message is never `pending` (D10, D12).
+R10. `JobDetailView` passes `translate_id` from `?translate=<id>`, read like `?original=<id>`:
+    anything that is not a number is ignored, and an id of another job's application
+    matches nothing on the page (D11).
+R11. A `pending` message block `#message-<id>` carries `hx-get="<page>?translate=<id>"
+    hx-trigger="load" hx-select="#message-<id>" hx-swap="outerHTML"` and
+    `aria-busy="true"`, and shows the original with the line of R5.
+R12. The `<noscript>` link and "Show translation" of a message go to
+    `<page>?translate=<id>#application-<id>`; HTMX's `hx-get` gets the URL without the
+    anchor, as for "Show original" (application-translation.md R15).
+
+### Acceptance criteria (→ tests)
+
+Unit:
+
+- AC15. `messages_for()` without `translate_id`: a message not cached is `pending`, a
+  cached one `translated`; no translator call.
+- AC16. `messages_for(translate_id=<id>)`: that message is translated by the translator;
+  another message not cached stays `pending`; one translator call.
+
+Integration (Django test client):
+
+- AC17. The employer's page with a message not cached: no translator call; the original,
+  "Translating…", and in `#message-<id>` the HTMX attributes of R11.
+- AC18. `?translate=<id>`: that message translated with its label and without
+  `hx-trigger="load"` in its block; one translator call; a second message not cached is
+  still pending.
+- AC19. `?translate=abc` and `?translate=<another job's application id>`: status 200,
+  the page as without it, no translator call.
+- AC20. The pending block's `<noscript>` link, and "Show translation" after
+  `?original=<id>`, go to `?translate=<id>#application-<id>`.
+- AC21. The test "queries do not grow with translated messages" still passes, and a page
+  with three pending messages makes as many queries as with one.
 
 ## Iteration 3: the chat and "Chats"
 
@@ -161,6 +202,20 @@ D8. **"Show translation" goes to `?translate=1`** (Claude's default, accepted): 
 D9. **Three iterations, one per place** (Claude's default, accepted): the job page builds
     the way of loading; the employer's page adds several texts on one page; the chat adds
     the polling.
+D10. **Each pending message loads only itself, with `?translate=<id>`** (mine, 2026-12-07;
+     option A; criteria as in D1: simple code and usability before speed). Each block
+     sends its own request, so the messages are translated side by side and each appears
+     as soon as it is ready; the same shape as `?original=<id>`. Rejected: one block for
+     the whole list with `?translate=1` (B: one request, but its texts are translated one
+     after another, and all wait for the slowest: 5 messages, 5–10 seconds); `?translate=1`
+     in every block (each request would translate all of them: 5 × 5 calls). Cost: one
+     page render per pending message.
+D11. **The same parameter name as the description, `?translate`** (Claude's default, accepted), as
+     `?original` already is: the owner reads their own description, never translated, and
+     only the owner sees the applications, so on one page the flag means one of the two.
+D12. **The flagged answer translates only its message** (Claude's default, accepted): the others in
+     that answer stay `pending`, but `hx-select` takes only `#message-<id>`, so no block
+     is replaced by a pending one, and no call is made twice.
 
 ## Known limitations (→ docs/SECURITY.md)
 
