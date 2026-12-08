@@ -42,24 +42,22 @@ def test_production_logs_app_events_at_info(production):
     """On the live server our apps log INFO and up, not DEBUG.
 
     1. Load production.py
-    2. Expect: the "accounts" and "jobs" loggers have level INFO
+    2. Expect: the "apps" logger, parent of every app's loggers (#172), has level INFO
     """
     loggers = production.LOGGING["loggers"]
 
-    assert loggers["accounts"]["level"] == "INFO"
-    assert loggers["jobs"]["level"] == "INFO"
+    assert loggers["apps"]["level"] == "INFO"
 
 
 def test_local_logs_app_events_at_debug():
     """On a developer's machine our apps log everything, DEBUG included.
 
     1. Read the settings the tests run with (local.py)
-    2. Expect: the "accounts" and "jobs" loggers have level DEBUG
+    2. Expect: the "apps" logger, parent of every app's loggers (#172), has level DEBUG
     """
     loggers = settings.LOGGING["loggers"]
 
-    assert loggers["accounts"]["level"] == "DEBUG"
-    assert loggers["jobs"]["level"] == "DEBUG"
+    assert loggers["apps"]["level"] == "DEBUG"
 
 
 def test_local_settings_do_not_change_the_production_levels(production):
@@ -73,10 +71,18 @@ def test_local_settings_do_not_change_the_production_levels(production):
     importlib.reload(local)
     production = importlib.reload(production)
 
-    assert production.LOGGING["loggers"]["accounts"]["level"] == "INFO"
+    assert production.LOGGING["loggers"]["apps"]["level"] == "INFO"
 
 
-@pytest.mark.parametrize("name", ["accounts.views", "jobs.views"])
+@pytest.mark.parametrize(
+    "name",
+    [
+        "apps.accounts.views",
+        "apps.jobs.views",
+        pytest.param("apps.reviews.views", marks=pytest.mark.story(172)),
+        pytest.param("apps.translations.services", marks=pytest.mark.story(172)),
+    ],
+)
 def test_app_event_is_printed_to_stdout(production, apply_logging, capsys, name):
     """An INFO event of our apps reaches stdout in production, in the agreed format.
 
@@ -136,15 +142,15 @@ def test_local_lines_start_with_the_time_production_lines_do_not(
     3. Expect: the production line starts with "INFO", with no time of its own
     """
     apply_logging(settings.LOGGING)
-    logging.getLogger("jobs.views").info("Job created: job_id=%s", 1)
+    logging.getLogger("apps.jobs.views").info("Job created: job_id=%s", 1)
     local_line = capsys.readouterr().out
 
     apply_logging(production.LOGGING)
-    logging.getLogger("jobs.views").info("Job created: job_id=%s", 1)
+    logging.getLogger("apps.jobs.views").info("Job created: job_id=%s", 1)
     production_line = capsys.readouterr().out
 
     assert re.match(
-        r"\[\d{2}/\w{3}/\d{4} \d{2}:\d{2}:\d{2}\] INFO jobs.views Job created",
+        r"\[\d{2}/\w{3}/\d{4} \d{2}:\d{2}:\d{2}\] INFO apps.jobs.views Job created",
         local_line,
     )
-    assert production_line.startswith("INFO jobs.views Job created")
+    assert production_line.startswith("INFO apps.jobs.views Job created")
