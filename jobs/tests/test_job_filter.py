@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 import pytest
 from django.utils import timezone
 
-from accounts.models import Skill
+from apps.accounts.models import Skill
 from jobs.forms import JobFilterForm
 from jobs.models import District, Job
 

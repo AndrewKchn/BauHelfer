@@ -17,7 +17,7 @@ from django.utils import timezone
 from PIL import Image
 from playwright.sync_api import expect
 
-from accounts.models import EmployerProfile, WorkerProfile
+from apps.accounts.models import EmployerProfile, WorkerProfile
 from jobs.models import JobPhoto, minimum_wage_on
 from jobs.tests.images import make_upload
 from jobs.tests.test_views import make_job

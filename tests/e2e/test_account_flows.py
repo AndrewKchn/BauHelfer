@@ -16,7 +16,7 @@ from django.core import mail
 from django.utils import timezone
 from playwright.sync_api import expect
 
-from accounts.models import EmployerProfile, WorkerProfile
+from apps.accounts.models import EmployerProfile, WorkerProfile
 from jobs.tests.test_views import make_job
 
 from .helpers import LAPTOP, PASSWORD, PHONE, assert_fits_the_screen, log_in

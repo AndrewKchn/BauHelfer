@@ -11,7 +11,7 @@ from django.contrib.auth import get_user_model
 from django.db import DataError, IntegrityError, transaction
 from django.utils import timezone
 
-from accounts.models import WorkerProfile
+from apps.accounts.models import WorkerProfile
 from jobs.forms import ApplicationForm
 from jobs.models import Application
 

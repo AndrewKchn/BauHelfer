@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 20:28+0100\n"
+"POT-Creation-Date: 2026-12-09 00:35+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -13,38 +13,38 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: accounts/admin.py
+#: apps/accounts/admin.py
 msgid "Profile"
 msgstr "Profil"
 
-#: accounts/admin.py
+#: apps/accounts/admin.py
 msgid "Emails"
 msgstr "E-postalar"
 
-#: accounts/admin.py
+#: apps/accounts/admin.py
 msgid "Permissions"
 msgstr "İzinler"
 
-#: accounts/admin.py
+#: apps/accounts/admin.py
 msgid "Important dates"
 msgstr "Önemli tarihler"
 
-#: accounts/forms.py
+#: apps/accounts/forms.py
 msgid "Wrong email or password."
 msgstr "E-posta veya şifre yanlış."
 
-#: accounts/forms.py
+#: apps/accounts/forms.py
 msgid "Please confirm your email first. We sent you a link when you signed up."
 msgstr ""
 "Lütfen önce e-postanızı onaylayın. Kayıt olduğunuzda size bir bağlantı "
 "gönderdik."
 
-#: accounts/forms.py templates/accounts/employer_profile.html
+#: apps/accounts/forms.py templates/accounts/employer_profile.html
 #: templates/accounts/worker_profile.html
 msgid "Email"
 msgstr "E-posta"
 
-#: accounts/forms.py
+#: apps/accounts/forms.py
 msgid ""
 "Optional. Shown only to the people you work with, until the day of the job "
 "is over."
@@ -52,69 +52,69 @@ msgstr ""
 "İsteğe bağlı. Yalnızca birlikte çalıştığınız kişilere, iş günü bitene kadar "
 "gösterilir."
 
-#: accounts/forms.py
+#: apps/accounts/forms.py
 msgid "I am allowed to work in Germany"
 msgstr "Almanya'da çalışma hakkım var"
 
-#: accounts/forms.py
+#: apps/accounts/forms.py
 msgid ""
 "For example as an EU citizen, or with a residence permit that allows work."
 msgstr ""
 "Örneğin AB vatandaşı olarak veya çalışmaya izin veren bir oturma izniyle."
 
-#: accounts/forms.py templates/accounts/_worker_profile_card.html
+#: apps/accounts/forms.py templates/accounts/_worker_profile_card.html
 msgid "Skills"
 msgstr "Beceriler"
 
-#: accounts/forms.py
+#: apps/accounts/forms.py
 msgid "Languages you speak"
 msgstr "Konuştuğunuz diller"
 
-#: accounts/forms.py
+#: apps/accounts/forms.py
 msgid "Legal status"
 msgstr "Yasal durum"
 
-#: accounts/forms.py templates/accounts/_employer_profile_card.html
+#: apps/accounts/forms.py templates/accounts/_employer_profile_card.html
 msgid "Trades"
 msgstr "İş alanları"
 
-#: accounts/models.py templates/jobs/job_detail.html
+#: apps/accounts/models.py templates/jobs/job_detail.html
 msgid "Employer"
 msgstr "İşveren"
 
-#: accounts/models.py reviews/models.py
+#: apps/accounts/models.py reviews/models.py
 msgid "Worker"
 msgstr "İşçi"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "email"
 msgstr "e-posta"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "name"
 msgstr "ad"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "phone"
 msgstr "telefon"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "For example +49 151 12345678 or 0151 12345678."
 msgstr "Örneğin +49 151 12345678 veya 0151 12345678."
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "role"
 msgstr "rol"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "preferred language"
 msgstr "tercih edilen dil"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "email notifications"
 msgstr "e-posta bildirimleri"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid ""
 "New applications and decisions on applications. Emails about your password "
 "are always sent."
@@ -122,254 +122,254 @@ msgstr ""
 "Yeni başvurular ve başvurularla ilgili kararlar. Şifrenizle ilgili e-"
 "postalar her zaman gönderilir."
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "email confirmed at"
 msgstr "e-posta onay tarihi"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "confirmation link sent at"
 msgstr "onay bağlantısı gönderim tarihi"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "work permit confirmed at"
 msgstr "çalışma izni onay tarihi"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Demolition"
 msgstr "Yıkım"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Debris clearing"
 msgstr "Moloz temizliği"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Carrying materials"
 msgstr "Malzeme taşıma"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Earthworks / digging"
 msgstr "Toprak işleri / kazı"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Site cleaning"
 msgstr "Şantiye temizliği"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Scaffolding helper"
 msgstr "İskele yardımcısı"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Bricklayer's helper"
 msgstr "Duvarcı yardımcısı"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Drywall helper"
 msgstr "Alçıpan yardımcısı"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Plastering helper"
 msgstr "Sıvacı yardımcısı"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Painting helper"
 msgstr "Boyacı yardımcısı"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "German"
 msgstr "Almanca"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "English"
 msgstr "İngilizce"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Russian"
 msgstr "Rusça"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Ukrainian"
 msgstr "Ukraynaca"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Polish"
 msgstr "Lehçe"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Romanian"
 msgstr "Rumence"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Turkish"
 msgstr "Türkçe"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Bulgarian"
 msgstr "Bulgarca"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Croatian"
 msgstr "Hırvatça"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Serbian"
 msgstr "Sırpça"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Bosnian"
 msgstr "Boşnakça"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Hungarian"
 msgstr "Macarca"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Albanian"
 msgstr "Arnavutça"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Arabic"
 msgstr "Arapça"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Italian"
 msgstr "İtalyanca"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Self-employed (Gewerbe)"
 msgstr "Serbest çalışan (Gewerbe)"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Minijob"
 msgstr "Minijob"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Employed"
 msgstr "Sigortalı çalışan"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "user"
 msgstr "kullanıcı"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "team size"
 msgstr "ekip büyüklüğü"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "1 = only you. 2-10 = your crew, including you."
 msgstr "1 = yalnızca siz. 2–10 = siz dahil ekibiniz."
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "skills"
 msgstr "beceriler"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "spoken languages"
 msgstr "konuşulan diller"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "legal status"
 msgstr "yasal durum"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "worker profile"
 msgstr "işçi profili"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "worker profiles"
 msgstr "işçi profilleri"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Individual"
 msgstr "Tek kişi"
 
-#: accounts/models.py reviews/models.py
+#: apps/accounts/models.py reviews/models.py
 #, python-format
 msgid "Crew of %(count)d"
 msgid_plural "Crew of %(count)d"
 msgstr[0] "%(count)d kişilik ekip"
 msgstr[1] "%(count)d kişilik ekip"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Window fitting"
 msgstr "Pencere montajı"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Drywall"
 msgstr "Alçıpan"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Plastering"
 msgstr "Sıva"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Painting"
 msgstr "Boya"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Tiling"
 msgstr "Fayans"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Roofing"
 msgstr "Çatı"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Bricklaying"
 msgstr "Duvar örme"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Carpentry"
 msgstr "Marangozluk"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Electrical"
 msgstr "Elektrik"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Plumbing & heating"
 msgstr "Tesisat ve ısıtma"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Landscaping"
 msgstr "Peyzaj"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "General contractor"
 msgstr "Genel yüklenici"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Private person"
 msgstr "Özel kişi"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Other"
 msgstr "Diğer"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "company name"
 msgstr "şirket adı"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Leave empty if you hire as a private person."
 msgstr "Özel kişi olarak işe alıyorsanız boş bırakın."
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "trades"
 msgstr "iş alanları"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "employer profile"
 msgstr "işveren profili"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "employer profiles"
 msgstr "işveren profilleri"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "email verification required"
 msgstr "e-posta doğrulaması gerekli"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid ""
 "Off: a new account is active and logged in at once, with no confirmation "
 "email, e.g. for a demo. Its address stays unconfirmed, so it gets no emails."
@@ -377,11 +377,11 @@ msgstr ""
 "Kapalı: yeni hesap onay e-postası olmadan hemen etkinleşir ve oturum açılır, "
 "örneğin bir demo için. Adresi onaylanmamış kalır, bu yüzden e-posta almaz."
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "site settings"
 msgstr "site ayarları"
 
-#: accounts/validators.py
+#: apps/accounts/validators.py
 msgid ""
 "Enter the number with a country code, e.g. +49 151 12345678, or with an area "
 "code, e.g. 0151 12345678."
@@ -389,15 +389,15 @@ msgstr ""
 "Numarayı ülke koduyla, örneğin +49 151 12345678, veya alan koduyla, örneğin "
 "0151 12345678, girin."
 
-#: accounts/views.py
+#: apps/accounts/views.py
 msgid "Welcome to BauHelfer! Your account is ready."
 msgstr "BauHelfer'e hoş geldiniz! Hesabınız hazır."
 
-#: accounts/views.py
+#: apps/accounts/views.py
 msgid "Your email is confirmed. Welcome to BauHelfer!"
 msgstr "E-postanız onaylandı. BauHelfer'e hoş geldiniz!"
 
-#: accounts/views.py
+#: apps/accounts/views.py
 msgid "Profile saved."
 msgstr "Profil kaydedildi."
 

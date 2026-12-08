@@ -7,7 +7,7 @@ from django.db.models.signals import post_delete
 from django.dispatch import receiver
 from django.utils.translation import gettext_lazy as _
 
-from accounts.models import User
+from apps.accounts.models import User
 from translations.services import forget
 
 

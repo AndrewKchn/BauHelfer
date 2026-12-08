@@ -11,7 +11,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
 
-from accounts.models import Skill
+from apps.accounts.models import Skill
 
 from .models import (
     MINIMUM_WAGE,

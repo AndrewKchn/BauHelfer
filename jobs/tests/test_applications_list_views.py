@@ -16,7 +16,7 @@ from django.urls import reverse
 from django.utils import dateformat, timezone
 from pytest_django.asserts import assertContains, assertNotContains
 
-from accounts.models import WorkerProfile
+from apps.accounts.models import WorkerProfile
 from jobs.models import Application
 
 from .test_application import make_worker

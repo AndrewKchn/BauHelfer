@@ -29,7 +29,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "accounts",
+    "apps.accounts",
     "jobs",
     "translations",
     "reviews",  # #38
@@ -48,10 +48,10 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     # A logged-in user's profile language wins over the cookie (#29, i18n.md D3).
     # Needs request.user, so it comes after AuthenticationMiddleware.
-    "accounts.middleware.UserLanguageMiddleware",
+    "apps.accounts.middleware.UserLanguageMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     # Needs request.user, so it comes after AuthenticationMiddleware.
-    "accounts.middleware.OnboardingMiddleware",
+    "apps.accounts.middleware.OnboardingMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
@@ -75,10 +75,10 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# Custom user with email login (accounts/models.py). Must be set before the first migrate.
+# Custom user with email login (apps/accounts/models.py). Must be set before the first migrate.
 AUTH_USER_MODEL = "accounts.User"
 
-# URL names (accounts/urls.py, config/urls.py) for login and where to go after it.
+# URL names (apps/accounts/urls.py, config/urls.py) for login and where to go after it.
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "home"
@@ -192,7 +192,9 @@ LOGGING = {
     # caplog listens there too, so the tests see every record.
     "root": {"handlers": ["console"], "level": "WARNING"},
     "loggers": {
-        "accounts": {"level": "INFO"},  # also accounts.views, accounts.signals, …
+        "apps.accounts": {
+            "level": "INFO"
+        },  # also apps.accounts.views, apps.accounts.signals, …
         "jobs": {"level": "INFO"},
         "translations": {"level": "INFO"},  # one line per call to Claude (#31)
         "config": {"level": "INFO"},  # the request log in production (#137)

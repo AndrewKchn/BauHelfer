@@ -20,7 +20,7 @@ from django.core.files.base import ContentFile
 from django.utils import timezone
 from PIL import Image, ImageDraw
 
-from accounts.models import EmployerProfile, WorkerProfile
+from apps.accounts.models import EmployerProfile, WorkerProfile
 from chat.models import Message
 from jobs.models import Application, Job, JobPhoto
 from jobs.tests.test_views import make_job

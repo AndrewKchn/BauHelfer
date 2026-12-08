@@ -14,7 +14,7 @@ from django.db import IntegrityError, transaction
 from django.forms import modelform_factory
 from django.utils import timezone
 
-from accounts.models import Skill
+from apps.accounts.models import Skill
 from jobs.models import MINIMUM_WAGE, District, Job
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(15)]

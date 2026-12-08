@@ -5,7 +5,7 @@ what it returns is added to that template's context. Listed in TEMPLATES in
 config/settings/base.py.
 """
 
-from accounts.models import User
+from apps.accounts.models import User
 
 from .models import unread_count
 

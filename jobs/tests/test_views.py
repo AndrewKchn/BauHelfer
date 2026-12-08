@@ -14,7 +14,7 @@ from django.urls import reverse
 from django.utils import dateformat, timezone
 from pytest_django.asserts import assertContains, assertNotContains, assertRedirects
 
-from accounts.models import EmployerProfile
+from apps.accounts.models import EmployerProfile
 from jobs.models import Job, JobStateError
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(16)]

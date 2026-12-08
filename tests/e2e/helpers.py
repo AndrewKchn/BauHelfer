@@ -8,7 +8,7 @@ came from test_application_flows.py in #40, for the M6 flows.
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 
-from accounts.models import EmployerProfile, WorkerProfile
+from apps.accounts.models import EmployerProfile, WorkerProfile
 
 # Most workers use a phone, many employers a laptop.
 PHONE = {"width": 360, "height": 740}  # a small Android phone; base.html fits 360 px
