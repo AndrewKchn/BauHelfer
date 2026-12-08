@@ -117,13 +117,15 @@ class ChatView(LoginRequiredMixin, View):
         # One query for the messages, one for their cached translations (#36, R4, R5):
         # each gets `shown`, its text as this reader should see it, in the active language
         # (job-translation.md R8). ?original=<id> is the "Show original" link of one
-        # message (R12, D8); an id of another chat matches nothing here. The template
-        # tells own messages by sender_id.
+        # message (R12, D8); an id of another chat matches nothing here. ?translate=<id> is
+        # the request HTMX makes for one pending message (#171, translation-loading.md
+        # R14). The template tells own messages by sender_id.
         chat_messages = chat_messages_for(
             application.messages.all(),
             user,
             translation.get_language(),
             original_id=query_id(self.request, "original"),
+            translate_id=query_id(self.request, "translate"),
         )
         context = {
             "application": application,
@@ -195,5 +197,12 @@ class ChatListView(LoginRequiredMixin, ListView):
         chats = [chat for chat in context["chats"] if chat.chat_readable]
         for chat in chats:
             chat.other = other_side(chat, user)
-        context["chats"] = chat_previews_for(chats, user, translation.get_language())
+        # ?translate=<application id>: the request HTMX makes for one pending preview
+        # (#171, translation-loading.md R17).
+        context["chats"] = chat_previews_for(
+            chats,
+            user,
+            translation.get_language(),
+            translate_id=query_id(self.request, "translate"),
+        )
         return context

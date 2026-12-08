@@ -102,21 +102,6 @@ def cached_translations(texts, target_lang):
     return result
 
 
-def translate_many(texts, target_lang):
-    """Each of `texts` in `target_lang`, as translate() gives it: {text: Translated}.
-
-    For a page with many texts, such as the applications on a job page (#33,
-    application-translation.md R9, D2): the cached ones come from cached_translations() in
-    one query. A text not in the cache goes through translate(), with its limits and
-    logging; that happens once per text, the next page reads the cache.
-    """
-    result = cached_translations(texts, target_lang)
-    for text in texts:
-        if text not in result:
-            result[text] = translate(text, target_lang)
-    return result
-
-
 def _translations_today():
     """How many translations the site saved in the last 24 hours (D17)."""
     since = timezone.now() - timedelta(hours=24)
