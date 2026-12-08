@@ -7,8 +7,8 @@ what CI checks before a pull request can be merged.
 
 | Level | What it checks | Speed | Example |
 |---|---|---|---|
-| **Unit** | One piece alone: a model method, a form, a validator | milliseconds | [`test_email_is_stored_lowercase`](../accounts/tests/test_models.py): `Anna@Example.COM` is saved as `anna@example.com` |
-| **Integration** | One request through the whole stack with the Django test client: URL, middleware, view, form, template, database | ~10 ms | [`test_signup_leads_to_the_role_choice`](../accounts/tests/test_onboarding_views.py): after signup the user lands on "Who are you?" |
+| **Unit** | One piece alone: a model method, a form, a validator | milliseconds | [`test_email_is_stored_lowercase`](../apps/accounts/tests/test_models.py): `Anna@Example.COM` is saved as `anna@example.com` |
+| **Integration** | One request through the whole stack with the Django test client: URL, middleware, view, form, template, database | ~10 ms | [`test_signup_leads_to_the_role_choice`](../apps/accounts/tests/test_onboarding_views.py): after signup the user lands on "Who are you?" |
 | **E2E** | A whole user flow in a real browser (Chromium via Playwright) against a running server | ~2 s | [`test_user_logs_out_and_logs_in_again`](../tests/e2e/test_account_flows.py): log in, log out with the header menu, log in again |
 
 Most tests are unit and integration tests: they are fast and point at the broken line.
@@ -199,7 +199,7 @@ check blocks the merge:
   mockups in `docs/mockups/` are 390 px wide, and so are the built screenshots next to them;
   checks stay at 360 px.
 - **Testing a data migration** (`test_migration_keeps_existing_confirmations` in
-  [test_work_permit.py](../accounts/tests/test_work_permit.py), #13): Django's
+  [test_work_permit.py](../apps/accounts/tests/test_work_permit.py), #13): Django's
   `MigrationExecutor` moves the test database back to the migration before, the test creates
   data the old way, migrates forward and checks the data survived. No extra library.
 - **Coverage is a map, not a goal.** 100 % means every line ran in some test, not that

@@ -66,7 +66,7 @@ Copy `.env.example` to `.env` before the first run.
   decisions; a changed one is superseded by a new record, never rewritten (#50);
   `docs/ARCHITECTURE.md` — Mermaid diagrams of services, apps, one request, data model (#50);
   `docs/SCENARIO.md` — the manual end-to-end scenario (#49)
-- Tests: `<app>/tests/` for one app's unit and integration tests; root `tests/` for checks
+- Tests: `apps/<app>/tests/` for one app's unit and integration tests; root `tests/` for checks
   that belong to no app (settings, layout, deploy) and `tests/e2e/` for Playwright
   (see `docs/TESTING.md`)
 - `docs/specs/` — specs for complex tickets, written and decided before the failing tests
@@ -75,7 +75,9 @@ Copy `.env.example` to `.env` before the first run.
   ("Replaced by …" / "Changed by #N") to the new one (#96)
 - `docs/mockups/` — frozen phone mockups of the planned UI (PNG + `README.md`: screen → tickets),
   saved in #122; `docs/mockups/built/<screen>.png` — the same screen as built (#19)
-- Django apps (`accounts/`, `jobs/`, `chat/`, …) are added ticket by ticket, see the plan
+- `apps/` — the Django apps, one folder per feature: `accounts`, `jobs`, `chat`, `reviews`,
+  `translations` (#172). Imported as `apps.jobs…`; each keeps its short label (`jobs`), which
+  names its tables and migrations, so `AUTH_USER_MODEL` stays `"accounts.User"`
 
 ## Conventions
 
