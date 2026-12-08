@@ -28,7 +28,7 @@ from PIL import Image, ImageDraw
 
 from apps.accounts.models import EmployerProfile, User, WorkerProfile
 from apps.jobs.models import Application, Job, JobPhoto
-from reviews.models import Review
+from apps.reviews.models import Review
 
 # Reserved for examples (RFC 2606): no mail can reach it, and the local dev users on
 # @example.com are not deleted with the demo accounts (D10).

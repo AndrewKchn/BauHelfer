@@ -25,7 +25,7 @@ from django.views.generic import (
     View,
 )
 
-from reviews.models import Review
+from apps.reviews.models import Review
 
 from .emails import send_verification_email
 from .forms import (

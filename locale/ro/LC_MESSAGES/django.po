@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 00:40+0100\n"
+"POT-Creation-Date: 2026-12-09 00:43+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -82,7 +82,7 @@ msgstr "Domenii de lucru"
 msgid "Employer"
 msgstr "Angajator"
 
-#: apps/accounts/models.py reviews/models.py
+#: apps/accounts/models.py apps/reviews/models.py
 msgid "Worker"
 msgstr "Muncitor"
 
@@ -283,7 +283,7 @@ msgstr "profiluri de muncitori"
 msgid "Individual"
 msgstr "Individual"
 
-#: apps/accounts/models.py reviews/models.py
+#: apps/accounts/models.py apps/reviews/models.py
 #, python-format
 msgid "Crew of %(count)d"
 msgid_plural "Crew of %(count)d"
@@ -412,7 +412,7 @@ msgstr "Mesaj"
 msgid "Write a message…"
 msgstr "Scrieți un mesaj…"
 
-#: apps/chat/models.py apps/jobs/models.py reviews/models.py
+#: apps/chat/models.py apps/jobs/models.py apps/reviews/models.py
 msgid "application"
 msgstr "candidatură"
 
@@ -428,7 +428,7 @@ msgstr "text"
 msgid "original language"
 msgstr "limba originală"
 
-#: apps/chat/models.py apps/jobs/models.py reviews/models.py
+#: apps/chat/models.py apps/jobs/models.py apps/reviews/models.py
 msgid "created at"
 msgstr "creată la"
 
@@ -802,75 +802,75 @@ msgstr "Această candidatură nu mai poate fi retrasă."
 msgid "Application withdrawn."
 msgstr "Candidatura a fost retrasă."
 
-#: reviews/forms.py
+#: apps/reviews/forms.py
 msgid "Rating"
 msgstr "Evaluare"
 
-#: reviews/forms.py
+#: apps/reviews/forms.py
 msgid "What went well? (optional)"
 msgstr "Ce a mers bine? (opțional)"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "On time"
 msgstr "Punctualitate"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Careful work"
 msgstr "Muncă atentă"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Hard-working"
 msgstr "Hărnicie"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Left the site clean"
 msgstr "Șantier lăsat curat"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Followed safety rules"
 msgstr "Respectarea regulilor de siguranță"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Paid in full and on time"
 msgstr "Plată integrală și la timp"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Job as described"
 msgstr "Lucrare conform descrierii"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Safe workplace"
 msgstr "Loc de muncă sigur"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Clear instructions"
 msgstr "Instrucțiuni clare"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Respectful"
 msgstr "Respect"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "author"
 msgstr "autor"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "rating"
 msgstr "evaluare"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "tags"
 msgstr "etichete"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "review"
 msgstr "recenzie"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "reviews"
 msgstr "recenzii"
 
-#: reviews/views.py
+#: apps/reviews/views.py
 msgid "Review published."
 msgstr "Recenzie publicată."
 

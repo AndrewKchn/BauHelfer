@@ -27,7 +27,7 @@ urlpatterns = [
     path("", JobListView.as_view(), name="home"),  # the home page is the job list (#18)
     path("accounts/", include("apps.accounts.urls")),
     path("jobs/", include("apps.jobs.urls")),
-    path("applications/", include("reviews.urls")),  # the review page (#38)
+    path("applications/", include("apps.reviews.urls")),  # the review page (#38)
     path("chat/", include("apps.chat.urls")),  # #35
     path("admin/", admin.site.urls),
 ]

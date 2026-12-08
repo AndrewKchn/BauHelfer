@@ -24,7 +24,7 @@ from apps.accounts.models import EmployerProfile, WorkerProfile
 from apps.chat.models import Message
 from apps.jobs.models import Application, Job, JobPhoto
 from apps.jobs.tests.test_views import make_job
-from reviews.models import Review
+from apps.reviews.models import Review
 from translations.models import Translation
 from translations.services import source_hash
 

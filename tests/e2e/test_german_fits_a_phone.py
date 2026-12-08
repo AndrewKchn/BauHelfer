@@ -15,7 +15,7 @@ from playwright.sync_api import expect
 from apps.chat.models import Message
 from apps.jobs.models import Application
 from apps.jobs.tests.test_views import make_job
-from reviews.models import Review
+from apps.reviews.models import Review
 
 from .helpers import (
     PHONE,

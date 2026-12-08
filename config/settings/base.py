@@ -32,7 +32,7 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.jobs",
     "translations",
-    "reviews",  # #38
+    "apps.reviews",  # #38
     "apps.chat",  # #35
 ]
 

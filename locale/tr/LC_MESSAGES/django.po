@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 00:40+0100\n"
+"POT-Creation-Date: 2026-12-09 00:43+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -82,7 +82,7 @@ msgstr "İş alanları"
 msgid "Employer"
 msgstr "İşveren"
 
-#: apps/accounts/models.py reviews/models.py
+#: apps/accounts/models.py apps/reviews/models.py
 msgid "Worker"
 msgstr "İşçi"
 
@@ -282,7 +282,7 @@ msgstr "işçi profilleri"
 msgid "Individual"
 msgstr "Tek kişi"
 
-#: apps/accounts/models.py reviews/models.py
+#: apps/accounts/models.py apps/reviews/models.py
 #, python-format
 msgid "Crew of %(count)d"
 msgid_plural "Crew of %(count)d"
@@ -409,7 +409,7 @@ msgstr "Mesaj"
 msgid "Write a message…"
 msgstr "Bir mesaj yazın…"
 
-#: apps/chat/models.py apps/jobs/models.py reviews/models.py
+#: apps/chat/models.py apps/jobs/models.py apps/reviews/models.py
 msgid "application"
 msgstr "başvuru"
 
@@ -425,7 +425,7 @@ msgstr "metin"
 msgid "original language"
 msgstr "orijinal dil"
 
-#: apps/chat/models.py apps/jobs/models.py reviews/models.py
+#: apps/chat/models.py apps/jobs/models.py apps/reviews/models.py
 msgid "created at"
 msgstr "oluşturulma tarihi"
 
@@ -793,75 +793,75 @@ msgstr "Bu başvuru artık geri çekilemez."
 msgid "Application withdrawn."
 msgstr "Başvuru geri çekildi."
 
-#: reviews/forms.py
+#: apps/reviews/forms.py
 msgid "Rating"
 msgstr "Puan"
 
-#: reviews/forms.py
+#: apps/reviews/forms.py
 msgid "What went well? (optional)"
 msgstr "Neler iyiydi? (isteğe bağlı)"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "On time"
 msgstr "Dakik"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Careful work"
 msgstr "Özenli çalışma"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Hard-working"
 msgstr "Çalışkan"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Left the site clean"
 msgstr "Şantiyeyi temiz bıraktı"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Followed safety rules"
 msgstr "Güvenlik kurallarına uydu"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Paid in full and on time"
 msgstr "Tam ve zamanında ödeme"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Job as described"
 msgstr "İş ilandaki gibiydi"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Safe workplace"
 msgstr "Güvenli çalışma ortamı"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Clear instructions"
 msgstr "Açık talimatlar"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Respectful"
 msgstr "Saygılı"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "author"
 msgstr "yazar"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "rating"
 msgstr "puan"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "tags"
 msgstr "etiketler"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "review"
 msgstr "değerlendirme"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "reviews"
 msgstr "değerlendirmeler"
 
-#: reviews/views.py
+#: apps/reviews/views.py
 msgid "Review published."
 msgstr "Değerlendirme yayınlandı."
 

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 00:40+0100\n"
+"POT-Creation-Date: 2026-12-09 00:43+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -83,7 +83,7 @@ msgstr "Виды работ"
 msgid "Employer"
 msgstr "Работодатель"
 
-#: apps/accounts/models.py reviews/models.py
+#: apps/accounts/models.py apps/reviews/models.py
 msgid "Worker"
 msgstr "Рабочий"
 
@@ -281,7 +281,7 @@ msgstr "профили рабочих"
 msgid "Individual"
 msgstr "Без бригады"
 
-#: apps/accounts/models.py reviews/models.py
+#: apps/accounts/models.py apps/reviews/models.py
 #, python-format
 msgid "Crew of %(count)d"
 msgid_plural "Crew of %(count)d"
@@ -411,7 +411,7 @@ msgstr "Сообщение"
 msgid "Write a message…"
 msgstr "Напишите сообщение…"
 
-#: apps/chat/models.py apps/jobs/models.py reviews/models.py
+#: apps/chat/models.py apps/jobs/models.py apps/reviews/models.py
 msgid "application"
 msgstr "заявка"
 
@@ -427,7 +427,7 @@ msgstr "текст"
 msgid "original language"
 msgstr "язык оригинала"
 
-#: apps/chat/models.py apps/jobs/models.py reviews/models.py
+#: apps/chat/models.py apps/jobs/models.py apps/reviews/models.py
 msgid "created at"
 msgstr "создана"
 
@@ -800,75 +800,75 @@ msgstr "Эту заявку уже нельзя отозвать."
 msgid "Application withdrawn."
 msgstr "Заявка отозвана."
 
-#: reviews/forms.py
+#: apps/reviews/forms.py
 msgid "Rating"
 msgstr "Оценка"
 
-#: reviews/forms.py
+#: apps/reviews/forms.py
 msgid "What went well? (optional)"
 msgstr "Что было хорошо? (необязательно)"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "On time"
 msgstr "Пунктуальность"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Careful work"
 msgstr "Аккуратная работа"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Hard-working"
 msgstr "Трудолюбие"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Left the site clean"
 msgstr "Порядок на объекте после работы"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Followed safety rules"
 msgstr "Соблюдение техники безопасности"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Paid in full and on time"
 msgstr "Оплата полностью и вовремя"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Job as described"
 msgstr "Работа соответствует описанию"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Safe workplace"
 msgstr "Безопасное рабочее место"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Clear instructions"
 msgstr "Понятные указания"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Respectful"
 msgstr "Уважительное отношение"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "author"
 msgstr "автор"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "rating"
 msgstr "оценка"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "tags"
 msgstr "метки"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "review"
 msgstr "отзыв"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "reviews"
 msgstr "отзывы"
 
-#: reviews/views.py
+#: apps/reviews/views.py
 msgid "Review published."
 msgstr "Отзыв опубликован."
 

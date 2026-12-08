@@ -7,4 +7,4 @@ class ReviewsConfig(AppConfig):
     """Registers the reviews app with Django (#38)."""
 
     default_auto_field = "django.db.models.BigAutoField"
-    name = "reviews"
+    name = "apps.reviews"

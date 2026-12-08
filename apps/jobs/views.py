@@ -33,7 +33,7 @@ from django.views.generic.detail import SingleObjectMixin
 from apps.accounts.models import User
 from apps.accounts.views import RoleRequiredMixin
 from apps.chat.models import with_has_messages
-from reviews.models import NO_RATING, Review
+from apps.reviews.models import NO_RATING, Review
 from translations.services import detect_language, forget, translate
 
 from .forms import ApplicationForm, JobFilterForm, JobForm, JobPhotosForm
