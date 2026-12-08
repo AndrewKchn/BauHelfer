@@ -9,10 +9,11 @@ translates; who sees what is decided here, and the template only draws the resul
 """
 
 from dataclasses import dataclass
+from functools import partial
 
 from django.utils.translation import gettext_lazy as _
 
-from translations.services import cached_translations, translate, translate_many
+from translations.services import cached_translations, translate
 
 # One whole sentence per source language: a language name cannot be put into one sentence,
 # German says "aus dem Russischen", Russian "с немецкого" (D9). "" is a language not among
@@ -103,14 +104,17 @@ def description_for(
     )
 
 
-def messages_for(applications, reader_lang, *, original_id=None):
+def messages_for(applications, reader_lang, *, original_id=None, translate_id=None):
     """Give each application a `shown_message`: its message as the employer should see it.
 
     #33, application-translation.md R10, R16, D2, D5. The messages that need a translation
-    are read from the cache in one query (translate_many); the rule for each is
+    are read from the cache in one query (cached_translations); the rule for each is
     shown_text(). The page is the employer's, never the worker's, so the reader is not the
     author (D6). `original_id`: the application whose "Show original" was pressed; only its
-    message is shown as written (D8). Returns the applications as a list, for the template.
+    message is shown as written (D8). `translate_id`: the application whose block HTMX
+    loads with ?translate=<id>; only its message may go to the translator, the others not
+    in the cache are "pending" (#171, translation-loading.md R9, D10, D12). Returns the
+    applications as a list, for the template.
     """
     applications = list(applications)
     needed = [
@@ -118,16 +122,21 @@ def messages_for(applications, reader_lang, *, original_id=None):
         for a in applications
         if a.original_language != reader_lang and a.pk != original_id
     ]
-    translations = translate_many(needed, reader_lang)
+    translations = cached_translations(needed, reader_lang)
     for application in applications:
+        # partial() binds this application's message now: a lambda in a loop would read
+        # the loop variable only when called (ruff B023).
+        if application.pk == translate_id:
+            translated = partial(translate, application.message, reader_lang)
+        else:
+            # .get(): None, so "pending", when the message is not in the cache.
+            translated = partial(translations.get, application.message)
         application.shown_message = shown_text(
             application.message,
             application.original_language,
             reader_lang,
             is_author=False,
-            # `text=` binds this application's message now: a lambda in a loop would
-            # otherwise read the loop variable when called (ruff B023).
-            translated=lambda text=application.message: translations[text],
+            translated=translated,
             show_original=application.pk == original_id,
         )
     return applications

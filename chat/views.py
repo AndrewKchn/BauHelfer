@@ -13,7 +13,7 @@ from django.views import View
 from django.views.generic import ListView
 
 from jobs.models import Application
-from jobs.views import original_id
+from jobs.views import query_id
 from translations.services import detect_language, translate
 
 from .forms import MessageForm
@@ -123,7 +123,7 @@ class ChatView(LoginRequiredMixin, View):
             application.messages.all(),
             user,
             translation.get_language(),
-            original_id=original_id(self.request),
+            original_id=query_id(self.request, "original"),
         )
         context = {
             "application": application,

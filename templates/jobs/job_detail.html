@@ -182,14 +182,20 @@
                     {# breaks the worker typed. #}
                     {# "Show original" swaps only this block: ?original=<id> (R15, R16, D8). #}
                     {# stringformat: `add` joins strings, the id is a number. #}
-                    <div id="message-{{ application.pk }}">
-                      <p class="whitespace-pre-line break-words">“{{ application.shown_message.text }}”</p>
-                      {% with pk=application.pk|stringformat:"s" %}
-                        {% with original_url=request.path|add:"?original="|add:pk target="message-"|add:pk anchor="application-"|add:pk %}
-                          {% include "jobs/_translation_label.html" with shown=application.shown_message translation_url=request.path %}
-                        {% endwith %}
+                    {# A "pending" block loads the page with ?translate=<id> as soon as it #}
+                    {# is shown and takes only its own block from it (#171, #}
+                    {# translation-loading.md R11, D10, D12); "Show translation" goes there #}
+                    {# too (R12). #}
+                    {% with pk=application.pk|stringformat:"s" %}
+                      {% with translate_url=request.path|add:"?translate="|add:pk %}
+                        <div id="message-{{ pk }}"{% if application.shown_message.state == "pending" %} hx-get="{{ translate_url }}" hx-trigger="load" hx-select="#message-{{ pk }}" hx-swap="outerHTML" aria-busy="true"{% endif %}>
+                          <p class="whitespace-pre-line break-words">“{{ application.shown_message.text }}”</p>
+                          {% with original_url=request.path|add:"?original="|add:pk target="message-"|add:pk anchor="application-"|add:pk %}
+                            {% include "jobs/_translation_label.html" with shown=application.shown_message translation_url=translate_url %}
+                          {% endwith %}
+                        </div>
                       {% endwith %}
-                    </div>
+                    {% endwith %}
                   {% endif %}
                   <div class="flex items-center justify-between gap-2">
                     <p class="text-xs text-base-content/60">
