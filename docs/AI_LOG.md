@@ -3516,3 +3516,66 @@ comments addressed to #50 in "Docs sync — M8" (#100), my presentation (#51) fo
 ticket, an ADR is one of the few decisions that are hard to undo, and it links down to the
 specs instead of copying them, so there is one source of truth. And how Django apps work
 together like services, but as a modular monolith: one process, one database, one deploy.
+
+## 2026-12-08 · #171 Load a missing translation with HTMX after the page
+
+**Task given to AI:** after the defense I asked what to take next and picked the ticket that
+removes the wait for a translation. A reader whose language is not cached waited for Claude
+before the page opened: usually 1–2 s, up to about 20 s. The job page, the employer's
+applications, the chat and "Chats" all had this wait.
+
+**AI helped:**
+- Found that I had asked for a "Translating…" note on 2026-11-10 and dropped it then
+  (job-translation.md D4, "Revisit when users notice the wait"). The new spec
+  `translation-loading.md` changes that decision with a pointer, without rewriting it.
+- Proposed reusing the trick of "Show original": the pending card loads the same page with a
+  flag (`?translate=1`, later `?translate=<id>`) and takes its own block with `hx-select`, so
+  there is no new view and no second copy of the access checks.
+- Built it in three iterations (job page, employer's applications, chat + "Chats"), each with
+  spec → failing tests → code commits: a cache-only `cached_translations()`, a new state
+  `pending` in the one rule `shown_text()`, `query_id()` for `?original=` and `?translate=`,
+  `functools.partial` instead of lambdas in loops. 1,664 tests green, 37 mutations caught.
+- Explained the race with the chat's 4-second poll and gave me three options (A: pause the
+  poll with `hx-sync`; B: no coordination; C: leave the chat as it was), with costs.
+- For iteration 3, found the old tests that would break by a small experiment without a
+  commit: code written, old tests fixed, code put aside, tests committed failing.
+- Took 360 px screenshots of the "Translating…" state by holding the `?translate=` requests
+  in Playwright; made local test data (`seed_demo`, three applications, a chat).
+- Translated "Translating…" into 6 languages and had them back-translated by an agent that
+  saw only the translations.
+
+**AI failed:**
+- A test checked that a German page has no English "Translating…" — it could never fail. It
+  also guessed a German translation in a test. It found both before running them.
+- It used `client.session_user`, which does not exist in Django's test client; the test run
+  showed it.
+- The Polish "Tłumaczenie…" read back as the noun "Translation…"; the back-translation found
+  it, and it became "Trwa tłumaczenie…".
+- One planned mutation (an id 0 for a non-number) was equivalent: it changed nothing, so no
+  test could catch it. It replaced it with a real one.
+- Its screenshot script failed three times (the Debug Toolbar covered the page, the first run
+  filled the cache for the second, routes released in the wrong order), and a `pkill -f` hit
+  its own shell.
+- It wrote in my name in the spec, "I noticed the wait while recording the defense demo",
+  and asked me to confirm it; it was true.
+
+**My part:**
+- I chose the ticket myself.
+- I chose option A for the job page (the same page with a flag, not a small view per place).
+  My criteria were simple code and usability before speed. For the applications I chose
+  `?translate=<id>` per message with the same criteria. For the chat I chose B: no
+  coordination with the poll, at the cost of a rare second call to Claude; the "Done when"
+  item was changed for it.
+- I asked for the spec in its own commit before the failing tests, as in my earlier tickets.
+- I accepted its defaults D2–D9, D11, D12, D14, D15, and removing `translate_many()`, which
+  had no caller left: they matched what I wanted.
+- I decided not to retake `docs/mockups/built/`: the screens look the same once the
+  translation has loaded.
+- After the first iteration I asked for local test data (the site was empty: all demo jobs
+  were in the past). I checked all three places by hand: the job page, the employer's
+  applications (as Thomas) and the chat and "Chats" (Thomas and Taras).
+- After the defense I stopped the per-ticket defense cheat-sheet step.
+
+**Learned:** how `hx-trigger="load"` + `hx-select` loads one block of a page after it opens;
+why a second HTMX request, not a task queue, on Render's free plan; and why a poll that
+replaces a whole list can cancel a block that is still loading.

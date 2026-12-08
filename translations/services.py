@@ -79,26 +79,26 @@ def translate(text, target_lang):
     return Translated(row.text, ok=True)
 
 
-def translate_many(texts, target_lang):
-    """Each of `texts` in `target_lang`, as translate() gives it: {text: Translated}.
+def cached_translations(texts, target_lang):
+    """The cached translations of `texts` in `target_lang`: {text: Translated}.
 
-    For a page with many texts, such as the applications on a job page (#33,
-    application-translation.md R9, D2): the cached translations of all of them come in one
-    query, so the page's queries do not grow with its texts ("N+1"). A text not in the
-    cache goes through translate(), with its limits and logging; that happens once per
-    text, the next page reads the cache.
+    Never asks the translator (#171, translation-loading.md R1, D2): a page shows what is
+    here and leaves the rest to a second request, so it never waits for Claude. A text
+    without a cached translation is not in the result. All of them come in one query, so
+    a page's queries do not grow with its texts ("N+1", application-translation.md D2).
+    An empty text needs no translation and an unknown language is an error, as in
+    translate().
     """
-    # A dict: a repeated text is looked up and translated once. An empty `texts` makes no
-    # query (Django knows `__in` an empty list finds nothing); an unknown language and an
-    # empty text are left to translate().
-    keys = {source_hash(text): text for text in texts}
+    if target_lang not in dict(settings.LANGUAGES):
+        raise ValueError(f"Unknown target language: {target_lang!r}")
+    result = {text: Translated(text, ok=True) for text in texts if not text.strip()}
+    # A dict: a repeated text is looked up once. An empty `keys` makes no query (Django
+    # knows `__in` an empty list finds nothing).
+    keys = {source_hash(text): text for text in texts if text.strip()}
     cached = Translation.objects.filter(
         source_hash__in=keys, target_language=target_lang
     ).values_list("source_hash", "text")
-    result = {keys[key]: Translated(text, ok=True) for key, text in cached}
-    for text in texts:
-        if text not in result:
-            result[text] = translate(text, target_lang)
+    result.update({keys[key]: Translated(text, ok=True) for key, text in cached})
     return result
 
 

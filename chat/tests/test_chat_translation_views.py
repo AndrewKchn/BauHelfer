@@ -9,6 +9,9 @@ E2E ticket #40 (R13); iteration 3, the last message on "Chats" in the reader's l
 middleware, URL, view, form, template and database. The translator is the small class
 below, chosen through TRANSLATION_BACKEND; it records its calls, so nothing reaches the
 network. Ivan's site is in Ukrainian, Anna's in English, the language of the labels.
+Since #171 a page translates a message or preview only with ?translate=<id>
+(translation-loading.md R14, R17), so a test of a translation either opens the page with
+it or caches the translation first, as sending does.
 """
 
 from typing import ClassVar
@@ -203,12 +206,12 @@ def test_reader_sees_the_other_persons_message_translated(
     """Ivan's Ukrainian message is shown to Anna in English, with its label.
 
     1. Save Ivan's Ukrainian message
-    2. Open the chat as Anna
+    2. Open the chat as Anna with ?translate=<its id> (#171)
     3. Expect: the translation and "Translated from Ukrainian by AI"
     """
-    say(application, worker, UKRAINIAN, "uk")
+    message = say(application, worker, UKRAINIAN, "uk")
 
-    response = anna_client.get(chat_url(application))
+    response = anna_client.get(chat_url(application), {"translate": message.pk})
 
     assertContains(response, f"en: {UKRAINIAN}")
     assertContains(response, LABEL)
@@ -252,12 +255,12 @@ def test_message_of_unknown_language_says_translated_by_ai(
     """A message in a language not among our 7 (or saved before #36, D2) has the short label.
 
     1. Save Ivan's message with the language ""
-    2. Open the chat as Anna
+    2. Open the chat as Anna with ?translate=<its id> (#171)
     3. Expect: the translation and "Translated by AI"
     """
-    say(application, worker, UKRAINIAN, "")
+    message = say(application, worker, UKRAINIAN, "")
 
-    response = anna_client.get(chat_url(application))
+    response = anna_client.get(chat_url(application), {"translate": message.pk})
 
     assertContains(response, f"en: {UKRAINIAN}")
     assertContains(response, "Translated by AI")
@@ -269,13 +272,13 @@ def test_failed_translation_shows_the_original_and_says_so(
     """Claude down: Anna reads the original and knows why (D10).
 
     1. The translator raises
-    2. Open the chat as Anna with Ivan's Ukrainian message
+    2. Open the chat as Anna with Ivan's Ukrainian message, with ?translate=<its id> (#171)
     3. Expect: the original, "Translation is not available right now.", no label
     """
     settings.TRANSLATION_BACKEND = f"{__name__}.UnavailableBackend"
-    say(application, worker, UKRAINIAN, "uk")
+    message = say(application, worker, UKRAINIAN, "uk")
 
-    response = anna_client.get(chat_url(application))
+    response = anna_client.get(chat_url(application), {"translate": message.pk})
 
     assertContains(response, UKRAINIAN)
     assertContains(response, "Translation is not available right now.")
@@ -311,12 +314,14 @@ def test_template_draws_what_the_rule_decided(
 def test_poll_with_a_new_message_brings_it_translated(anna_client, application, worker):
     """The open chat's poll draws the new message translated too (R5).
 
-    1. Save Ivan's first message in English and his second in Ukrainian
+    1. Save Ivan's first message in English and his second in Ukrainian, translated into
+       English as sending does
     2. Poll as Anna with ?after=<id of the first>
     3. Expect: 200 with the translation of the second and its label
     """
     first = say(application, worker, "Hello!", "en")
     say(application, worker, UKRAINIAN, "uk")
+    translate(UKRAINIAN, "en")
 
     response = anna_client.get(chat_url(application), {"after": first.pk})
 
@@ -369,11 +374,12 @@ def htmx_link(text, href, url, target):
 def test_translated_message_offers_the_original(anna_client, application, worker):
     """ "Show original" links to the chat with this message's id, swapping its block.
 
-    1. Save Ivan's Ukrainian message
+    1. Save Ivan's Ukrainian message, translated into English as sending does
     2. Open the chat as Anna
     3. Expect: a link to ?original=<id>#message-<id>, fetched by HTMX into #message-<id>
     """
     message = say(application, worker, UKRAINIAN, "uk")
+    translate(UKRAINIAN, "en")
     page = chat_url(application)
 
     response = anna_client.get(page)
@@ -413,14 +419,17 @@ def test_original_shows_that_message_and_offers_the_translation(
 ):
     """?original=<id> shows that message as written; the other stays translated.
 
-    1. Save two Ukrainian messages of Ivan
+    1. Save two Ukrainian messages of Ivan; the second is translated into English, as
+       sending does
     2. Open the chat as Anna with ?original=<first id>
     3. Expect: the first in the original with "Original" and "Show translation" linking to
-       the chat without the parameter; the second translated
+       the chat with ?translate=<first id> (#171, translation-loading.md R15); the second
+       translated
     4. Expect: no translation of the first message
     """
     first = say(application, worker, UKRAINIAN, "uk")
     say(application, worker, "Дякую!", "uk")
+    translate("Дякую!", "en")
     page = chat_url(application)
 
     response = anna_client.get(page, {"original": first.pk})
@@ -432,8 +441,8 @@ def test_original_shows_that_message_and_offers_the_translation(
         response,
         htmx_link(
             "Show translation",
-            f"{page}#message-{first.pk}",
-            page,
+            f"{page}?translate={first.pk}#message-{first.pk}",
+            f"{page}?translate={first.pk}",
             f"message-{first.pk}",
         ),
         html=True,
@@ -448,11 +457,13 @@ def test_wrong_original_changes_nothing(
 ):
     """A letter or a message id of another chat: the page as without the parameter.
 
-    1. Save Ivan's Ukrainian message, and one in another chat of Anna
+    1. Save Ivan's Ukrainian message, translated into English as sending does, and one in
+       another chat of Anna
     2. Open the chat with ?original=abc or ?original=<the other chat's message id>
     3. Expect: 200, the message translated with "Show original"
     """
     say(application, worker, UKRAINIAN, "uk")
+    translate(UKRAINIAN, "en")
     other_chat = apply(employer, make_worker("olena@example.com"))
     other = say(other_chat, other_chat.worker, "Я одна.", "uk")
     original = other.pk if value == "other-chat" else value
@@ -507,12 +518,12 @@ def test_chats_row_shows_the_last_message_translated(anna_client, application, w
     """Anna reads Ivan's last Ukrainian message in English on "Chats", without a label.
 
     1. Save Ivan's Ukrainian message
-    2. Open "Chats" as Anna
+    2. Open "Chats" as Anna with ?translate=<the application's id> (#171)
     3. Expect: the translation in the row; no "by AI" label, no "Show original" (D12)
     """
     say(application, worker, UKRAINIAN, "uk")
 
-    response = anna_client.get(CHATS_URL)
+    response = anna_client.get(CHATS_URL, {"translate": application.pk})
 
     assertContains(response, f"en: {UKRAINIAN}")
     assertNotContains(response, "by AI")
@@ -542,13 +553,13 @@ def test_chats_row_cuts_the_translation(anna_client, application, worker):
     """The translation, not the original, is cut to 60 characters (R16).
 
     1. Save Ivan's long Ukrainian message
-    2. Open "Chats" as Anna
+    2. Open "Chats" as Anna with ?translate=<the application's id> (#171)
     3. Expect: the first 59 characters of "en: <message>" and "…"
     """
     long_text = "Привіт! Чи є біля будинку парковка для бусика? Ми приїдемо о сьомій."
     say(application, worker, long_text, "uk")
 
-    response = anna_client.get(CHATS_URL)
+    response = anna_client.get(CHATS_URL, {"translate": application.pk})
 
     assertContains(response, f"en: {long_text}"[:59] + "…")
 

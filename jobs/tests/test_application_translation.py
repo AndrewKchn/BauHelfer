@@ -2,7 +2,8 @@
 
 Ticket #33. Spec: docs/specs/application-translation.md, iteration 2 (R10, R13, D5-D7),
 acceptance criterion AC8 and the rule behind AC6; iteration 3 (R16), AC11. messages_for()
-is called with saved applications and a language, without a request. The translator is
+is called with saved applications and a language, without a request. Since #171 it asks
+the translator only for the message of `translate_id` (translation-loading.md R9, D10). The translator is
 the small class below, chosen through TRANSLATION_BACKEND; it records its calls, so
 nothing reaches the network.
 """
@@ -67,14 +68,15 @@ def test_each_message_gets_what_its_reader_should_see(job, recording):
     """A message in another language is translated, one in the reader's is not.
 
     1. Save a Ukrainian and a German application
-    2. Ask for their messages as a German reader
+    2. Ask for their messages as a German reader, with the Ukrainian one's id as
+       translate_id (#171)
     3. Expect: the Ukrainian one translated, from "uk"; the German one as it is, "same"
     4. Expect: one translator call, for the Ukrainian text
     """
     andrii = apply(job, "andrii@example.com", UKRAINIAN, "uk")
     jonas = apply(job, "jonas@example.com", GERMAN, "de")
 
-    applications = messages_for([andrii, jonas], "de")
+    applications = messages_for([andrii, jonas], "de", translate_id=andrii.pk)
 
     assert [a.shown_message for a in applications] == [
         ShownText(f"de: {UKRAINIAN}", "translated", "uk"),
@@ -148,16 +150,19 @@ def test_deleting_forgets_the_translations_of_the_message(job, deleted):
 def test_show_original_switches_only_that_message(job, recording):
     """The message asked for is shown in the original, the others stay translated.
 
-    1. Save two Ukrainian applications
+    1. Save two Ukrainian applications; the second one's message is translated into
+       German, as sending does
     2. Ask for their messages as a German reader, with the first one's id as original_id
     3. Expect: the first in the original, state "original"; the second translated
-    4. Expect: one translator call, for the second message only
+    4. Expect: no translator call: the first is not translated, the second is cached
     """
     andrii = apply(job, "andrii@example.com", UKRAINIAN, "uk")
     olena = apply(job, "olena@example.com", "Я одна.", "uk")
+    translate("Я одна.", "de")
+    recording.calls.clear()
 
     first, second = messages_for([andrii, olena], "de", original_id=andrii.pk)
 
     assert first.shown_message == ShownText(UKRAINIAN, "original", "uk")
     assert second.shown_message.state == "translated"
-    assert recording.calls == [("Я одна.", "de")]
+    assert recording.calls == []

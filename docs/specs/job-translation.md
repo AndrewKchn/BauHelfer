@@ -181,7 +181,8 @@ D4. **Translated inside the page's request; the first reader waits** (mine, 2026
     note loaded by HTMX (B′, and B″ with a cache check: more code for a wait of 6 readers);
     translating into all 6 languages when the job is saved (C: the employer waits about
     10 seconds, translations nobody reads, the daily limit used 6 times faster).
-    **Revisit when** users notice the wait.
+    **Revisit when** users notice the wait. Changed by #171 (translation-loading.md D1):
+    a missing translation is loaded by HTMX after the page.
 D5. **"Show original" swaps only the description** (mine, 2026-11-10; criterion: usability
     — most jobs will be in German, and the worker needs the employer's own words). The
     rest of the page is not the employer's text: buttons and labels are ours, job type and

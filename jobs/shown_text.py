@@ -9,10 +9,11 @@ translates; who sees what is decided here, and the template only draws the resul
 """
 
 from dataclasses import dataclass
+from functools import partial
 
 from django.utils.translation import gettext_lazy as _
 
-from translations.services import translate, translate_many
+from translations.services import cached_translations, translate
 
 # One whole sentence per source language: a language name cannot be put into one sentence,
 # German says "aus dem Russischen", Russian "с немецкого" (D9). "" is a language not among
@@ -35,7 +36,8 @@ class ShownText:
 
     `state`: "translated"; "own" (the author reads their text, D7); "same" (written in the
     reader's language, D8); "unavailable" (the translation failed, the original, D10);
-    "original" (the reader asked for the original with "Show original", R12).
+    "original" (the reader asked for the original with "Show original", R12); "pending"
+    (not in the cache yet, the original while HTMX loads the translation, #171 R2).
     `from_language`: the language the text was written in, "" when unknown.
     Frozen: once the rule has decided, nobody changes the answer.
     """
@@ -57,7 +59,9 @@ def shown_text(
 
     `is_author`: the reader wrote it. `show_original`: the reader asked for the original.
     `translated`: a function giving the `Translated` of `text` in `reader_lang`; called
-    only when a translation is shown, so the other states cost no translator call.
+    only when a translation is shown, so the other states cost no translator call. It
+    gives None when the translation is not in the cache and the translator may not be
+    asked: the original, "pending" (#171, translation-loading.md R2, D3).
     """
     if is_author:
         return ShownText(text, "own", from_language)
@@ -66,34 +70,51 @@ def shown_text(
     if show_original:
         return ShownText(text, "original", from_language)
     result = translated()
+    if result is None:
+        return ShownText(text, "pending", from_language)
     if result.ok:
         return ShownText(result.text, "translated", from_language)
     return ShownText(text, "unavailable", from_language)
 
 
-def description_for(job, reader_lang, *, is_owner, show_original=False):
+def description_for(
+    job, reader_lang, *, is_owner, show_original=False, translate_now=False
+):
     """The description of `job` as a reader in `reader_lang` should see it (#32, R7, R12).
 
     `is_owner`: the reader is the job's employer, the author of the description.
+    `translate_now`: the translator may be asked (the page's ?translate=1, the request
+    HTMX makes after the page); otherwise only the cache is read, and a missing
+    translation is "pending" (#171, translation-loading.md R3, D6).
     """
+
+    def translated():
+        """The translation, from the translator if allowed, else only from the cache."""
+        if translate_now:
+            return translate(job.description, reader_lang)
+        return cached_translations([job.description], reader_lang).get(job.description)
+
     return shown_text(
         job.description,
         job.original_language,
         reader_lang,
         is_author=is_owner,
-        translated=lambda: translate(job.description, reader_lang),
+        translated=translated,
         show_original=show_original,
     )
 
 
-def messages_for(applications, reader_lang, *, original_id=None):
+def messages_for(applications, reader_lang, *, original_id=None, translate_id=None):
     """Give each application a `shown_message`: its message as the employer should see it.
 
     #33, application-translation.md R10, R16, D2, D5. The messages that need a translation
-    are read from the cache in one query (translate_many); the rule for each is
+    are read from the cache in one query (cached_translations); the rule for each is
     shown_text(). The page is the employer's, never the worker's, so the reader is not the
     author (D6). `original_id`: the application whose "Show original" was pressed; only its
-    message is shown as written (D8). Returns the applications as a list, for the template.
+    message is shown as written (D8). `translate_id`: the application whose block HTMX
+    loads with ?translate=<id>; only its message may go to the translator, the others not
+    in the cache are "pending" (#171, translation-loading.md R9, D10, D12). Returns the
+    applications as a list, for the template.
     """
     applications = list(applications)
     needed = [
@@ -101,16 +122,21 @@ def messages_for(applications, reader_lang, *, original_id=None):
         for a in applications
         if a.original_language != reader_lang and a.pk != original_id
     ]
-    translations = translate_many(needed, reader_lang)
+    translations = cached_translations(needed, reader_lang)
     for application in applications:
+        # partial() binds this application's message now: a lambda in a loop would read
+        # the loop variable only when called (ruff B023).
+        if application.pk == translate_id:
+            translated = partial(translate, application.message, reader_lang)
+        else:
+            # .get(): None, so "pending", when the message is not in the cache.
+            translated = partial(translations.get, application.message)
         application.shown_message = shown_text(
             application.message,
             application.original_language,
             reader_lang,
             is_author=False,
-            # `text=` binds this application's message now: a lambda in a loop would
-            # otherwise read the loop variable when called (ruff B023).
-            translated=lambda text=application.message: translations[text],
+            translated=translated,
             show_original=application.pk == original_id,
         )
     return applications

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 17:12+0100\n"
+"POT-Creation-Date: 2026-12-07 20:28+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1039,7 +1039,9 @@ msgstr "München"
 #: templates/base.html
 msgid ""
 "Student project with test data only. Please do not enter real personal data."
-msgstr "Proiect studențesc doar cu date de test. Vă rugăm să nu introduceți date personale reale."
+msgstr ""
+"Proiect studențesc doar cu date de test. Vă rugăm să nu introduceți date "
+"personale reale."
 
 #: templates/chat/_chats_menu_item.html templates/chat/chat_list.html
 msgid "Chats"
@@ -1431,6 +1433,10 @@ msgstr "Original"
 #: templates/jobs/_translation_label.html
 msgid "Show translation"
 msgstr "Arată traducerea"
+
+#: templates/jobs/_translation_label.html
+msgid "Translating…"
+msgstr "Se traduce…"
 
 #: templates/jobs/_translation_label.html
 msgid "Translation is not available right now."

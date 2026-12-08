@@ -2,14 +2,20 @@
 {# The job's description, translated or not (#32, docs/specs/job-translation.md R9). #}
 {# `description` comes from jobs.shown_text.description_for(): the text and its state. #}
 {# id="description": the "Show original" toggle swaps this card (R11, R12, D6). #}
-<section id="description" class="card mt-4 bg-base-100 shadow-sm">
+{# A "pending" card (not in the cache yet, #171 translation-loading.md R5, D1) loads the #}
+{# page with ?translate=1 as soon as it is shown and puts that page's card in its place; #}
+{# that answer is never "pending", so it does not load again (D6). #}
+{% with translate_url=request.path|add:"?translate=1" %}
+<section id="description" class="card mt-4 bg-base-100 shadow-sm"{% if description.state == "pending" %} hx-get="{{ translate_url }}" hx-trigger="load" hx-select="#description" hx-swap="outerHTML" aria-busy="true"{% endif %}>
   <div class="card-body break-words p-4">
     {# linebreaksbr keeps the employer's line breaks; the text is escaped first, a #}
     {# translation too (ai-translation.md D9). #}
     <p>{{ description.text|linebreaksbr }}</p>
     {# The label and the toggle, shared with the application messages (#33, D9). #}
+    {# "Show translation" goes to ?translate=1: one request, also when not cached (D8). #}
     {% with original_url=request.path|add:"?original=1" %}
-      {% include "jobs/_translation_label.html" with shown=description target="description" translation_url=request.path %}
+      {% include "jobs/_translation_label.html" with shown=description target="description" translation_url=translate_url %}
     {% endwith %}
   </div>
 </section>
+{% endwith %}

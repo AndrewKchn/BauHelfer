@@ -23,8 +23,11 @@
                 <p class="text-sm text-base-content/70">{{ job.get_job_type_display }} · {{ job.date|date:"D j M" }}</p>
                 {# The last message, cut (D21); none yet in a new chat. In the reader's #}
                 {# language as chat_previews_for() decided, without a label (#36, R16, D12). #}
+                {# A "pending" preview shows the original, no line, and loads this page #}
+                {# with ?translate=<application id>, taking only itself from it (#171, #}
+                {# translation-loading.md R18, D14, D15). #}
                 {% if chat.shown_last %}
-                  <p class="truncate text-sm">{{ chat.shown_last.text|truncatechars:60 }}</p>
+                  <p id="preview-{{ chat.pk }}" class="truncate text-sm"{% if chat.shown_last.state == "pending" %} hx-get="{{ request.path }}?translate={{ chat.pk }}" hx-trigger="load" hx-select="#preview-{{ chat.pk }}" hx-swap="outerHTML" aria-busy="true"{% endif %}>{{ chat.shown_last.text|truncatechars:60 }}</p>
                 {% endif %}
               </div>
             </a>

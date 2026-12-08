@@ -18,6 +18,14 @@
     {% translate "Original" %} ·
     <a class="link" href="{{ translation_url }}{% if anchor %}#{{ anchor }}{% endif %}" hx-get="{{ translation_url }}" hx-select="#{{ target }}" hx-target="#{{ target }}" hx-swap="outerHTML">{% translate "Show translation" %}</a>
   </p>
+{% elif shown.state == "pending" %}
+  {# The original is shown while the translation loads (#171 R5, D5). Without JavaScript #}
+  {# nothing loads, so <noscript> offers the same "Show translation" link (R6, D7). #}
+  <p class="mt-2 text-sm text-base-content/60">
+    <span class="loading loading-dots loading-xs align-middle" aria-hidden="true"></span>
+    {% translate "Translating…" %}
+    <noscript>· <a class="link" href="{{ translation_url }}{% if anchor %}#{{ anchor }}{% endif %}">{% translate "Show translation" %}</a></noscript>
+  </p>
 {% elif shown.state == "unavailable" %}
   <p class="mt-2 text-sm text-base-content/60">{% translate "Translation is not available right now." %}</p>
 {% endif %}

@@ -492,7 +492,9 @@ class JobDetailView(DetailView):
             # array in the profile row and need no query of their own. Newest first (D5).
             # Each message in the employer's language, the cached ones in one query (#33,
             # application-translation.md R10, R11, D2).
-            # ?original=<id> is the "Show original" link of one message (R16, D8).
+            # ?original=<id> is the "Show original" link of one message (R16, D8);
+            # ?translate=<id> the request HTMX makes for one pending message (#171,
+            # translation-loading.md R10, D10).
             # prefetch_related("reviews"): the "Rate" buttons of a done job in one more
             # query, however many workers (#38 R11, R12).
             # with_has_messages(): the "Chat" links in the same query (#35, chat.md R11).
@@ -503,7 +505,8 @@ class JobDetailView(DetailView):
                     .order_by("-created_at")
                 ),
                 translation.get_language(),
-                original_id=original_id(self.request),
+                original_id=query_id(self.request, "original"),
+                translate_id=query_id(self.request, "translate"),
             )
             context["applications"] = add_review_state(applications, user)
             # Each worker's rating, all of them in one query (#39, ratings.md R6, D8).
@@ -531,12 +534,15 @@ class JobDetailView(DetailView):
         show_address = is_owner or bool(application and application.shows_contacts)
         context["show_address"] = show_address
         # The original or the translation, by who reads in which language (#32, R7, R8);
-        # ?original=1 is the "Show original" link (R12).
+        # ?original=1 is the "Show original" link (R12). Without ?translate=1 only the
+        # cache is read, so the page never waits for Claude; the "Translating…" card then
+        # loads the page with it (#171, translation-loading.md R4, D1).
         context["description"] = description_for(
             job,
             translation.get_language(),
             is_owner=is_owner,
             show_original="original" in self.request.GET,
+            translate_now="translate" in self.request.GET,
         )
         # "Shown after the employer accepts you" only to someone who can still be accepted
         # (R6, D8): not to a rejected or cancelled worker, nor after the job.
@@ -548,15 +554,17 @@ class JobDetailView(DetailView):
         return context
 
 
-def original_id(request):
-    """The id in ?original=, or None: an application's on the job page (#33, R16), a
-    message's in the chat (#36, chat-translation.md R12).
+def query_id(request, name):
+    """The id in ?<name>=, or None: ?original=<id> is the "Show original" of an application
+    on the job page (#33, R16) or of a message in the chat (#36, chat-translation.md R12);
+    ?translate=<id> the request HTMX makes for one pending message (#171,
+    translation-loading.md R10).
 
     Anything that is not a number is ignored: the page is shown as without it (AC12). An id
     of another job's application, or of another chat's message, matches nothing on the
     page, so it changes nothing.
     """
-    value = request.GET.get("original", "")
+    value = request.GET.get(name, "")
     return int(value) if value.isdecimal() else None
 
 
