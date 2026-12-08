@@ -7,9 +7,6 @@
  */
 @import "tailwindcss" source(none);
 @source "../templates";  /* project templates */
-@source "../*/templates";  /* app templates, e.g. accounts/templates/ */
-@source "../*/forms.py";  /* classes set on form widgets, e.g. "file-input" in jobs/forms.py */
-@source "../*/views.py";  /* tab colours of the dashboards, e.g. "bg-base-300" in jobs/views.py */
 @source "../apps/*/forms.py";  /* classes on form widgets, e.g. "file-input" in apps/jobs/forms.py */
 @source "../apps/*/views.py";  /* dashboard tab colours, e.g. "bg-base-300" in apps/jobs/views.py */
 

@@ -192,11 +192,9 @@ LOGGING = {
     # caplog listens there too, so the tests see every record.
     "root": {"handlers": ["console"], "level": "WARNING"},
     "loggers": {
-        "apps.accounts": {
-            "level": "INFO"
-        },  # also apps.accounts.views, apps.accounts.signals, …
-        "apps.jobs": {"level": "INFO"},
-        "apps.translations": {"level": "INFO"},  # one line per call to Claude (#31)
+        # Every app's loggers are named after their module (apps.jobs.views, …), so this one
+        # key covers all apps, a new one too (#172). translations: one line per call (#31).
+        "apps": {"level": "INFO"},
         "config": {"level": "INFO"},  # the request log in production (#137)
         "django": {"level": "INFO"},
     },
