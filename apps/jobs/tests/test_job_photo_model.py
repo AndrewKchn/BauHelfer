@@ -15,7 +15,7 @@ from django.core.files.storage import default_storage
 from django.utils import timezone
 
 from apps.jobs.models import Job, JobPhoto
-from apps.jobs.tests.images import make_upload
+from tests.support.photos import make_upload
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(64)]
 

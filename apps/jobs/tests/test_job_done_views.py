@@ -15,10 +15,8 @@ from django.utils import timezone
 from pytest_django.asserts import assertContains, assertNotContains
 
 from apps.jobs.models import Application, Job
-
-from .test_application import make_worker
-from .test_my_jobs_views import add_photo
-from .test_views import form_data, make_employer, make_job
+from tests.support.factories import form_data, make_employer, make_job, make_worker
+from tests.support.photos import add_photo
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(37)]
 

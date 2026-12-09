@@ -10,7 +10,7 @@ import pytest
 from playwright.sync_api import expect
 
 from apps.jobs.models import Application
-from apps.jobs.tests.test_views import make_job
+from tests.support.factories import make_job
 
 from .helpers import (
     assert_fits_the_screen,

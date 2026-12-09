@@ -16,7 +16,7 @@ from django.utils import timezone, translation
 from playwright.sync_api import expect
 
 from apps.jobs.models import Application, Job
-from apps.jobs.tests.test_views import make_job
+from tests.support.factories import make_job
 
 from .helpers import (
     assert_fits_the_screen,

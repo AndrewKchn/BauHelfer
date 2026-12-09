@@ -9,10 +9,8 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 
 from apps.chat.models import unread_count
-from apps.jobs.tests.test_application import make_worker
-from apps.jobs.tests.test_views import make_employer
-
-from .helpers import NOW, apply, write
+from tests.support.chat import NOW, apply, write
+from tests.support.factories import make_employer, make_worker
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(35)]
 

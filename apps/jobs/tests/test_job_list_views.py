@@ -18,7 +18,7 @@ from pytest_django.asserts import assertContains, assertNotContains
 from apps.jobs.models import Job
 
 # The same helpers as the employer job pages: an employer with a profile, a job next week.
-from .test_views import NEXT_WEEK, make_employer, make_job
+from tests.support.factories import NEXT_WEEK, make_employer, make_job
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(18)]
 

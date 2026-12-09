@@ -16,8 +16,8 @@ from pytest_django.asserts import (
 )
 
 from apps.jobs.models import JobPhoto
-from apps.jobs.tests.images import make_upload
-from apps.jobs.tests.test_views import make_employer, make_job
+from tests.support.factories import make_employer, make_job
+from tests.support.photos import make_upload
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(64)]
 

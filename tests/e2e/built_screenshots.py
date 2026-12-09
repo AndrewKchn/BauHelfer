@@ -23,10 +23,10 @@ from PIL import Image, ImageDraw
 from apps.accounts.models import EmployerProfile, WorkerProfile
 from apps.chat.models import Message
 from apps.jobs.models import Application, Job, JobPhoto
-from apps.jobs.tests.test_views import make_job
 from apps.reviews.models import Review
 from apps.translations.models import Translation
 from apps.translations.services import source_hash
+from tests.support.factories import make_job
 
 from .helpers import PASSWORD, log_in
 

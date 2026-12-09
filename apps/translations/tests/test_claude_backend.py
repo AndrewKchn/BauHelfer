@@ -2,47 +2,27 @@
 
 Spec: docs/specs/ai-translation.md, iteration 2 (R6-R8, R10, D4, D9), acceptance criteria
 AC9-AC11, AC13; and #34 (R13, R16, D18-D20; AC16, AC19). The `anthropic` client is
-replaced by `FakeClient` below: it records the request and answers like the API, so no
-test reaches the network or costs money. The one real call is the manual check in the PR
-(R11).
+replaced by `FakeClient` (tests/support/claude.py): it records the request and answers
+like the API, so no test reaches the network or costs money. The one real call is the
+manual check in the PR (R11).
 """
 
-from types import SimpleNamespace
-from typing import override
-
 import anthropic
-import httpx2  # the HTTP library of `anthropic`: its errors carry its requests
 import pytest
 
 from apps.translations.backends import TranslationError
 from apps.translations.backends.claude import ClaudeBackend
+from tests.support.claude import (
+    API_REQUEST,
+    FakeClient,
+    RaisingClient,
+    answer,
+    api_status_error,
+)
 
 pytestmark = [pytest.mark.story(31)]
 
 JOB_TEXT = "Нужны 2 человека на демонтаж, звонить Ивану +49 151 2345678"
-
-
-def answer(*texts, stop_reason="end_turn", thinking=False):
-    """A response as the API returns it: text blocks, the stop reason and token counts."""
-    blocks = [SimpleNamespace(type="text", text=text) for text in texts]
-    if thinking:  # Haiku 5.5 may start with a thinking block (empty text by default)
-        blocks.insert(0, SimpleNamespace(type="thinking", thinking=""))
-    usage = SimpleNamespace(input_tokens=120, output_tokens=45)
-    return SimpleNamespace(content=blocks, stop_reason=stop_reason, usage=usage)
-
-
-class FakeClient:
-    """Stands in for anthropic.Anthropic: client.messages.create() records and answers."""
-
-    def __init__(self, response):
-        self.requests = []
-        self.messages = SimpleNamespace(create=self.create)
-        self.response = response
-
-    def create(self, **request):
-        """Record the request's arguments; return the prepared response."""
-        self.requests.append(request)
-        return self.response
 
 
 @pytest.fixture
@@ -188,26 +168,6 @@ def test_unfinished_answer_raises(stop_reason):
 
 
 # API errors become TranslationError (R13, D20; AC16)
-
-API_REQUEST = httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
-
-
-def api_status_error(error_class, status):
-    """An error of `error_class` as the API raises it for an answer with `status`."""
-    response = httpx2.Response(status, request=API_REQUEST)
-    return error_class("error", response=response, body=None)
-
-
-class RaisingClient(FakeClient):
-    """A client whose messages.create() raises `error`."""
-
-    def __init__(self, error):
-        super().__init__(response=None)
-        self.error = error
-
-    @override
-    def create(self, **request):
-        raise self.error
 
 
 @pytest.mark.story(34)

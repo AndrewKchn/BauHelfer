@@ -13,10 +13,7 @@ from django.utils import timezone
 from pytest_django.asserts import assertContains, assertNotContains
 
 from apps.jobs.models import Application, Job
-
-from .test_application import make_worker
-from .test_notifications import confirmed
-from .test_views import make_employer, make_job
+from tests.support.factories import confirmed, make_employer, make_job, make_worker
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(37)]
 

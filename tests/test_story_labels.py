@@ -3,9 +3,16 @@
 import json
 
 import pytest
+from django.conf import settings
 
-from tests import story_labels
-from tests.story_labels import labels_for, level_of, load_stories, split_docstring
+from tests.support.story_labels import (
+    STORIES_FILE,
+    folder_level,
+    labels_for,
+    level_of,
+    load_stories,
+    split_docstring,
+)
 
 pytestmark = pytest.mark.story(89)
 
@@ -170,7 +177,7 @@ def test_level_comes_from_the_folder(path, level):
        also one with a folder named like a level higher up
     2. Expect: the level of the folder right under tests/
     """
-    assert story_labels.folder_level(path) == level
+    assert folder_level(path) == level
 
 
 @pytest.mark.story(172)
@@ -184,4 +191,16 @@ def test_file_outside_the_level_folders_has_no_folder_level(path):
     1. Take a file pytester writes in a temporary folder, or one in tests/ itself
     2. Expect: an empty folder level
     """
-    assert story_labels.folder_level(path) == ""
+    assert folder_level(path) == ""
+
+
+@pytest.mark.story(172)
+def test_stories_file_is_read_from_the_repo_root():
+    """The plugin looks for stories.json where CI writes it: in the repo root (#172).
+
+    The plugin lives in tests/support/; a path counted from its own folder broke once.
+
+    1. Read the path the plugin reads the GitHub data from
+    2. Expect: stories.json in the repo root
+    """
+    assert STORIES_FILE == settings.BASE_DIR / "stories.json"

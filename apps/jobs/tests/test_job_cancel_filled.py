@@ -15,10 +15,7 @@ from django.utils import translation
 
 from apps.jobs import notifications
 from apps.jobs.models import Application, Job, JobStateError
-
-from .test_application import make_worker
-from .test_notifications import confirmed
-from .test_views import make_employer, make_job
+from tests.support.factories import confirmed, make_employer, make_job, make_worker
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(37)]
 

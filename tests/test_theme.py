@@ -7,19 +7,9 @@ import re
 
 import pytest
 
-from tests.test_base_layout import get_static_file
+from tests.support.static_files import get_static_file, normalise_css
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(83)]
-
-
-def normalise_css(css):
-    """CSS text without whitespace, quotes and the last ";" of a rule.
-
-    --minify writes [data-theme=x]{a:b}, the dev build [data-theme="x"] {\\n  a: b;\\n}.
-    For the browser both are the same; after this the tests see them the same too (#113).
-    """
-    css = re.sub(r"\s+", "", css).replace('"', "")
-    return css.replace(";}", "}")
 
 
 def built_css(client):

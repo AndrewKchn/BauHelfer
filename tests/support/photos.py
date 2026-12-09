@@ -1,12 +1,12 @@
-"""Test pictures made in memory with Pillow, for the job photo tests (#64).
-
-Not a test file (no `test_` prefix): the tests import `make_upload` from here.
-"""
+"""Test pictures made in memory with Pillow, and stored job photos (#64, #172)."""
 
 import io
 
+from django.core.files.base import ContentFile
 from django.core.files.uploadedfile import SimpleUploadedFile
 from PIL import ExifTags, Image
+
+from apps.jobs.models import JobPhoto
 
 
 def make_upload(
@@ -36,3 +36,20 @@ def camera_exif(orientation=None) -> Image.Exif:
     if orientation is not None:
         exif[ExifTags.Base.Orientation] = orientation
     return exif
+
+
+def add_photos(job, count):
+    """Give `job` `count` stored photos; returns them, oldest first."""
+    return [
+        JobPhoto.objects.create(
+            job=job, image=ContentFile(make_upload().read(), name="photo.jpg")
+        )
+        for _ in range(count)
+    ]
+
+
+def add_photo(job):
+    """Give `job` one stored photo and return it."""
+    return JobPhoto.objects.create(
+        job=job, image=ContentFile(make_upload().read(), name="photo.jpg")
+    )

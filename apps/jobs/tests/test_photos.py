@@ -12,7 +12,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from PIL import ExifTags, Image
 
 from apps.jobs.photos import prepare_photo
-from apps.jobs.tests.images import camera_exif, make_upload
+from tests.support.photos import camera_exif, make_upload
 
 pytestmark = [pytest.mark.story(64)]
 

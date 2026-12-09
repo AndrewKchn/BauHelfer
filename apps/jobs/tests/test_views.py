@@ -4,69 +4,19 @@ Each test goes through the whole stack: middleware, URL, view, form, template an
 Spec: docs/specs/job-form.md (R5, R10-R15), acceptance criteria AC8-AC18.
 """
 
-import datetime
-from decimal import Decimal
-
 import pytest
 from django.contrib.auth import get_user_model
 from django.test import Client
 from django.urls import reverse
-from django.utils import dateformat, timezone
+from django.utils import dateformat
 from pytest_django.asserts import assertContains, assertNotContains, assertRedirects
 
-from apps.accounts.models import EmployerProfile
 from apps.jobs.models import Job, JobStateError
+from tests.support.factories import NEXT_WEEK, form_data, make_employer, make_job
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(16)]
 
 User = get_user_model()
-
-NEXT_WEEK = timezone.localdate() + datetime.timedelta(days=7)
-
-
-def make_employer(email, **fields):
-    """An employer with a filled company profile (#12), ready to post jobs."""
-    user = User.objects.create_user(
-        email=email, password="x", role="employer", **fields
-    )
-    EmployerProfile.objects.create(
-        user=user, company_name="Huber Bau GmbH", trades=["demolition"]
-    )
-    return user
-
-
-def make_job(employer, **fields):
-    """A saved open job of `employer`; `fields` replace the defaults."""
-    values = {
-        "job_type": "demolition",
-        "description": "Tear down a garden shed.",
-        "original_language": "de",
-        "address": "Lindwurmstraße 1",
-        "district": "sendling",
-        "date": NEXT_WEEK,
-        "start_time": datetime.time(8, 0),
-        "hours": 6,
-        "workers_needed": 2,
-        "hourly_rate": Decimal("20.00"),
-        **fields,
-    }
-    return Job.objects.create(employer=employer, **values)
-
-
-def form_data(**fields):
-    """What the browser sends for a correctly filled job form."""
-    return {
-        "job_type": "carrying",
-        "description": "Carry tiles to the third floor.",
-        "address": "Leopoldstraße 50",
-        "district": "schwabing_west",
-        "date": NEXT_WEEK.isoformat(),
-        "start_time": "07:30",
-        "hours": "4",
-        "workers_needed": "3",
-        "hourly_rate": "20.00",
-        **fields,
-    }
 
 
 @pytest.fixture

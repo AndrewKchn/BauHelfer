@@ -9,7 +9,6 @@ import datetime
 
 import pytest
 from django.contrib.auth import get_user_model
-from django.core.files.base import ContentFile
 from django.urls import reverse
 from django.utils import dateformat, timezone
 from pytest_django.asserts import (
@@ -19,13 +18,15 @@ from pytest_django.asserts import (
     assertTemplateUsed,
 )
 
-from apps.jobs.models import JobPhoto
-
-from .images import make_upload
-from .test_application import make_worker
-
 # The same helpers as the other job pages: an employer with a profile, a job next week.
-from .test_views import NEXT_WEEK, make_employer, make_job
+from tests.support.factories import (
+    NEXT_WEEK,
+    detail_url,
+    make_employer,
+    make_job,
+    make_worker,
+)
+from tests.support.photos import add_photos
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(19)]
 
@@ -56,11 +57,6 @@ def worker():
 def other_employer():
     """An employer who did not post the job."""
     return make_employer("boris@example.com")
-
-
-def detail_url(job):
-    """The job's page."""
-    return reverse("job_detail", args=[job.pk])
 
 
 def apply_url(job):
@@ -460,16 +456,6 @@ def test_page_needs_three_queries(client, job, django_assert_num_queries, photos
 
 
 # Photos (spec R14-R18, D7-D9; AC11-AC13)
-
-
-def add_photos(job, count):
-    """Give `job` `count` stored photos; returns them, oldest first."""
-    return [
-        JobPhoto.objects.create(
-            job=job, image=ContentFile(make_upload().read(), name="photo.jpg")
-        )
-        for _ in range(count)
-    ]
 
 
 def test_carousel_shows_all_photos_in_order_with_counters(client, job):

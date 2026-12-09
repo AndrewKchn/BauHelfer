@@ -1,7 +1,7 @@
 """Unit tests: the Claude translator finds the language of a text (#32).
 
 Spec: docs/specs/job-translation.md, iteration 1 (R3, D2, D3), acceptance criterion AC2.
-The `anthropic` client is replaced by the FakeClient of test_claude_backend.py: it records
+The `anthropic` client is replaced by the FakeClient of tests/support/claude.py: it records
 the request and answers like the API, so no test reaches the network or costs money.
 """
 
@@ -10,8 +10,7 @@ import pytest
 
 from apps.translations.backends import TranslationError
 from apps.translations.backends.claude import ClaudeBackend
-
-from .test_claude_backend import (
+from tests.support.claude import (
     API_REQUEST,
     FakeClient,
     RaisingClient,

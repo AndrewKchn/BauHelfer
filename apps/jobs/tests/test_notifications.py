@@ -12,25 +12,16 @@ import pytest
 from django.core.mail.backends.base import BaseEmailBackend
 from django.test import RequestFactory
 from django.urls import reverse
-from django.utils import timezone, translation
+from django.utils import translation
 
 from apps.jobs.models import Application
 from apps.jobs.notifications import notify_decision, notify_new_application
-
-from .test_application import make_worker
-from .test_views import make_employer, make_job
+from tests.support.factories import confirmed, make_employer, make_job, make_worker
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(27)]
 
 # A fixed date, so the month name in the subject can be checked in each language.
 MARCH_15 = datetime.date(2027, 3, 15)
-
-
-def confirmed(user):
-    """Mark `user`'s address as confirmed, as #81's link (or an admin) does (D13)."""
-    user.email_verified_at = timezone.now()
-    user.save()
-    return user
 
 
 @pytest.fixture

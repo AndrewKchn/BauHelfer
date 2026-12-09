@@ -11,7 +11,7 @@ from django.conf import settings
 
 pytestmark = pytest.mark.story(89)
 
-PLUGIN = "tests.story_labels"
+PLUGIN = "tests.support.story_labels"
 
 STORIES_JSON = [
     {

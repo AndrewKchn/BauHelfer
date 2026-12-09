@@ -11,12 +11,12 @@ from django.conf import global_settings, settings
 from django.core.exceptions import ImproperlyConfigured
 from django.utils.module_loading import import_string
 
-# media_env is the autouse fixture of test_deploy.py; imported, pytest uses it here too, so
+# media_env is the autouse fixture of tests/support/production.py; imported, pytest uses it here too, so
 # every test starts with the six variables set, as on Render.
-from tests.test_deploy import (
+from tests.support.production import (  # noqa: F401 (fixtures)
     MEDIA_ENV,
     load_production_settings,
-    media_env,  # noqa: F401
+    media_env,
 )
 
 pytestmark = [pytest.mark.story(64)]

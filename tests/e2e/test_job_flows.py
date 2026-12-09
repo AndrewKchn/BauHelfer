@@ -19,8 +19,8 @@ from playwright.sync_api import expect
 
 from apps.accounts.models import EmployerProfile, WorkerProfile
 from apps.jobs.models import JobPhoto, minimum_wage_on
-from apps.jobs.tests.images import make_upload
-from apps.jobs.tests.test_views import make_job
+from tests.support.factories import make_job
+from tests.support.photos import make_upload
 
 from .helpers import PASSWORD, PHONE, assert_fits_the_screen, log_in
 

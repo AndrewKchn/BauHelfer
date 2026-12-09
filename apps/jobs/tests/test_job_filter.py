@@ -14,8 +14,7 @@ from django.utils import timezone
 from apps.accounts.models import Skill
 from apps.jobs.forms import JobFilterForm
 from apps.jobs.models import District, Job
-
-from .test_views import make_employer, make_job
+from tests.support.factories import make_employer, make_job
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(18)]
 

@@ -10,7 +10,7 @@ from django.conf import settings
 from django.urls import reverse
 from pytest_django.asserts import assertContains, assertNotContains
 
-from .test_views import make_employer, make_job
+from tests.support.factories import make_employer, make_job
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(30)]
 

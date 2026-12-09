@@ -17,9 +17,9 @@ from django.db import connection
 from django.utils import timezone
 
 from apps.jobs.models import Application, Job, JobPhoto
-from apps.jobs.tests.test_views import make_employer, make_job
 from apps.reviews.models import Review
 from apps.translations.models import Translation
+from tests.support.factories import make_employer, make_job
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(47)]
 

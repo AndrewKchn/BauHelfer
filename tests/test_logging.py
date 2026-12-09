@@ -13,7 +13,7 @@ from django.conf import settings
 from django.test import override_settings
 from django.utils.log import configure_logging
 
-from tests.test_deploy import PRODUCTION_ENV
+from tests.support.production import PRODUCTION_ENV
 
 pytestmark = pytest.mark.story(124)
 

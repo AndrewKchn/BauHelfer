@@ -16,9 +16,7 @@ from apps.jobs.models import Application
 from apps.jobs.shown_text import ShownText, description_for, messages_for, shown_text
 from apps.translations.models import Translation
 from apps.translations.services import source_hash
-
-from .test_application import make_worker
-from .test_views import make_employer, make_job
+from tests.support.factories import make_employer, make_job, make_worker
 
 pytestmark = [pytest.mark.story(171)]
 

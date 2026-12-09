@@ -10,9 +10,8 @@ import pytest
 from django.utils import timezone
 
 from apps.jobs.models import Application, Job
-from apps.jobs.tests.test_application import make_worker
-from apps.jobs.tests.test_views import make_employer, make_job
 from apps.reviews.models import EmployerTag, Review, WorkerTag
+from tests.support.factories import make_employer, make_job, make_worker
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(39)]
 

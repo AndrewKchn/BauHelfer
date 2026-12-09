@@ -9,36 +9,14 @@ import datetime
 import pytest
 from django.contrib.auth import get_user_model
 from django.db import DataError, IntegrityError, transaction
-from django.utils import timezone
 
-from apps.accounts.models import WorkerProfile
 from apps.jobs.forms import ApplicationForm
 from apps.jobs.models import Application
-
-from .test_views import make_employer, make_job
+from tests.support.factories import make_employer, make_job, make_worker
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(22)]
 
 User = get_user_model()
-
-
-def make_worker(email="ivan@example.com", team_size=3, profile=True, permit=True):
-    """A worker; by default one who can apply: profile and work-permit confirmation."""
-    user = User.objects.create_user(
-        email=email,
-        password="x",
-        role="worker",
-        work_permit_confirmed_at=timezone.now() if permit else None,
-    )
-    if profile:
-        WorkerProfile.objects.create(
-            user=user,
-            team_size=team_size,
-            skills=["demolition"],
-            languages=["de"],
-            legal_status="minijob",
-        )
-    return user
 
 
 @pytest.fixture

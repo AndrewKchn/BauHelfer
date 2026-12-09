@@ -1,6 +1,6 @@
 """Unit tests: the translation files in locale/ are complete and compiled (#29).
 
-docs/specs/i18n.md AC11-AC13. The check itself (tests/translations.py) runs gettext's
+docs/specs/i18n.md AC11-AC13. The check itself (tests/support/translations.py) runs gettext's
 msgfmt, so gettext must be installed: `sudo apt install gettext` locally, a step in CI.
 """
 
@@ -24,13 +24,13 @@ msgstr ""
 
 @pytest.fixture
 def check():
-    """The module with the check, tests/translations.py.
+    """The module with the check, tests/support/translations.py.
 
     Imported in a fixture, so each test fails on its own while the module does not exist.
     """
-    import tests.translations
+    import tests.support.translations
 
-    return tests.translations
+    return tests.support.translations
 
 
 def write_po(folder, entries):

@@ -6,17 +6,15 @@ JavaScript, checked by the E2E tests (AC8).
 """
 
 import pytest
-from django.core.files.base import ContentFile
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import dateformat
 from pytest_django.asserts import assertContains, assertNotContains
 
-from apps.jobs.models import Application, Job, JobPhoto
-from apps.jobs.tests.images import make_upload
-from apps.jobs.tests.test_application import make_worker
-from apps.jobs.tests.test_views import make_employer, make_job
+from apps.jobs.models import Application, Job
+from tests.support.factories import make_employer, make_job, make_worker
+from tests.support.photos import add_photo
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(20)]
 
@@ -40,13 +38,6 @@ def add_applications(job, count, first=0, status=Application.Status.PENDING):
         Application.objects.create(
             job=job, worker=make_worker(f"w{number}@example.com"), status=status
         )
-
-
-def add_photo(job):
-    """Give `job` one stored photo and return it."""
-    return JobPhoto.objects.create(
-        job=job, image=ContentFile(make_upload().read(), name="photo.jpg")
-    )
 
 
 # Groups by status (R2, R3, AC1, AC2)

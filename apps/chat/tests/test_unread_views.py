@@ -14,10 +14,8 @@ from django.urls import reverse
 from pytest_django.asserts import assertContains, assertNotContains
 
 from apps.chat.models import Message
-from apps.jobs.tests.test_application import make_worker
-from apps.jobs.tests.test_views import make_employer
-
-from .helpers import NOW, apply, chat_url, write
+from tests.support.chat import NOW, apply, chat_url, write
+from tests.support.factories import make_employer, make_worker
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(35)]
 

@@ -14,7 +14,7 @@ from django.urls import reverse
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 
-from tests.test_request_logging_setup import production  # noqa: F401 (a fixture)
+from tests.support.production import production  # noqa: F401 (a fixture)
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(137)]
 

@@ -27,7 +27,7 @@ import pytest
 REPO_URL = "https://github.com/AndrewKchn/BauHelfer"
 LEVELS = ("Unit", "Integration", "E2E")
 FOLDER_LEVELS = {"unit": "Unit", "integration": "Integration", "e2e": "E2E"}  # #172
-STORIES_FILE = Path(__file__).resolve().parent.parent / "stories.json"
+STORIES_FILE = Path(__file__).resolve().parents[2] / "stories.json"  # the repo root
 
 
 def split_docstring(doc):

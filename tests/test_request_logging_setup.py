@@ -5,7 +5,6 @@ default writes an access log with the User-Agent, the Referer and every full pat
 (docs/specs/request-logging.md).
 """
 
-import importlib
 import re
 import shlex
 
@@ -13,22 +12,12 @@ import pytest
 from django.conf import settings
 from gunicorn.config import Config
 
-from tests.test_deploy import PRODUCTION_ENV
+from tests.support.production import production  # noqa: F401 (a fixture)
 
 pytestmark = pytest.mark.story(137)
 
 REQUEST_LOG = "config.middleware.RequestLogMiddleware"
 WHITENOISE = "whitenoise.middleware.WhiteNoiseMiddleware"
-
-
-@pytest.fixture
-def production(monkeypatch):
-    """production.py loaded fresh, with the variables Render sets (photos #64, email #27)."""
-    for name, value in PRODUCTION_ENV.items():
-        monkeypatch.setenv(name, value)
-    from config.settings import production
-
-    return importlib.reload(production)
 
 
 def gunicorn_args_from_render_yaml():
@@ -53,7 +42,7 @@ def test_render_starts_gunicorn_without_an_access_log():
     assert args.preload_app is True
 
 
-def test_production_logs_requests_right_after_whitenoise(production):
+def test_production_logs_requests_right_after_whitenoise(production):  # noqa: F811 (the fixture above)
     """The request log is the middleware right after WhiteNoise in production (R6, AC9).
 
     1. Load production.py
@@ -73,7 +62,7 @@ def test_local_settings_do_not_log_requests():
     assert REQUEST_LOG not in settings.MIDDLEWARE
 
 
-def test_request_lines_are_logged_at_info(production):
+def test_request_lines_are_logged_at_info(production):  # noqa: F811 (the fixture above)
     """The middleware's logger lets INFO through in production (R7).
 
     1. Load production.py

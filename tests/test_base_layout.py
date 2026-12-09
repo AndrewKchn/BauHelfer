@@ -11,17 +11,11 @@ from django.templatetags.static import static
 from django.urls import reverse
 from pytest_django.asserts import assertTemplateUsed
 
+from tests.support.static_files import get_static_file
+
 pytestmark = [pytest.mark.django_db, pytest.mark.story(3)]
 
 HTMX_VERSION = "2.0.10"
-
-
-def get_static_file(client, path):
-    """Fetch a static file the way the browser does; WhiteNoise serves it."""
-    response = client.get(static(path))
-    if response.status_code != 200:
-        return response, b""
-    return response, b"".join(response.streaming_content)
 
 
 def test_home_page_uses_base_layout(client):

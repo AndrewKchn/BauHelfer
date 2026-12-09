@@ -1,59 +1,15 @@
 """Unit tests: the settings the live server on Render depends on (#5)."""
 
-import importlib
-
 import pytest
 from django.conf import global_settings, settings
 from django.core.checks import Tags, run_checks
 from django.core.management.utils import get_random_secret_key
 from django.test import override_settings
 
+# media_env (autouse): every test starts with the variables Render sets.
+from tests.support.production import load_production_settings, media_env  # noqa: F401
+
 pytestmark = pytest.mark.story(5)
-
-# The photo storage variables production requires (#64, docs/specs/job-photos.md R34).
-# Made-up values in the shape Supabase shows them; not a real project or key.
-MEDIA_ENV = {
-    "MEDIA_S3_ENDPOINT_URL": "https://abcdref.storage.supabase.co/storage/v1/s3",
-    "MEDIA_S3_REGION": "eu-central-1",
-    "MEDIA_S3_ACCESS_KEY_ID": "test-access-key-id",
-    "MEDIA_S3_SECRET_ACCESS_KEY": "test-secret-access-key",
-    "MEDIA_S3_BUCKET": "job-photos",
-    "MEDIA_PUBLIC_URL": "abcdref.supabase.co/storage/v1/object/public/job-photos",
-}
-
-# The email variables production requires (#27, docs/specs/notifications.md R15, R17).
-# Made-up values; a real Brevo key starts with "xkeysib-" too.
-EMAIL_ENV = {
-    "BREVO_API_KEY": "xkeysib-test-key",
-    "DEFAULT_FROM_EMAIL": "BauHelfer <bauhelfer.test@gmail.com>",
-}
-
-# The Claude API key for translating user texts (#31, docs/specs/ai-translation.md R9).
-# Made-up; a real one starts with "sk-ant-" too.
-TRANSLATION_ENV = {"ANTHROPIC_API_KEY": "sk-ant-test-key"}
-
-# Everything production.py requires besides SECRET_KEY and DATABASE_URL (CI sets those).
-# Every fixture that loads production settings sets these: locally .env may hide a missing
-# one, CI has no .env.
-PRODUCTION_ENV = {**MEDIA_ENV, **EMAIL_ENV, **TRANSLATION_ENV}
-
-
-@pytest.fixture(autouse=True)
-def media_env(monkeypatch):
-    """Set the variables production.py requires, as Render does, so it can load.
-
-    The photo storage (#64), since #27 the email ones, since #31 the Claude API key. The
-    name stayed from #64: other test files import the fixture by it.
-    """
-    for name, value in PRODUCTION_ENV.items():
-        monkeypatch.setenv(name, value)
-
-
-def load_production_settings():
-    """Import production.py fresh, so it sees the environment set by the test."""
-    from config.settings import production
-
-    return importlib.reload(production)
 
 
 def test_whitenoise_middleware_comes_right_after_security_middleware():

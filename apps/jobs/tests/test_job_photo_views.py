@@ -14,8 +14,8 @@ from PIL import Image
 from pytest_django.asserts import assertContains, assertNotContains, assertRedirects
 
 from apps.jobs.models import Job, JobPhoto
-from apps.jobs.tests.images import camera_exif, make_upload
-from apps.jobs.tests.test_views import form_data, make_employer, make_job
+from tests.support.factories import form_data, make_employer, make_job
+from tests.support.photos import camera_exif, make_upload
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(64)]
 

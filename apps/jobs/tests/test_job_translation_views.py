@@ -23,9 +23,8 @@ from apps.jobs.models import Job
 from apps.translations.backends import TranslationError
 from apps.translations.models import Translation
 from apps.translations.services import source_hash
-
-from .test_job_detail_views import add_photos, detail_url
-from .test_views import form_data, make_employer, make_job
+from tests.support.factories import detail_url, form_data, make_employer, make_job
+from tests.support.photos import add_photos
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(32)]
 

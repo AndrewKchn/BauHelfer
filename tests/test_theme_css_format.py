@@ -5,7 +5,7 @@ CI and Render build app.css with --minify, the dev command (--watch) without it.
 
 import pytest
 
-from tests.test_theme import normalise_css
+from tests.support.static_files import normalise_css
 
 pytestmark = pytest.mark.story(113)
 

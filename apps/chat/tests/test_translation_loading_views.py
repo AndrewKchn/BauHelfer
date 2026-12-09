@@ -17,11 +17,10 @@ from django.test.utils import CaptureQueriesContext
 from pytest_django.asserts import assertContains, assertNotContains
 
 from apps.chat.models import Message
-from apps.jobs.tests.test_application import make_worker
 from apps.translations.models import Translation
 from apps.translations.services import source_hash
-
-from .helpers import apply, chat_url
+from tests.support.chat import apply, chat_url
+from tests.support.factories import make_worker
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(171)]
 

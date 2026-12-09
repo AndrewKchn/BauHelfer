@@ -10,8 +10,7 @@ import pytest
 
 from apps.jobs.forms import JobForm
 from apps.jobs.models import Job
-
-from .test_forms import form_data
+from tests.support.factories import form_data
 
 # django_db: the form runs the model's CheckConstraints, and Django checks them with a query.
 pytestmark = [pytest.mark.django_db, pytest.mark.story(34)]

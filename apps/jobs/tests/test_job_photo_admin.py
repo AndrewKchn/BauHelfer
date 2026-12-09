@@ -15,7 +15,7 @@ from django.urls import reverse
 from PIL import Image
 
 from apps.jobs.models import Job, JobPhoto
-from apps.jobs.tests.images import camera_exif, make_upload
+from tests.support.photos import camera_exif, make_upload
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(64)]
 

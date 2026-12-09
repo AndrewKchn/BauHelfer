@@ -10,9 +10,8 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from pytest_django.asserts import assertContains, assertNotContains
 
-from apps.jobs.tests.test_application import make_worker
-
-from .helpers import DAY, NOW, TODAY, apply, chat_url, write
+from tests.support.chat import DAY, NOW, TODAY, apply, chat_url, write
+from tests.support.factories import make_worker
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(35)]
 

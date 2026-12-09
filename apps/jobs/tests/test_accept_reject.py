@@ -10,9 +10,7 @@ from django.db import IntegrityError, connection, transaction
 from django.test.utils import CaptureQueriesContext
 
 from apps.jobs.models import Application, ApplicationStateError, Job
-
-from .test_application import make_worker
-from .test_views import make_employer, make_job
+from tests.support.factories import make_employer, make_job, make_worker
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(24)]
 

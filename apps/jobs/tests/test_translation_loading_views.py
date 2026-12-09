@@ -21,10 +21,7 @@ from apps.jobs.models import Application
 from apps.translations.backends import TranslationError
 from apps.translations.models import Translation
 from apps.translations.services import source_hash
-
-from .test_application import make_worker
-from .test_job_detail_views import detail_url
-from .test_views import make_employer, make_job
+from tests.support.factories import detail_url, make_employer, make_job, make_worker
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(171)]
 

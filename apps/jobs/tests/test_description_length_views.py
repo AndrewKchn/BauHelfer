@@ -11,8 +11,7 @@ from django.urls import reverse
 from pytest_django.asserts import assertContains
 
 from apps.jobs.models import Job
-
-from .test_views import form_data, make_employer, make_job
+from tests.support.factories import form_data, make_employer, make_job
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(34)]
 
