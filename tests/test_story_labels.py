@@ -4,6 +4,7 @@ import json
 
 import pytest
 
+from tests import story_labels
 from tests.story_labels import labels_for, level_of, load_stories, split_docstring
 
 pytestmark = pytest.mark.story(89)
@@ -149,3 +150,36 @@ def test_file_docstring_without_a_level(module_doc):
     2. Expect: an empty level, which the hook reports as a problem
     """
     assert level_of(module_doc) == ""
+
+
+@pytest.mark.story(172)
+@pytest.mark.parametrize(
+    ("path", "level"),
+    [
+        ("/repo/tests/unit/jobs/test_models.py", "Unit"),
+        ("/repo/tests/integration/chat/test_views.py", "Integration"),
+        ("/repo/tests/e2e/test_job_flows.py", "E2E"),
+        ("/repo/tests/unit/project/test_theme.py", "Unit"),
+    ],
+)
+def test_level_comes_from_the_folder(path, level):
+    """The folder under tests/ names the level a file in it must have (#172).
+
+    1. Take the path of a test file under tests/unit/, tests/integration/ or tests/e2e/
+    2. Expect: the level Unit, Integration or E2E
+    """
+    assert story_labels.folder_level(path) == level
+
+
+@pytest.mark.story(172)
+@pytest.mark.parametrize(
+    "path",
+    ["/tmp/pytest-of-me/pytest-1/test_x0/test_sample.py", "/repo/tests/test_x.py"],
+)
+def test_file_outside_the_level_folders_has_no_folder_level(path):
+    """A file that is not under a level folder gives no folder level, so it is not compared.
+
+    1. Take a file pytester writes in a temporary folder, or one in tests/ itself
+    2. Expect: an empty folder level
+    """
+    assert story_labels.folder_level(path) == ""

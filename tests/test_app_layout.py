@@ -62,3 +62,44 @@ def test_every_tailwind_source_finds_a_file():
 
     assert sources
     assert dead == []
+
+
+@pytest.mark.parametrize("label", LABELS)
+def test_app_has_no_tests_folder(label):
+    """An app's tests are not inside the app: apps/ holds only the code that runs.
+
+    1. Look for apps/<label>/tests/
+    2. Expect: it does not exist
+    """
+    assert not (settings.BASE_DIR / "apps" / label / "tests").exists()
+
+
+@pytest.mark.parametrize("level", ["unit", "integration"])
+@pytest.mark.parametrize("folder", [*LABELS, "project"])
+def test_tests_are_grouped_by_level_then_app(level, folder):
+    """Tests sit in tests/<level>/<app>/, and checks of no app in tests/<level>/project/.
+
+    1. Look for the folder, e.g. tests/unit/jobs/
+    2. Expect: it holds at least one test file
+    """
+    assert list((settings.BASE_DIR / "tests" / level / folder).glob("test_*.py"))
+
+
+def test_no_test_file_imports_from_another_test_file():
+    """Shared test data comes from tests/support/, never from another test file.
+
+    A test file that imports from another one depends on it: moving, renaming or
+    splitting the other file breaks it, and the helper is hard to find.
+
+    1. Read every Python file under tests/
+    2. Expect: none has `from … test_… import` or `import … test_…`
+    """
+    pattern = re.compile(r"^\s*(from|import)\s+[\w.]*\btest_\w*", re.MULTILINE)
+
+    offenders = [
+        str(path.relative_to(settings.BASE_DIR))
+        for path in (settings.BASE_DIR / "tests").rglob("*.py")
+        if pattern.search(path.read_text())
+    ]
+
+    assert offenders == []

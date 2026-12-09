@@ -47,12 +47,16 @@ def test_work_permit():
 def run_with_allure(pytester, monkeypatch):
     """Run pytest with the plugin on the given test file; return the Allure results by test."""
 
-    def run(test_file, stories=STORIES_JSON):
+    def run(test_file, stories=STORIES_JSON, folder=None):
         stories_path = pytester.path / "stories.json"
         stories_path.write_text(json.dumps(stories))
         monkeypatch.setenv("STORIES_FILE", str(stories_path))
         monkeypatch.setenv("PYTHONPATH", str(settings.BASE_DIR))  # to find PLUGIN
-        pytester.makepyfile(test_file)
+        if folder:  # e.g. "tests/unit": the file's place says its level (#172)
+            (pytester.path / folder).mkdir(parents=True)
+            (pytester.path / folder / "test_sample.py").write_text(test_file)
+        else:
+            pytester.makepyfile(test_file)
         results_dir = pytester.path / "allure-results"
         # A separate process: Allure keeps one result writer per process, so an inner run
         # in this process would also write its tests into our own report.
@@ -200,3 +204,41 @@ def test_file_without_a_level_stops_the_run(run_with_allure):
     outcome.assert_outcomes()
     assert "test_file_without_a_level_stops_the_run.py" in output
     assert "Unit tests:" in output
+
+
+SAMPLE_INTEGRATION_FILE = (
+    '"""Integration tests: a sample file for the plugin."""\n\nimport pytest\n\n'
+    "pytestmark = pytest.mark.story(9)\n\n"
+    'def test_x():\n    """Has a docstring."""\n'
+)
+
+
+@pytest.mark.story(172)
+def test_file_in_the_wrong_level_folder_stops_the_run(run_with_allure):
+    """A file whose docstring says one level but whose folder says another is not run.
+
+    1. A file "Integration tests: …" in tests/unit/
+    2. Run pytest
+    3. Expect: the run stops before any test; the error names the file and both levels
+    """
+    outcome, _ = run_with_allure(SAMPLE_INTEGRATION_FILE, folder="tests/unit")
+
+    output = outcome.stdout.str() + outcome.stderr.str()
+    assert outcome.ret != 0
+    outcome.assert_outcomes()
+    assert "test_sample.py" in output
+    assert "Integration" in output
+    assert "tests/unit/" in output
+
+
+@pytest.mark.story(172)
+def test_file_in_its_level_folder_runs(run_with_allure):
+    """The same file in tests/integration/ runs as usual.
+
+    1. A file "Integration tests: …" in tests/integration/
+    2. Run pytest
+    3. Expect: its test passes
+    """
+    outcome, _ = run_with_allure(SAMPLE_INTEGRATION_FILE, folder="tests/integration")
+
+    outcome.assert_outcomes(passed=1)
