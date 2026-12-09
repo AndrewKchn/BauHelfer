@@ -2,7 +2,7 @@
 
 Spec: docs/specs/notifications.md, iteration 2 (R9, R10, D3, D4), acceptance criteria AC9,
 AC10. The pages are in test_email_notifications_views.py; what the emails do with it in
-jobs/tests/test_notifications.py.
+tests/unit/jobs/test_notifications.py.
 """
 
 import pytest

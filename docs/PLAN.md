@@ -268,7 +268,7 @@ Translations are done inside each UI ticket, not in one late batch.
 - **From M2:** every UI string is wrapped in translation functions (`{% translate %}`,
   `gettext_lazy`).
 - **#29 (M5)** sets up i18n and the language switcher, and adds a test that fails on
-  untranslated or fuzzy strings (`tests/test_translations.py`). The compiled `.mo` files are in
+  untranslated or fuzzy strings (`tests/unit/project/test_translations.py`). The compiled `.mo` files are in
   git, so Render needs no gettext (`docs/specs/i18n.md` D4).
 - **#30** translates all strings written in M2–M4 into the 6 languages besides English, and
   adds a CI step: `makemessages` must change nothing in `locale/` (a string wrapped in the code

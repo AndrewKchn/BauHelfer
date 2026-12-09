@@ -1,8 +1,8 @@
 """Integration tests: Django Debug Toolbar on a page, as runserver shows it (#135).
 
-pytest runs without the toolbar (tests/test_debug_toolbar_settings.py), so each test here
-switches it on with override_settings, the way local.py does under runserver, and loads
-config/urls.py fresh so it sees the toolbar app.
+pytest runs without the toolbar (tests/unit/project/test_debug_toolbar_settings.py), so
+each test here switches it on with override_settings, the way local.py does under
+runserver, and loads config/urls.py fresh so it sees the toolbar app.
 """
 
 import importlib

@@ -66,9 +66,10 @@ Copy `.env.example` to `.env` before the first run.
   decisions; a changed one is superseded by a new record, never rewritten (#50);
   `docs/ARCHITECTURE.md` — Mermaid diagrams of services, apps, one request, data model (#50);
   `docs/SCENARIO.md` — the manual end-to-end scenario (#49)
-- Tests: `apps/<app>/tests/` for one app's unit and integration tests; root `tests/` for checks
-  that belong to no app (settings, layout, deploy) and `tests/e2e/` for Playwright
-  (see `docs/TESTING.md`)
+- Tests: `tests/unit/<app>/` and `tests/integration/<app>/` by level, then app (`project/` for
+  checks of no app: settings, layout, deploy); `tests/e2e/` for Playwright; `tests/support/`
+  for shared test code (factories, fakes, the story plugin), never imported from a test file
+  (#172, see `docs/TESTING.md`)
 - `docs/specs/` — specs for complex tickets, written and decided before the failing tests
   (first: `onboarding.md`, #10); every decision says when to reopen it ("Revisit when …").
   A decision is never rewritten: when a later ticket changes it, the old one gets a pointer
@@ -110,7 +111,7 @@ Every new test is mutation-checked: break the code it guards, see it fail, undo 
 Every test file: docstring starting `Unit tests:` / `Integration tests:` / `E2E tests:` and
 `pytest.mark.story(N)` in `pytestmark` (a test from another ticket gets its own marker). Every
 test: docstring = short line (the title in the Allure report) + numbered steps ending with
-`Expect: …`. Missing ones stop the run (`tests/story_labels.py`).
+`Expect: …`. Missing ones stop the run (`tests/support/story_labels.py`).
 
 ## Working with the student
 

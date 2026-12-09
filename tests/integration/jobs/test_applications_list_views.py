@@ -4,7 +4,7 @@ Each test goes through the whole stack: middleware, URL, view, template and data
 Spec: docs/specs/applications-list.md, iteration 2 (R3, R4, R8, R10-R17, D5, D7, D11, D12,
 D15-D18), acceptance criteria AC10 and AC12-AC18, AC20. Iteration 1's separate page was
 replaced (D15); its access rules became "only the owner sees the list" (AC15). The worker
-page is in accounts/tests/test_worker_detail_views.py.
+page is in tests/integration/accounts/test_worker_detail_views.py.
 """
 
 import datetime

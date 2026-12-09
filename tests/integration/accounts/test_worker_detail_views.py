@@ -3,7 +3,7 @@
 Each test goes through the whole stack: middleware, URL, view, template and database.
 Spec: docs/specs/applications-list.md, iteration 2 (R7, D2, D4, D9, D10, D14), acceptance
 criteria AC8, AC9 and AC19. The link from the list on the job page (AC10) is in
-jobs/tests/test_applications_list_views.py.
+tests/integration/jobs/test_applications_list_views.py.
 """
 
 import pytest

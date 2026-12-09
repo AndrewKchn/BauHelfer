@@ -3,7 +3,7 @@
 Spec: docs/specs/demo-data.md, R1-R9 and R11-R13, acceptance criteria AC1, AC4-AC9 and
 AC11-AC14 (R12, R13, AC13, AC14 from #49). The command runs
 through call_command, as `manage.py seed_demo` does, on the test database. The footer line
-(R10, AC10) is in tests/test_base_layout.py.
+(R10, AC10) is in tests/integration/project/test_base_layout.py.
 """
 
 import getpass

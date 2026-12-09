@@ -1,4 +1,4 @@
-"""The translation checks for tests/test_translations.py (#29, docs/specs/i18n.md R9, R11).
+"""The translation checks for tests/unit/project/test_translations.py (#29, i18n.md R9, R11).
 
 Both run gettext's msgfmt, the program Django's compilemessages runs too, so no Python
 package is needed (D11). gettext is installed with `sudo apt install gettext` locally and by
