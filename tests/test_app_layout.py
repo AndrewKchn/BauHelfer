@@ -93,8 +93,11 @@ def test_no_test_file_imports_from_another_test_file():
 
     1. Read every Python file under tests/
     2. Expect: none has `from … test_… import` or `import … test_…`
+    3. Expect: no string names a test module either, like "….test_x.FailingBackend"
     """
-    pattern = re.compile(r"^\s*(from|import)\s+[\w.]*\btest_\w*", re.MULTILINE)
+    pattern = re.compile(
+        r"^\s*(from|import)\s+[\w.]*\btest_\w*|[\"'][\w.]*\.test_\w+\.", re.MULTILINE
+    )
 
     offenders = [
         str(path.relative_to(settings.BASE_DIR))

@@ -18,7 +18,7 @@ from tests.support.factories import confirmed, make_employer, make_job, make_wor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(27)]
 
-FAILING_BACKEND = "apps.jobs.tests.test_notifications.FailingBackend"
+FAILING_BACKEND = "tests.support.email.FailingBackend"
 
 
 @pytest.fixture

@@ -9,7 +9,6 @@ have confirmed addresses (`confirmed()`) unless a test says otherwise. The views
 import datetime
 
 import pytest
-from django.core.mail.backends.base import BaseEmailBackend
 from django.test import RequestFactory
 from django.urls import reverse
 from django.utils import translation
@@ -69,13 +68,6 @@ def decide(application, status):
         application.workers_accepted = 2
     application.save()
     return application
-
-
-class FailingBackend(BaseEmailBackend):
-    """An email backend that fails like a provider that is down, naming the address."""
-
-    def send_messages(self, email_messages):
-        raise ConnectionError("Brevo refused the email to ivan@example.com")
 
 
 # What each email says and to whom (R2, R5, R6; AC5)
@@ -415,7 +407,7 @@ def test_failed_email_is_logged_and_not_raised(request_, application, settings, 
        application_id=<id> error=ConnectionError"
     5. Expect: Ivan's address from the error text is in no line
     """
-    settings.EMAIL_BACKEND = "apps.jobs.tests.test_notifications.FailingBackend"
+    settings.EMAIL_BACKEND = "tests.support.email.FailingBackend"
 
     notify_decision(request_, decide(application, Application.Status.REJECTED))
 
