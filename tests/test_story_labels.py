@@ -160,13 +160,15 @@ def test_file_docstring_without_a_level(module_doc):
         ("/repo/tests/integration/chat/test_views.py", "Integration"),
         ("/repo/tests/e2e/test_job_flows.py", "E2E"),
         ("/repo/tests/unit/project/test_theme.py", "Unit"),
+        ("/home/e2e/repo/tests/unit/jobs/test_models.py", "Unit"),  # not the e2e above
     ],
 )
 def test_level_comes_from_the_folder(path, level):
     """The folder under tests/ names the level a file in it must have (#172).
 
-    1. Take the path of a test file under tests/unit/, tests/integration/ or tests/e2e/
-    2. Expect: the level Unit, Integration or E2E
+    1. Take the path of a test file under tests/unit/, tests/integration/ or tests/e2e/,
+       also one with a folder named like a level higher up
+    2. Expect: the level of the folder right under tests/
     """
     assert story_labels.folder_level(path) == level
 

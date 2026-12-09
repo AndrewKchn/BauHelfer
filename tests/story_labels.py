@@ -7,6 +7,7 @@ the report, the steps below it become the description.
 
 Tabs in the report: Behaviors = milestone -> story; Suites = level -> story. The level is
 the start of the test file's docstring: "Unit tests:", "Integration tests:" or "E2E tests:".
+A file under tests/unit/, tests/integration/ or tests/e2e/ must say that folder's level (#172).
 
 Issue titles come from stories.json, written in CI before the tests run:
     gh issue list --state all --limit 300 --json number,title,milestone > stories.json
@@ -18,12 +19,14 @@ Loaded for every test run by the root conftest.py.
 import inspect
 import json
 import os
+from itertools import pairwise
 from pathlib import Path
 
 import pytest
 
 REPO_URL = "https://github.com/AndrewKchn/BauHelfer"
 LEVELS = ("Unit", "Integration", "E2E")
+FOLDER_LEVELS = {"unit": "Unit", "integration": "Integration", "e2e": "E2E"}  # #172
 STORIES_FILE = Path(__file__).resolve().parent.parent / "stories.json"
 
 
@@ -39,6 +42,18 @@ def level_of(module_doc):
     for level in LEVELS:
         if (module_doc or "").startswith(f"{level} tests:"):
             return level
+    return ""
+
+
+def folder_level(path):
+    """The level a file's folder asks for, e.g. "Unit" for tests/unit/jobs/test_x.py.
+
+    "" for a file outside tests/<level>/, like the sample files of the plugin's own tests.
+    """
+    parts = Path(path).parts
+    for parent, folder in pairwise(parts):
+        if parent == "tests" and folder in FOLDER_LEVELS:
+            return FOLDER_LEVELS[folder]
     return ""
 
 
@@ -76,7 +91,10 @@ def pytest_configure(config):
 
 
 def pytest_collection_modifyitems(config, items):
-    """Add the Allure labels to every test; stop the run if a test has no story or docstring."""
+    """Add the Allure labels to every test; stop the run on a missing story or docstring.
+
+    Also stops it when a file's docstring level differs from its folder's (#172).
+    """
     stories = load_stories(os.environ.get("STORIES_FILE", STORIES_FILE))
     problems = []
     for item in items:
@@ -91,6 +109,13 @@ def pytest_collection_modifyitems(config, items):
             problems.append(
                 f"{item.nodeid}: the file docstring must start with "
                 '"Unit tests:", "Integration tests:" or "E2E tests:"'
+            )
+        wanted = folder_level(item.path)
+        if level and wanted and level != wanted:
+            folder = f"tests/{wanted.lower()}/"
+            problems.append(
+                f"{item.nodeid}: the file docstring says {level}, but the file is in "
+                f'{folder}: move it, or start the docstring with "{wanted} tests:"'
             )
         if not title:
             problems.append(
