@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 20:28+0100\n"
+"POT-Creation-Date: 2026-12-09 00:43+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -14,37 +14,37 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?"
 "2:1));\n"
 
-#: accounts/admin.py
+#: apps/accounts/admin.py
 msgid "Profile"
 msgstr "Profil"
 
-#: accounts/admin.py
+#: apps/accounts/admin.py
 msgid "Emails"
 msgstr "E-mailuri"
 
-#: accounts/admin.py
+#: apps/accounts/admin.py
 msgid "Permissions"
 msgstr "Permisiuni"
 
-#: accounts/admin.py
+#: apps/accounts/admin.py
 msgid "Important dates"
 msgstr "Date importante"
 
-#: accounts/forms.py
+#: apps/accounts/forms.py
 msgid "Wrong email or password."
 msgstr "E-mail sau parolă greșită."
 
-#: accounts/forms.py
+#: apps/accounts/forms.py
 msgid "Please confirm your email first. We sent you a link when you signed up."
 msgstr ""
 "Confirmați mai întâi adresa de e-mail. V-am trimis un link la înregistrare."
 
-#: accounts/forms.py templates/accounts/employer_profile.html
+#: apps/accounts/forms.py templates/accounts/employer_profile.html
 #: templates/accounts/worker_profile.html
 msgid "Email"
 msgstr "E-mail"
 
-#: accounts/forms.py
+#: apps/accounts/forms.py
 msgid ""
 "Optional. Shown only to the people you work with, until the day of the job "
 "is over."
@@ -52,69 +52,69 @@ msgstr ""
 "Opțional. Vizibil doar pentru persoanele cu care lucrați, până la sfârșitul "
 "zilei de lucru."
 
-#: accounts/forms.py
+#: apps/accounts/forms.py
 msgid "I am allowed to work in Germany"
 msgstr "Am dreptul să lucrez în Germania"
 
-#: accounts/forms.py
+#: apps/accounts/forms.py
 msgid ""
 "For example as an EU citizen, or with a residence permit that allows work."
 msgstr ""
 "De exemplu, ca cetățean UE sau cu un permis de ședere care permite munca."
 
-#: accounts/forms.py templates/accounts/_worker_profile_card.html
+#: apps/accounts/forms.py templates/accounts/_worker_profile_card.html
 msgid "Skills"
 msgstr "Competențe"
 
-#: accounts/forms.py
+#: apps/accounts/forms.py
 msgid "Languages you speak"
 msgstr "Limbi pe care le vorbiți"
 
-#: accounts/forms.py
+#: apps/accounts/forms.py
 msgid "Legal status"
 msgstr "Statut juridic"
 
-#: accounts/forms.py templates/accounts/_employer_profile_card.html
+#: apps/accounts/forms.py templates/accounts/_employer_profile_card.html
 msgid "Trades"
 msgstr "Domenii de lucru"
 
-#: accounts/models.py templates/jobs/job_detail.html
+#: apps/accounts/models.py templates/jobs/job_detail.html
 msgid "Employer"
 msgstr "Angajator"
 
-#: accounts/models.py reviews/models.py
+#: apps/accounts/models.py apps/reviews/models.py
 msgid "Worker"
 msgstr "Muncitor"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "email"
 msgstr "e-mail"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "name"
 msgstr "nume"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "phone"
 msgstr "telefon"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "For example +49 151 12345678 or 0151 12345678."
 msgstr "De exemplu +49 151 12345678 sau 0151 12345678."
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "role"
 msgstr "rol"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "preferred language"
 msgstr "limba preferată"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "email notifications"
 msgstr "notificări prin e-mail"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid ""
 "New applications and decisions on applications. Emails about your password "
 "are always sent."
@@ -122,168 +122,168 @@ msgstr ""
 "Candidaturi noi și decizii privind candidaturile. E-mailurile despre parolă "
 "se trimit întotdeauna."
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "email confirmed at"
 msgstr "e-mail confirmat la"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "confirmation link sent at"
 msgstr "link de confirmare trimis la"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "work permit confirmed at"
 msgstr "dreptul de muncă confirmat la"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Demolition"
 msgstr "Demolări"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Debris clearing"
 msgstr "Evacuare moloz"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Carrying materials"
 msgstr "Transport materiale"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Earthworks / digging"
 msgstr "Terasamente / săpături"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Site cleaning"
 msgstr "Curățenie de șantier"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Scaffolding helper"
 msgstr "Ajutor la schele"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Bricklayer's helper"
 msgstr "Ajutor de zidar"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Drywall helper"
 msgstr "Ajutor la rigips"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Plastering helper"
 msgstr "Ajutor de tencuitor"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Painting helper"
 msgstr "Ajutor de zugrav"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "German"
 msgstr "Germană"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "English"
 msgstr "Engleză"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Russian"
 msgstr "Rusă"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Ukrainian"
 msgstr "Ucraineană"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Polish"
 msgstr "Poloneză"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Romanian"
 msgstr "Română"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Turkish"
 msgstr "Turcă"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Bulgarian"
 msgstr "Bulgară"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Croatian"
 msgstr "Croată"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Serbian"
 msgstr "Sârbă"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Bosnian"
 msgstr "Bosniacă"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Hungarian"
 msgstr "Maghiară"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Albanian"
 msgstr "Albaneză"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Arabic"
 msgstr "Arabă"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Italian"
 msgstr "Italiană"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Self-employed (Gewerbe)"
 msgstr "Persoană fizică autorizată (Gewerbe)"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Minijob"
 msgstr "Minijob"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Employed"
 msgstr "Angajat"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "user"
 msgstr "utilizator"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "team size"
 msgstr "mărimea echipei"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "1 = only you. 2-10 = your crew, including you."
 msgstr ""
 "1 = doar dumneavoastră. 2–10 = echipa dumneavoastră, inclusiv dumneavoastră."
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "skills"
 msgstr "competențe"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "spoken languages"
 msgstr "limbi vorbite"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "legal status"
 msgstr "statut juridic"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "worker profile"
 msgstr "profil de muncitor"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "worker profiles"
 msgstr "profiluri de muncitori"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Individual"
 msgstr "Individual"
 
-#: accounts/models.py reviews/models.py
+#: apps/accounts/models.py apps/reviews/models.py
 #, python-format
 msgid "Crew of %(count)d"
 msgid_plural "Crew of %(count)d"
@@ -291,87 +291,87 @@ msgstr[0] "Echipă de %(count)d persoană"
 msgstr[1] "Echipă de %(count)d persoane"
 msgstr[2] "Echipă de %(count)d de persoane"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Window fitting"
 msgstr "Montaj ferestre"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Drywall"
 msgstr "Rigips"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Plastering"
 msgstr "Tencuieli"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Painting"
 msgstr "Zugrăveli"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Tiling"
 msgstr "Faianță și gresie"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Roofing"
 msgstr "Acoperișuri"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Bricklaying"
 msgstr "Zidărie"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Carpentry"
 msgstr "Dulgherie"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Electrical"
 msgstr "Instalații electrice"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Plumbing & heating"
 msgstr "Instalații sanitare și termice"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Landscaping"
 msgstr "Amenajări peisagistice"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "General contractor"
 msgstr "Antreprenor general"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Private person"
 msgstr "Persoană fizică"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Other"
 msgstr "Altele"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "company name"
 msgstr "numele firmei"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Leave empty if you hire as a private person."
 msgstr "Lăsați gol dacă angajați ca persoană fizică."
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "trades"
 msgstr "domenii de lucru"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "employer profile"
 msgstr "profil de angajator"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "employer profiles"
 msgstr "profiluri de angajatori"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "email verification required"
 msgstr "confirmarea e-mailului este obligatorie"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid ""
 "Off: a new account is active and logged in at once, with no confirmation "
 "email, e.g. for a demo. Its address stays unconfirmed, so it gets no emails."
@@ -380,11 +380,11 @@ msgstr ""
 "confirmare, de exemplu pentru o demonstrație. Adresa lui rămâne "
 "neconfirmată, deci nu primește e-mailuri."
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "site settings"
 msgstr "setările site-ului"
 
-#: accounts/validators.py
+#: apps/accounts/validators.py
 msgid ""
 "Enter the number with a country code, e.g. +49 151 12345678, or with an area "
 "code, e.g. 0151 12345678."
@@ -392,119 +392,119 @@ msgstr ""
 "Introduceți numărul cu prefixul țării, de ex. +49 151 12345678, sau cu "
 "prefixul zonei, de ex. 0151 12345678."
 
-#: accounts/views.py
+#: apps/accounts/views.py
 msgid "Welcome to BauHelfer! Your account is ready."
 msgstr "Bun venit la BauHelfer! Contul dumneavoastră este gata."
 
-#: accounts/views.py
+#: apps/accounts/views.py
 msgid "Your email is confirmed. Welcome to BauHelfer!"
 msgstr "Adresa de e-mail este confirmată. Bun venit la BauHelfer!"
 
-#: accounts/views.py
+#: apps/accounts/views.py
 msgid "Profile saved."
 msgstr "Profil salvat."
 
-#: chat/forms.py
+#: apps/chat/forms.py
 msgid "Message"
 msgstr "Mesaj"
 
-#: chat/forms.py
+#: apps/chat/forms.py
 msgid "Write a message…"
 msgstr "Scrieți un mesaj…"
 
-#: chat/models.py jobs/models.py reviews/models.py
+#: apps/chat/models.py apps/jobs/models.py apps/reviews/models.py
 msgid "application"
 msgstr "candidatură"
 
-#: chat/models.py
+#: apps/chat/models.py
 msgid "sender"
 msgstr "expeditor"
 
-#: chat/models.py
+#: apps/chat/models.py
 msgid "text"
 msgstr "text"
 
-#: chat/models.py jobs/models.py
+#: apps/chat/models.py apps/jobs/models.py
 msgid "original language"
 msgstr "limba originală"
 
-#: chat/models.py jobs/models.py reviews/models.py
+#: apps/chat/models.py apps/jobs/models.py apps/reviews/models.py
 msgid "created at"
 msgstr "creată la"
 
-#: chat/models.py
+#: apps/chat/models.py
 msgid "read at"
 msgstr "citit la"
 
-#: chat/models.py jobs/models.py
+#: apps/chat/models.py apps/jobs/models.py
 msgid "message"
 msgstr "mesaj"
 
-#: chat/models.py
+#: apps/chat/models.py
 msgid "messages"
 msgstr "mesaje"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "Hourly rate, €"
 msgstr "Tarif orar, €"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid ""
 "Write in your language, up to 1000 characters. Workers read it in theirs."
 msgstr ""
 "Scrieți în limba dumneavoastră, până la 1000 de caractere. Muncitorii citesc "
 "în limba lor."
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "The date cannot be in the past."
 msgstr "Data nu poate fi în trecut."
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 #, python-format
 msgid "At least %(wage)s € on this date (German minimum wage)."
 msgstr "Cel puțin %(wage)s € la această dată (salariul minim din Germania)."
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "Any day"
 msgstr "Orice zi"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "Next 7 days"
 msgstr "Următoarele 7 zile"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "Next 30 days"
 msgstr "Următoarele 30 de zile"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "Date"
 msgstr "Data"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "All types"
 msgstr "Toate tipurile"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "Job type"
 msgstr "Tipul lucrării"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "All districts"
 msgstr "Toate cartierele"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "District"
 msgstr "Cartier"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "Photos"
 msgstr "Fotografii"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "Choose at least one photo."
 msgstr "Alegeți cel puțin o fotografie."
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 #, python-format
 msgid "You can add %(count)d more photo."
 msgid_plural "You can add %(count)d more photos."
@@ -512,221 +512,221 @@ msgstr[0] "Mai puteți adăuga %(count)d fotografie."
 msgstr[1] "Mai puteți adăuga %(count)d fotografii."
 msgstr[2] "Mai puteți adăuga %(count)d de fotografii."
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 #, python-format
 msgid "%(name)s: %(error)s"
 msgstr "%(name)s: %(error)s"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "Message to the employer"
 msgstr "Mesaj pentru angajator"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "Workers I bring"
 msgstr "Muncitori aduși de mine"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "Munich area (outside the city)"
 msgstr "Zona München (în afara orașului)"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "Open"
 msgstr "Deschisă"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "Filled"
 msgstr "Ocupată"
 
-#: jobs/models.py jobs/views.py
+#: apps/jobs/models.py apps/jobs/views.py
 msgid "Done"
 msgstr "Finalizată"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "Cancelled"
 msgstr "Anulată"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "employer"
 msgstr "angajator"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "job type"
 msgstr "tipul lucrării"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "description"
 msgstr "descriere"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "address"
 msgstr "adresă"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "district"
 msgstr "cartier"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "latitude"
 msgstr "latitudine"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "longitude"
 msgstr "longitudine"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "date"
 msgstr "dată"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "start time"
 msgstr "ora de începere"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "hours"
 msgstr "ore"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "workers needed"
 msgstr "muncitori necesari"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "hourly rate (€)"
 msgstr "tarif orar (€)"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "status"
 msgstr "stare"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "done at"
 msgstr "data finalizării"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "job"
 msgstr "lucrare"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "jobs"
 msgstr "lucrări"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "photo"
 msgstr "fotografie"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "thumbnail"
 msgstr "miniatură"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "uploaded at"
 msgstr "încărcată la"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "job photo"
 msgstr "fotografie a lucrării"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "job photos"
 msgstr "fotografii ale lucrărilor"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "Pending"
 msgstr "În așteptare"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "Accepted"
 msgstr "Acceptată"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "Rejected"
 msgstr "Respinsă"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "Job filled"
 msgstr "Lucrare ocupată"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "Withdrawn"
 msgstr "Retrasă"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "worker"
 msgstr "muncitor"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "workers offered"
 msgstr "muncitori oferiți"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "workers accepted"
 msgstr "muncitori acceptați"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "applications"
 msgstr "candidaturi"
 
-#: jobs/photos.py
+#: apps/jobs/photos.py
 msgid "Upload a photo in JPEG, PNG or WebP format."
 msgstr "Încărcați o fotografie în format JPEG, PNG sau WebP."
 
-#: jobs/photos.py
+#: apps/jobs/photos.py
 msgid "This picture has too many pixels. Please upload a normal photo."
 msgstr ""
 "Această imagine are prea mulți pixeli. Încărcați o fotografie obișnuită."
 
-#: jobs/photos.py
+#: apps/jobs/photos.py
 msgid "A photo can be at most 5 MB."
 msgstr "O fotografie poate avea cel mult 5 MB."
 
-#: jobs/shown_text.py
+#: apps/jobs/shown_text.py
 msgid "Translated from German by AI"
 msgstr "Tradus de AI din germană"
 
-#: jobs/shown_text.py
+#: apps/jobs/shown_text.py
 msgid "Translated from English by AI"
 msgstr "Tradus de AI din engleză"
 
-#: jobs/shown_text.py
+#: apps/jobs/shown_text.py
 msgid "Translated from Russian by AI"
 msgstr "Tradus de AI din rusă"
 
-#: jobs/shown_text.py
+#: apps/jobs/shown_text.py
 msgid "Translated from Ukrainian by AI"
 msgstr "Tradus de AI din ucraineană"
 
-#: jobs/shown_text.py
+#: apps/jobs/shown_text.py
 msgid "Translated from Polish by AI"
 msgstr "Tradus de AI din poloneză"
 
-#: jobs/shown_text.py
+#: apps/jobs/shown_text.py
 msgid "Translated from Romanian by AI"
 msgstr "Tradus de AI din română"
 
-#: jobs/shown_text.py
+#: apps/jobs/shown_text.py
 msgid "Translated from Turkish by AI"
 msgstr "Tradus de AI din turcă"
 
-#: jobs/shown_text.py
+#: apps/jobs/shown_text.py
 msgid "Translated by AI"
 msgstr "Tradus de AI"
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "Please fill in your company profile before posting a job."
 msgstr "Completați profilul firmei înainte de a publica o lucrare."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "Job posted. You can add photos below."
 msgstr "Lucrarea a fost publicată. Puteți adăuga fotografii mai jos."
 
-#: jobs/views.py templates/jobs/job_detail.html
+#: apps/jobs/views.py templates/jobs/job_detail.html
 msgid "Past"
 msgstr "Trecută"
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "Job saved."
 msgstr "Lucrarea a fost salvată."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 #, python-format
 msgid "%(count)d photo added."
 msgid_plural "%(count)d photos added."
@@ -734,39 +734,39 @@ msgstr[0] "%(count)d fotografie adăugată."
 msgstr[1] "%(count)d fotografii adăugate."
 msgstr[2] "%(count)d de fotografii adăugate."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "Photo deleted."
 msgstr "Fotografia a fost ștearsă."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "Job cancelled."
 msgstr "Lucrarea a fost anulată."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "Job marked as done."
 msgstr "Lucrarea a fost marcată ca finalizată."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "Complete your profile to apply."
 msgstr "Completați profilul pentru a candida."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "This job no longer takes applications."
 msgstr "Această lucrare nu mai primește candidaturi."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "You have already applied to this job."
 msgstr "Ați candidat deja la această lucrare."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "Application sent."
 msgstr "Candidatura a fost trimisă."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "This application was already decided."
 msgstr "S-a luat deja o decizie pentru această candidatură."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 #, python-format
 msgid "Accepted: %(count)d worker from %(name)s."
 msgid_plural "Accepted: %(count)d workers from %(name)s."
@@ -774,103 +774,103 @@ msgstr[0] "Acceptat: %(count)d muncitor de la %(name)s."
 msgstr[1] "Acceptați: %(count)d muncitori de la %(name)s."
 msgstr[2] "Acceptați: %(count)d de muncitori de la %(name)s."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "The job is filled. The other pending applications were closed."
 msgstr ""
 "Lucrarea este ocupată. Celelalte candidaturi în așteptare au fost închise."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 #, python-format
 msgid "Rejected: %(name)s."
 msgstr "Respins: %(name)s."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 #, python-format
 msgid "Cancelled: %(name)s. The job is open again."
 msgstr "Anulat: %(name)s. Lucrarea este din nou deschisă."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 #, python-format
 msgid "Cancelled: %(name)s."
 msgstr "Anulat: %(name)s."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "This application can no longer be withdrawn."
 msgstr "Această candidatură nu mai poate fi retrasă."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "Application withdrawn."
 msgstr "Candidatura a fost retrasă."
 
-#: reviews/forms.py
+#: apps/reviews/forms.py
 msgid "Rating"
 msgstr "Evaluare"
 
-#: reviews/forms.py
+#: apps/reviews/forms.py
 msgid "What went well? (optional)"
 msgstr "Ce a mers bine? (opțional)"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "On time"
 msgstr "Punctualitate"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Careful work"
 msgstr "Muncă atentă"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Hard-working"
 msgstr "Hărnicie"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Left the site clean"
 msgstr "Șantier lăsat curat"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Followed safety rules"
 msgstr "Respectarea regulilor de siguranță"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Paid in full and on time"
 msgstr "Plată integrală și la timp"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Job as described"
 msgstr "Lucrare conform descrierii"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Safe workplace"
 msgstr "Loc de muncă sigur"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Clear instructions"
 msgstr "Instrucțiuni clare"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Respectful"
 msgstr "Respect"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "author"
 msgstr "autor"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "rating"
 msgstr "evaluare"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "tags"
 msgstr "etichete"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "review"
 msgstr "recenzie"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "reviews"
 msgstr "recenzii"
 
-#: reviews/views.py
+#: apps/reviews/views.py
 msgid "Review published."
 msgstr "Recenzie publicată."
 

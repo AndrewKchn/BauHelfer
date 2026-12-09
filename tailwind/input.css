@@ -7,9 +7,8 @@
  */
 @import "tailwindcss" source(none);
 @source "../templates";  /* project templates */
-@source "../*/templates";  /* app templates, e.g. accounts/templates/ */
-@source "../*/forms.py";  /* classes set on form widgets, e.g. "file-input" in jobs/forms.py */
-@source "../*/views.py";  /* tab colours of the dashboards, e.g. "bg-base-300" in jobs/views.py */
+@source "../apps/*/forms.py";  /* classes on form widgets, e.g. "file-input" in apps/jobs/forms.py */
+@source "../apps/*/views.py";  /* dashboard tab colours, e.g. "bg-base-300" in apps/jobs/views.py */
 
 /* daisyUI 5.7.47 (downloaded file): ready classes like btn, navbar, alert.
  * themes: false: none of daisyUI's built-in themes, only our two below. */
@@ -21,7 +20,7 @@
  * Our themes, made with daisyUI's theme plugin (daisyui-theme.mjs, same release).
  * Templates use the colour names (bg-base-100, btn-primary, ...), so they change with the theme.
  * The plugin does not fill in missing variables: every theme sets all of them (a test checks it).
- * Colours are #RRGGBB, so tests/test_theme_contrast.py can check WCAG AA contrast.
+ * Colours are #RRGGBB, so tests/unit/project/test_theme_contrast.py can check WCAG AA contrast.
  * Sizes and radii are the values of daisyUI's own light theme.
  */
 

@@ -20,13 +20,13 @@ from django.core.files.base import ContentFile
 from django.utils import timezone
 from PIL import Image, ImageDraw
 
-from accounts.models import EmployerProfile, WorkerProfile
-from chat.models import Message
-from jobs.models import Application, Job, JobPhoto
-from jobs.tests.test_views import make_job
-from reviews.models import Review
-from translations.models import Translation
-from translations.services import source_hash
+from apps.accounts.models import EmployerProfile, WorkerProfile
+from apps.chat.models import Message
+from apps.jobs.models import Application, Job, JobPhoto
+from apps.reviews.models import Review
+from apps.translations.models import Translation
+from apps.translations.services import source_hash
+from tests.support.factories import make_job
 
 from .helpers import PASSWORD, log_in
 

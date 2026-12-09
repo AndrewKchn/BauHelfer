@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 20:28+0100\n"
+"POT-Creation-Date: 2026-12-09 00:43+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -13,38 +13,38 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: accounts/admin.py
+#: apps/accounts/admin.py
 msgid "Profile"
 msgstr "Profil"
 
-#: accounts/admin.py
+#: apps/accounts/admin.py
 msgid "Emails"
 msgstr "E-postalar"
 
-#: accounts/admin.py
+#: apps/accounts/admin.py
 msgid "Permissions"
 msgstr "İzinler"
 
-#: accounts/admin.py
+#: apps/accounts/admin.py
 msgid "Important dates"
 msgstr "Önemli tarihler"
 
-#: accounts/forms.py
+#: apps/accounts/forms.py
 msgid "Wrong email or password."
 msgstr "E-posta veya şifre yanlış."
 
-#: accounts/forms.py
+#: apps/accounts/forms.py
 msgid "Please confirm your email first. We sent you a link when you signed up."
 msgstr ""
 "Lütfen önce e-postanızı onaylayın. Kayıt olduğunuzda size bir bağlantı "
 "gönderdik."
 
-#: accounts/forms.py templates/accounts/employer_profile.html
+#: apps/accounts/forms.py templates/accounts/employer_profile.html
 #: templates/accounts/worker_profile.html
 msgid "Email"
 msgstr "E-posta"
 
-#: accounts/forms.py
+#: apps/accounts/forms.py
 msgid ""
 "Optional. Shown only to the people you work with, until the day of the job "
 "is over."
@@ -52,69 +52,69 @@ msgstr ""
 "İsteğe bağlı. Yalnızca birlikte çalıştığınız kişilere, iş günü bitene kadar "
 "gösterilir."
 
-#: accounts/forms.py
+#: apps/accounts/forms.py
 msgid "I am allowed to work in Germany"
 msgstr "Almanya'da çalışma hakkım var"
 
-#: accounts/forms.py
+#: apps/accounts/forms.py
 msgid ""
 "For example as an EU citizen, or with a residence permit that allows work."
 msgstr ""
 "Örneğin AB vatandaşı olarak veya çalışmaya izin veren bir oturma izniyle."
 
-#: accounts/forms.py templates/accounts/_worker_profile_card.html
+#: apps/accounts/forms.py templates/accounts/_worker_profile_card.html
 msgid "Skills"
 msgstr "Beceriler"
 
-#: accounts/forms.py
+#: apps/accounts/forms.py
 msgid "Languages you speak"
 msgstr "Konuştuğunuz diller"
 
-#: accounts/forms.py
+#: apps/accounts/forms.py
 msgid "Legal status"
 msgstr "Yasal durum"
 
-#: accounts/forms.py templates/accounts/_employer_profile_card.html
+#: apps/accounts/forms.py templates/accounts/_employer_profile_card.html
 msgid "Trades"
 msgstr "İş alanları"
 
-#: accounts/models.py templates/jobs/job_detail.html
+#: apps/accounts/models.py templates/jobs/job_detail.html
 msgid "Employer"
 msgstr "İşveren"
 
-#: accounts/models.py reviews/models.py
+#: apps/accounts/models.py apps/reviews/models.py
 msgid "Worker"
 msgstr "İşçi"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "email"
 msgstr "e-posta"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "name"
 msgstr "ad"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "phone"
 msgstr "telefon"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "For example +49 151 12345678 or 0151 12345678."
 msgstr "Örneğin +49 151 12345678 veya 0151 12345678."
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "role"
 msgstr "rol"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "preferred language"
 msgstr "tercih edilen dil"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "email notifications"
 msgstr "e-posta bildirimleri"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid ""
 "New applications and decisions on applications. Emails about your password "
 "are always sent."
@@ -122,254 +122,254 @@ msgstr ""
 "Yeni başvurular ve başvurularla ilgili kararlar. Şifrenizle ilgili e-"
 "postalar her zaman gönderilir."
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "email confirmed at"
 msgstr "e-posta onay tarihi"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "confirmation link sent at"
 msgstr "onay bağlantısı gönderim tarihi"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "work permit confirmed at"
 msgstr "çalışma izni onay tarihi"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Demolition"
 msgstr "Yıkım"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Debris clearing"
 msgstr "Moloz temizliği"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Carrying materials"
 msgstr "Malzeme taşıma"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Earthworks / digging"
 msgstr "Toprak işleri / kazı"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Site cleaning"
 msgstr "Şantiye temizliği"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Scaffolding helper"
 msgstr "İskele yardımcısı"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Bricklayer's helper"
 msgstr "Duvarcı yardımcısı"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Drywall helper"
 msgstr "Alçıpan yardımcısı"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Plastering helper"
 msgstr "Sıvacı yardımcısı"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Painting helper"
 msgstr "Boyacı yardımcısı"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "German"
 msgstr "Almanca"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "English"
 msgstr "İngilizce"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Russian"
 msgstr "Rusça"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Ukrainian"
 msgstr "Ukraynaca"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Polish"
 msgstr "Lehçe"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Romanian"
 msgstr "Rumence"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Turkish"
 msgstr "Türkçe"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Bulgarian"
 msgstr "Bulgarca"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Croatian"
 msgstr "Hırvatça"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Serbian"
 msgstr "Sırpça"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Bosnian"
 msgstr "Boşnakça"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Hungarian"
 msgstr "Macarca"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Albanian"
 msgstr "Arnavutça"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Arabic"
 msgstr "Arapça"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Italian"
 msgstr "İtalyanca"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Self-employed (Gewerbe)"
 msgstr "Serbest çalışan (Gewerbe)"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Minijob"
 msgstr "Minijob"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Employed"
 msgstr "Sigortalı çalışan"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "user"
 msgstr "kullanıcı"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "team size"
 msgstr "ekip büyüklüğü"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "1 = only you. 2-10 = your crew, including you."
 msgstr "1 = yalnızca siz. 2–10 = siz dahil ekibiniz."
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "skills"
 msgstr "beceriler"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "spoken languages"
 msgstr "konuşulan diller"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "legal status"
 msgstr "yasal durum"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "worker profile"
 msgstr "işçi profili"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "worker profiles"
 msgstr "işçi profilleri"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Individual"
 msgstr "Tek kişi"
 
-#: accounts/models.py reviews/models.py
+#: apps/accounts/models.py apps/reviews/models.py
 #, python-format
 msgid "Crew of %(count)d"
 msgid_plural "Crew of %(count)d"
 msgstr[0] "%(count)d kişilik ekip"
 msgstr[1] "%(count)d kişilik ekip"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Window fitting"
 msgstr "Pencere montajı"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Drywall"
 msgstr "Alçıpan"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Plastering"
 msgstr "Sıva"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Painting"
 msgstr "Boya"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Tiling"
 msgstr "Fayans"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Roofing"
 msgstr "Çatı"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Bricklaying"
 msgstr "Duvar örme"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Carpentry"
 msgstr "Marangozluk"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Electrical"
 msgstr "Elektrik"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Plumbing & heating"
 msgstr "Tesisat ve ısıtma"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Landscaping"
 msgstr "Peyzaj"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "General contractor"
 msgstr "Genel yüklenici"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Private person"
 msgstr "Özel kişi"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Other"
 msgstr "Diğer"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "company name"
 msgstr "şirket adı"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Leave empty if you hire as a private person."
 msgstr "Özel kişi olarak işe alıyorsanız boş bırakın."
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "trades"
 msgstr "iş alanları"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "employer profile"
 msgstr "işveren profili"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "employer profiles"
 msgstr "işveren profilleri"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "email verification required"
 msgstr "e-posta doğrulaması gerekli"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid ""
 "Off: a new account is active and logged in at once, with no confirmation "
 "email, e.g. for a demo. Its address stays unconfirmed, so it gets no emails."
@@ -377,11 +377,11 @@ msgstr ""
 "Kapalı: yeni hesap onay e-postası olmadan hemen etkinleşir ve oturum açılır, "
 "örneğin bir demo için. Adresi onaylanmamış kalır, bu yüzden e-posta almaz."
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "site settings"
 msgstr "site ayarları"
 
-#: accounts/validators.py
+#: apps/accounts/validators.py
 msgid ""
 "Enter the number with a country code, e.g. +49 151 12345678, or with an area "
 "code, e.g. 0151 12345678."
@@ -389,479 +389,479 @@ msgstr ""
 "Numarayı ülke koduyla, örneğin +49 151 12345678, veya alan koduyla, örneğin "
 "0151 12345678, girin."
 
-#: accounts/views.py
+#: apps/accounts/views.py
 msgid "Welcome to BauHelfer! Your account is ready."
 msgstr "BauHelfer'e hoş geldiniz! Hesabınız hazır."
 
-#: accounts/views.py
+#: apps/accounts/views.py
 msgid "Your email is confirmed. Welcome to BauHelfer!"
 msgstr "E-postanız onaylandı. BauHelfer'e hoş geldiniz!"
 
-#: accounts/views.py
+#: apps/accounts/views.py
 msgid "Profile saved."
 msgstr "Profil kaydedildi."
 
-#: chat/forms.py
+#: apps/chat/forms.py
 msgid "Message"
 msgstr "Mesaj"
 
-#: chat/forms.py
+#: apps/chat/forms.py
 msgid "Write a message…"
 msgstr "Bir mesaj yazın…"
 
-#: chat/models.py jobs/models.py reviews/models.py
+#: apps/chat/models.py apps/jobs/models.py apps/reviews/models.py
 msgid "application"
 msgstr "başvuru"
 
-#: chat/models.py
+#: apps/chat/models.py
 msgid "sender"
 msgstr "gönderen"
 
-#: chat/models.py
+#: apps/chat/models.py
 msgid "text"
 msgstr "metin"
 
-#: chat/models.py jobs/models.py
+#: apps/chat/models.py apps/jobs/models.py
 msgid "original language"
 msgstr "orijinal dil"
 
-#: chat/models.py jobs/models.py reviews/models.py
+#: apps/chat/models.py apps/jobs/models.py apps/reviews/models.py
 msgid "created at"
 msgstr "oluşturulma tarihi"
 
-#: chat/models.py
+#: apps/chat/models.py
 msgid "read at"
 msgstr "okunma zamanı"
 
-#: chat/models.py jobs/models.py
+#: apps/chat/models.py apps/jobs/models.py
 msgid "message"
 msgstr "mesaj"
 
-#: chat/models.py
+#: apps/chat/models.py
 msgid "messages"
 msgstr "mesajlar"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "Hourly rate, €"
 msgstr "Saatlik ücret, €"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid ""
 "Write in your language, up to 1000 characters. Workers read it in theirs."
 msgstr ""
 "Kendi dilinizde yazın, en fazla 1000 karakter. İşçiler kendi dillerinde okur."
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "The date cannot be in the past."
 msgstr "Tarih geçmişte olamaz."
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 #, python-format
 msgid "At least %(wage)s € on this date (German minimum wage)."
 msgstr "Bu tarihte en az %(wage)s € (Almanya asgari ücreti)."
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "Any day"
 msgstr "Herhangi bir gün"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "Next 7 days"
 msgstr "Önümüzdeki 7 gün"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "Next 30 days"
 msgstr "Önümüzdeki 30 gün"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "Date"
 msgstr "Tarih"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "All types"
 msgstr "Tüm türler"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "Job type"
 msgstr "İş türü"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "All districts"
 msgstr "Tüm semtler"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "District"
 msgstr "Semt"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "Photos"
 msgstr "Fotoğraflar"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "Choose at least one photo."
 msgstr "En az bir fotoğraf seçin."
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 #, python-format
 msgid "You can add %(count)d more photo."
 msgid_plural "You can add %(count)d more photos."
 msgstr[0] "%(count)d fotoğraf daha ekleyebilirsiniz."
 msgstr[1] "%(count)d fotoğraf daha ekleyebilirsiniz."
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 #, python-format
 msgid "%(name)s: %(error)s"
 msgstr "%(name)s: %(error)s"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "Message to the employer"
 msgstr "İşverene mesaj"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "Workers I bring"
 msgstr "Getirdiğim işçi sayısı"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "Munich area (outside the city)"
 msgstr "Münih çevresi (şehir dışı)"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "Open"
 msgstr "Açık"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "Filled"
 msgstr "Dolu"
 
-#: jobs/models.py jobs/views.py
+#: apps/jobs/models.py apps/jobs/views.py
 msgid "Done"
 msgstr "Tamamlandı"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "Cancelled"
 msgstr "İptal edildi"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "employer"
 msgstr "işveren"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "job type"
 msgstr "iş türü"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "description"
 msgstr "açıklama"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "address"
 msgstr "adres"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "district"
 msgstr "semt"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "latitude"
 msgstr "enlem"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "longitude"
 msgstr "boylam"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "date"
 msgstr "tarih"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "start time"
 msgstr "başlangıç saati"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "hours"
 msgstr "saat"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "workers needed"
 msgstr "gereken işçi sayısı"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "hourly rate (€)"
 msgstr "saatlik ücret (€)"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "status"
 msgstr "durum"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "done at"
 msgstr "tamamlanma tarihi"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "job"
 msgstr "iş"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "jobs"
 msgstr "işler"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "photo"
 msgstr "fotoğraf"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "thumbnail"
 msgstr "küçük resim"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "uploaded at"
 msgstr "yüklenme tarihi"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "job photo"
 msgstr "iş fotoğrafı"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "job photos"
 msgstr "iş fotoğrafları"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "Pending"
 msgstr "Beklemede"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "Accepted"
 msgstr "Kabul edildi"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "Rejected"
 msgstr "Reddedildi"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "Job filled"
 msgstr "İş doldu"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "Withdrawn"
 msgstr "Geri çekildi"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "worker"
 msgstr "işçi"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "workers offered"
 msgstr "önerilen işçi sayısı"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "workers accepted"
 msgstr "kabul edilen işçi sayısı"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "applications"
 msgstr "başvurular"
 
-#: jobs/photos.py
+#: apps/jobs/photos.py
 msgid "Upload a photo in JPEG, PNG or WebP format."
 msgstr "JPEG, PNG veya WebP biçiminde bir fotoğraf yükleyin."
 
-#: jobs/photos.py
+#: apps/jobs/photos.py
 msgid "This picture has too many pixels. Please upload a normal photo."
 msgstr "Bu resimde çok fazla piksel var. Lütfen normal bir fotoğraf yükleyin."
 
-#: jobs/photos.py
+#: apps/jobs/photos.py
 msgid "A photo can be at most 5 MB."
 msgstr "Bir fotoğraf en fazla 5 MB olabilir."
 
-#: jobs/shown_text.py
+#: apps/jobs/shown_text.py
 msgid "Translated from German by AI"
 msgstr "Yapay zekâ ile Almancadan çevrildi"
 
-#: jobs/shown_text.py
+#: apps/jobs/shown_text.py
 msgid "Translated from English by AI"
 msgstr "Yapay zekâ ile İngilizceden çevrildi"
 
-#: jobs/shown_text.py
+#: apps/jobs/shown_text.py
 msgid "Translated from Russian by AI"
 msgstr "Yapay zekâ ile Rusçadan çevrildi"
 
-#: jobs/shown_text.py
+#: apps/jobs/shown_text.py
 msgid "Translated from Ukrainian by AI"
 msgstr "Yapay zekâ ile Ukraynacadan çevrildi"
 
-#: jobs/shown_text.py
+#: apps/jobs/shown_text.py
 msgid "Translated from Polish by AI"
 msgstr "Yapay zekâ ile Lehçeden çevrildi"
 
-#: jobs/shown_text.py
+#: apps/jobs/shown_text.py
 msgid "Translated from Romanian by AI"
 msgstr "Yapay zekâ ile Rumenceden çevrildi"
 
-#: jobs/shown_text.py
+#: apps/jobs/shown_text.py
 msgid "Translated from Turkish by AI"
 msgstr "Yapay zekâ ile Türkçeden çevrildi"
 
-#: jobs/shown_text.py
+#: apps/jobs/shown_text.py
 msgid "Translated by AI"
 msgstr "Yapay zekâ ile çevrildi"
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "Please fill in your company profile before posting a job."
 msgstr "İş ilanı vermeden önce lütfen şirket profilinizi doldurun."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "Job posted. You can add photos below."
 msgstr "İş ilanı yayınlandı. Aşağıdan fotoğraf ekleyebilirsiniz."
 
-#: jobs/views.py templates/jobs/job_detail.html
+#: apps/jobs/views.py templates/jobs/job_detail.html
 msgid "Past"
 msgstr "Geçmiş"
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "Job saved."
 msgstr "İş kaydedildi."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 #, python-format
 msgid "%(count)d photo added."
 msgid_plural "%(count)d photos added."
 msgstr[0] "%(count)d fotoğraf eklendi."
 msgstr[1] "%(count)d fotoğraf eklendi."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "Photo deleted."
 msgstr "Fotoğraf silindi."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "Job cancelled."
 msgstr "İş iptal edildi."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "Job marked as done."
 msgstr "İş tamamlandı olarak işaretlendi."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "Complete your profile to apply."
 msgstr "Başvurmak için profilinizi tamamlayın."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "This job no longer takes applications."
 msgstr "Bu iş artık başvuru kabul etmiyor."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "You have already applied to this job."
 msgstr "Bu işe zaten başvurdunuz."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "Application sent."
 msgstr "Başvuru gönderildi."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "This application was already decided."
 msgstr "Bu başvuru hakkında zaten karar verildi."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 #, python-format
 msgid "Accepted: %(count)d worker from %(name)s."
 msgid_plural "Accepted: %(count)d workers from %(name)s."
 msgstr[0] "Kabul edildi: %(name)s, %(count)d işçi."
 msgstr[1] "Kabul edildi: %(name)s, %(count)d işçi."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "The job is filled. The other pending applications were closed."
 msgstr "İş doldu. Bekleyen diğer başvurular kapatıldı."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 #, python-format
 msgid "Rejected: %(name)s."
 msgstr "Reddedildi: %(name)s."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 #, python-format
 msgid "Cancelled: %(name)s. The job is open again."
 msgstr "İptal edildi: %(name)s. İş yeniden açık."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 #, python-format
 msgid "Cancelled: %(name)s."
 msgstr "İptal edildi: %(name)s."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "This application can no longer be withdrawn."
 msgstr "Bu başvuru artık geri çekilemez."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "Application withdrawn."
 msgstr "Başvuru geri çekildi."
 
-#: reviews/forms.py
+#: apps/reviews/forms.py
 msgid "Rating"
 msgstr "Puan"
 
-#: reviews/forms.py
+#: apps/reviews/forms.py
 msgid "What went well? (optional)"
 msgstr "Neler iyiydi? (isteğe bağlı)"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "On time"
 msgstr "Dakik"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Careful work"
 msgstr "Özenli çalışma"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Hard-working"
 msgstr "Çalışkan"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Left the site clean"
 msgstr "Şantiyeyi temiz bıraktı"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Followed safety rules"
 msgstr "Güvenlik kurallarına uydu"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Paid in full and on time"
 msgstr "Tam ve zamanında ödeme"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Job as described"
 msgstr "İş ilandaki gibiydi"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Safe workplace"
 msgstr "Güvenli çalışma ortamı"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Clear instructions"
 msgstr "Açık talimatlar"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Respectful"
 msgstr "Saygılı"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "author"
 msgstr "yazar"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "rating"
 msgstr "puan"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "tags"
 msgstr "etiketler"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "review"
 msgstr "değerlendirme"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "reviews"
 msgstr "değerlendirmeler"
 
-#: reviews/views.py
+#: apps/reviews/views.py
 msgid "Review published."
 msgstr "Değerlendirme yayınlandı."
 

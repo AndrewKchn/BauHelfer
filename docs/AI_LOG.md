@@ -59,6 +59,20 @@ repo (#122), a separate reviewer agent that sees only the result (#98).
 
 ## Entry format
 
+Since #172 (after the defense, I chose this on 2026-12-08) an entry is short, 3–5 lines:
+
+```markdown
+## YYYY-MM-DD · #N Ticket title
+
+**Task:** what was asked, in one line.
+
+**My decisions:** what I chose, changed or rejected and why; my own ideas.
+
+**What went wrong:** what AI got wrong and how it was found ("nothing notable" if nothing).
+```
+
+Entries up to #171 use the full format:
+
 ```markdown
 ## YYYY-MM-DD · #N Ticket title
 
@@ -3579,3 +3593,22 @@ applications, the chat and "Chats" all had this wait.
 **Learned:** how `hx-trigger="load"` + `hx-select` loads one block of a page after it opens;
 why a second HTMX request, not a task queue, on Render's free plan; and why a poll that
 replaces a whole list can cancel a block that is still loading.
+
+## 2026-12-09 · #172 Group the Django apps in an apps/ folder
+
+**Task:** move the five apps into `apps/`, as the final review suggested, without changing
+tables or the live database; then group the tests by level, then app.
+
+**My decisions:** The `apps/` folder was my idea during development (in a session without a
+ticket); Claude answered that apps in the root are Django's default and I let it go, until the
+review asked for the same. I added the second iteration: tests in `tests/unit|integration/<app>/`
+with shared code in `tests/support/factories.py`. It reverses #14, which rejected level folders,
+but once the apps moved it was the logical next step: more ordered, easier to run and to find,
+and what I wanted from the start. I chose one `"apps"` logger over three keys, which also fixed
+the review log line that never reached Render. I asked for one commit per app instead of one,
+because one commit had too many changes.
+
+**What went wrong:** Moving the story plugin one folder deeper silently broke its path to
+`stories.json`; Claude found it while looking for `__file__` paths, and a test now checks it.
+Claude counted 5 shared test helpers; there were about 140 imports from other test files, plus
+one by a string path.

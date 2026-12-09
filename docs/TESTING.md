@@ -7,8 +7,8 @@ what CI checks before a pull request can be merged.
 
 | Level | What it checks | Speed | Example |
 |---|---|---|---|
-| **Unit** | One piece alone: a model method, a form, a validator | milliseconds | [`test_email_is_stored_lowercase`](../accounts/tests/test_models.py): `Anna@Example.COM` is saved as `anna@example.com` |
-| **Integration** | One request through the whole stack with the Django test client: URL, middleware, view, form, template, database | ~10 ms | [`test_signup_leads_to_the_role_choice`](../accounts/tests/test_onboarding_views.py): after signup the user lands on "Who are you?" |
+| **Unit** | One piece alone: a model method, a form, a validator | milliseconds | [`test_email_is_stored_lowercase`](../tests/unit/accounts/test_models.py): `Anna@Example.COM` is saved as `anna@example.com` |
+| **Integration** | One request through the whole stack with the Django test client: URL, middleware, view, form, template, database | ~10 ms | [`test_signup_leads_to_the_role_choice`](../tests/integration/accounts/test_onboarding_views.py): after signup the user lands on "Who are you?" |
 | **E2E** | A whole user flow in a real browser (Chromium via Playwright) against a running server | ~2 s | [`test_user_logs_out_and_logs_in_again`](../tests/e2e/test_account_flows.py): log in, log out with the header menu, log in again |
 
 Most tests are unit and integration tests: they are fast and point at the broken line.
@@ -22,21 +22,26 @@ milestone test tickets (#14, #21, #28, #40), together with a coverage review.
 ## Where tests live
 
 ```
-accounts/tests/        unit + integration tests of the accounts app (one folder per app)
-jobs/tests/            the same for the jobs app
-tests/                 checks that belong to no app: settings, base layout, theme, deploy,
-                       migrations, media storage, mockups
-tests/e2e/             Playwright flows; a flow goes through several apps
-tests/e2e/helpers.py   shared E2E helpers: PHONE, LAPTOP, log_in(), assert_fits_the_screen()
+tests/unit/<app>/          unit tests of one app (accounts, jobs, chat, reviews, translations)
+tests/unit/project/        unit tests of no app: settings, theme, deploy, migrations, mockups
+tests/integration/<app>/   integration tests of one app, through the Django test client
+tests/integration/project/ integration tests of no app: base layout, request log, toolbar
+tests/e2e/                 Playwright flows; a flow goes through several apps
+tests/e2e/helpers.py       shared E2E helpers: PHONE, LAPTOP, log_in(), assert_fits_the_screen()
 tests/e2e/built_screenshots.py   not a test (no test_ prefix, run by path): saves
-                       docs/mockups/built/*.png
-conftest.py            fixtures for every test: fast_password_hasher, in_memory_file_storage
+                           docs/mockups/built/*.png
+tests/support/             shared test code, no tests: factories.py (users, jobs), photos.py,
+                           chat.py, claude.py, email.py, production.py, static_files.py,
+                           story_labels.py (the plugin), translations.py (the .po checks)
+conftest.py                fixtures for every test: fast_password_hasher, in_memory_file_storage
 ```
 
-A test of one app lives in that app: if the app is removed, its tests go with it. The level
-is in the file docstring (`Unit tests:` …), not in the folder name.
+Since #172 the folder is the level, then the app: `uv run pytest tests/unit` runs only the
+fast tests, `uv run pytest tests/*/jobs` one app. The file docstring still names the level
+(`Unit tests:` …); a file whose docstring and folder disagree stops the run. A test file never
+imports from another test file: shared data and fakes live in `tests/support/`.
 
-`tests/test_migrations.py` fails when a model changes without a migration
+`tests/unit/project/test_migrations.py` fails when a model changes without a migration
 (`makemigrations --check`).
 
 ## How to run
@@ -46,7 +51,7 @@ docker compose up -d                  # PostgreSQL; the tests create their own t
 sudo apt install gettext              # once per machine, for the translation tests (macOS: brew install gettext)
 uv run playwright install chromium    # once per clone, for tests/e2e/
 uv run pytest                         # everything, E2E included (~30 s)
-uv run pytest accounts/tests/test_models.py              # one file
+uv run pytest tests/unit/accounts/test_models.py              # one file
 uv run pytest -k password_reset                          # tests whose name matches
 uv run pytest tests/e2e                                  # only the E2E tests
 uv run pytest tests/e2e --headed --slowmo 500            # watch the browser click
@@ -59,7 +64,7 @@ uv run pre-commit install                                # once per clone: ruff 
 ```
 
 gettext is a program, not a Python package, so `uv sync` cannot install it; the translation
-tests (`tests/test_translations.py`) use its `msgfmt` to check that every `.mo` matches its `.po`.
+tests (`tests/unit/project/test_translations.py`) use its `msgfmt` to check that every `.mo` matches its `.po`.
 
 To build the Allure report locally (needs Node.js; report settings are in `allurerc.json`):
 
@@ -88,7 +93,7 @@ check blocks the merge:
   `if` must be tested both ways), settings in `pyproject.toml`
 - `interrogate`: **≥ 80 %** of functions and classes have a docstring
 - translations (#29, #30): `makemessages` must change nothing in `locale/` (a string wrapped
-  in the code but missing from the `.po` files fails the run); `tests/test_translations.py`
+  in the code but missing from the `.po` files fails the run); `tests/unit/project/test_translations.py`
   checks with `msgfmt` that every string of every `.po` is translated and not fuzzy, that
   every `.mo` is compiled from its `.po`, that placeholders are not broken
   (`--check-format`) and that plural strings have all the language's forms (`--check-header`)
@@ -107,7 +112,7 @@ check blocks the merge:
   the checks start with `Expect: …`.
 - A section comment that cites spec items names the issue and the spec file:
   `# Filters, iteration 2 (#18, docs/specs/job-list.md R12-R21; AC15-AC19)` (older files: #133).
-- A test without a story or a docstring stops the run (`tests/story_labels.py`).
+- A test without a story or a docstring stops the run (`tests/support/story_labels.py`).
 
 ## Techniques we use
 
@@ -139,15 +144,15 @@ check blocks the merge:
 - **Lazy strings in a unit test** (#33). A `gettext_lazy` string is translated when it is
   read, into the language active at that moment; a view test before it may have left another
   language active. Wrap the assert in `with translation.override("en"):`
-  (`jobs/tests/test_shown_text.py`); the test passed in the random order of the full run by
+  (`tests/unit/jobs/test_shown_text.py`); the test passed in the random order of the full run by
   luck and failed only in a fixed order.
 - **A fake translator** (#31). `TRANSLATION_BACKEND` points to
   `translations/backends/fake_claude.py` locally and in tests, which returns `[pl] <text>`;
   tests of the real backend pass a fake `anthropic` client, so no test calls the API
-  (`translations/tests/test_claude_backend.py`).
+  (`tests/unit/translations/test_claude_backend.py`).
 - **A fixed clock.** Tests that depend on the time replace `django.utils.timezone.now` with
-  pytest's `monkeypatch` (`frozen_now` in `jobs/tests/test_models.py` and
-  `jobs/tests/test_job_filter.py`; one shared fixture: #133). No new dependency.
+  pytest's `monkeypatch` (`frozen_now` in `tests/unit/jobs/test_models.py` and
+  `tests/unit/jobs/test_job_filter.py`; one shared fixture: #133). No new dependency.
 - **Uploaded files in tests.** `in_memory_file_storage` (root `conftest.py`) keeps photos in
   memory, never in `media/` or the real bucket. `live_server` cannot serve them, so a
   screenshot that must show photos returns a picture with `page.route("**/media/**", …)`;
@@ -166,11 +171,11 @@ check blocks the merge:
 - **A fast password hasher in tests.** Django hashes passwords with a million PBKDF2
   rounds (~0.7 s each), slow on purpose against stolen hashes. The root `conftest.py`
   switches the tests to one MD5 round: the whole run went from ~2 min to ~30 s. A test in
-  `tests/test_deploy.py` checks that production still uses PBKDF2.
+  `tests/unit/project/test_deploy.py` checks that production still uses PBKDF2.
 - **pytest runs without Django Debug Toolbar.** pytest uses `config.settings.local`, like
   `runserver`, but `local.py` skips the toolbar when `PYTEST_VERSION` is set (pytest sets it at
   start). Tests that need the toolbar switch it on themselves with `override_settings` and
-  reload `config/urls.py` (`tests/test_debug_toolbar_page.py`, #135).
+  reload `config/urls.py` (`tests/integration/project/test_debug_toolbar_page.py`, #135).
 - **Two users at once in E2E** (#28): each gets its own
   `browser.new_context(viewport=PHONE, has_touch=True)` with its own cookies, so the worker and
   the employer stay logged in side by side. In #40 the two phones also speak two languages
@@ -199,7 +204,7 @@ check blocks the merge:
   mockups in `docs/mockups/` are 390 px wide, and so are the built screenshots next to them;
   checks stay at 360 px.
 - **Testing a data migration** (`test_migration_keeps_existing_confirmations` in
-  [test_work_permit.py](../accounts/tests/test_work_permit.py), #13): Django's
+  [test_work_permit.py](../tests/unit/accounts/test_work_permit.py), #13): Django's
   `MigrationExecutor` moves the test database back to the migration before, the test creates
   data the old way, migrates forward and checks the data survived. No extra library.
 - **Coverage is a map, not a goal.** 100 % means every line ran in some test, not that
@@ -208,7 +213,7 @@ check blocks the merge:
 
 ## What the tests do not check
 
-- **Non-text contrast.** `tests/test_theme_contrast.py` checks text colours on their
+- **Non-text contrast.** `tests/unit/project/test_theme_contrast.py` checks text colours on their
   backgrounds (WCAG AA, 4.5:1), not input borders or the focus outline (WCAG 1.4.11, 3:1).
   Pages were checked by hand; an automatic check is a candidate for #48.
 - **JavaScript coverage.** Coverage measures Python only, and nothing warns when a new script

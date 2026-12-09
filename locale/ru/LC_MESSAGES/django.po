@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 20:28+0100\n"
+"POT-Creation-Date: 2026-12-09 00:43+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -15,36 +15,36 @@ msgstr ""
 "n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || "
 "(n%100>=11 && n%100<=14)? 2 : 3);\n"
 
-#: accounts/admin.py
+#: apps/accounts/admin.py
 msgid "Profile"
 msgstr "Профиль"
 
-#: accounts/admin.py
+#: apps/accounts/admin.py
 msgid "Emails"
 msgstr "Письма"
 
-#: accounts/admin.py
+#: apps/accounts/admin.py
 msgid "Permissions"
 msgstr "Права доступа"
 
-#: accounts/admin.py
+#: apps/accounts/admin.py
 msgid "Important dates"
 msgstr "Важные даты"
 
-#: accounts/forms.py
+#: apps/accounts/forms.py
 msgid "Wrong email or password."
 msgstr "Неверный email или пароль."
 
-#: accounts/forms.py
+#: apps/accounts/forms.py
 msgid "Please confirm your email first. We sent you a link when you signed up."
 msgstr "Сначала подтвердите email. Мы отправили вам ссылку при регистрации."
 
-#: accounts/forms.py templates/accounts/employer_profile.html
+#: apps/accounts/forms.py templates/accounts/employer_profile.html
 #: templates/accounts/worker_profile.html
 msgid "Email"
 msgstr "Email"
 
-#: accounts/forms.py
+#: apps/accounts/forms.py
 msgid ""
 "Optional. Shown only to the people you work with, until the day of the job "
 "is over."
@@ -52,236 +52,236 @@ msgstr ""
 "Необязательно. Видят только те, с кем вы работаете, и только до конца дня "
 "работы."
 
-#: accounts/forms.py
+#: apps/accounts/forms.py
 msgid "I am allowed to work in Germany"
 msgstr "У меня есть право работать в Германии"
 
-#: accounts/forms.py
+#: apps/accounts/forms.py
 msgid ""
 "For example as an EU citizen, or with a residence permit that allows work."
 msgstr ""
 "Например, как гражданин ЕС или с видом на жительство, который разрешает "
 "работу."
 
-#: accounts/forms.py templates/accounts/_worker_profile_card.html
+#: apps/accounts/forms.py templates/accounts/_worker_profile_card.html
 msgid "Skills"
 msgstr "Навыки"
 
-#: accounts/forms.py
+#: apps/accounts/forms.py
 msgid "Languages you speak"
 msgstr "Языки, на которых вы говорите"
 
-#: accounts/forms.py
+#: apps/accounts/forms.py
 msgid "Legal status"
 msgstr "Правовой статус"
 
-#: accounts/forms.py templates/accounts/_employer_profile_card.html
+#: apps/accounts/forms.py templates/accounts/_employer_profile_card.html
 msgid "Trades"
 msgstr "Виды работ"
 
-#: accounts/models.py templates/jobs/job_detail.html
+#: apps/accounts/models.py templates/jobs/job_detail.html
 msgid "Employer"
 msgstr "Работодатель"
 
-#: accounts/models.py reviews/models.py
+#: apps/accounts/models.py apps/reviews/models.py
 msgid "Worker"
 msgstr "Рабочий"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "email"
 msgstr "email"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "name"
 msgstr "имя"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "phone"
 msgstr "телефон"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "For example +49 151 12345678 or 0151 12345678."
 msgstr "Например, +49 151 12345678 или 0151 12345678."
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "role"
 msgstr "роль"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "preferred language"
 msgstr "предпочитаемый язык"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "email notifications"
 msgstr "уведомления по email"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid ""
 "New applications and decisions on applications. Emails about your password "
 "are always sent."
 msgstr "Новые заявки и решения по заявкам. Письма о пароле приходят всегда."
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "email confirmed at"
 msgstr "email подтверждён"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "confirmation link sent at"
 msgstr "ссылка для подтверждения отправлена"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "work permit confirmed at"
 msgstr "право на работу подтверждено"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Demolition"
 msgstr "Демонтаж"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Debris clearing"
 msgstr "Вынос мусора"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Carrying materials"
 msgstr "Переноска материалов"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Earthworks / digging"
 msgstr "Земляные работы / копка"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Site cleaning"
 msgstr "Уборка объекта"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Scaffolding helper"
 msgstr "Подсобник на лесах"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Bricklayer's helper"
 msgstr "Подсобник каменщика"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Drywall helper"
 msgstr "Подсобник гипсокартонщика"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Plastering helper"
 msgstr "Подсобник штукатура"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Painting helper"
 msgstr "Подсобник маляра"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "German"
 msgstr "Немецкий"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "English"
 msgstr "Английский"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Russian"
 msgstr "Русский"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Ukrainian"
 msgstr "Украинский"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Polish"
 msgstr "Польский"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Romanian"
 msgstr "Румынский"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Turkish"
 msgstr "Турецкий"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Bulgarian"
 msgstr "Болгарский"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Croatian"
 msgstr "Хорватский"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Serbian"
 msgstr "Сербский"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Bosnian"
 msgstr "Боснийский"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Hungarian"
 msgstr "Венгерский"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Albanian"
 msgstr "Албанский"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Arabic"
 msgstr "Арабский"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Italian"
 msgstr "Итальянский"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Self-employed (Gewerbe)"
 msgstr "Самозанятый (Gewerbe)"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Minijob"
 msgstr "Minijob"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Employed"
 msgstr "По найму"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "user"
 msgstr "пользователь"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "team size"
 msgstr "размер бригады"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "1 = only you. 2-10 = your crew, including you."
 msgstr "1 = только вы. 2–10 = ваша бригада, включая вас."
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "skills"
 msgstr "навыки"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "spoken languages"
 msgstr "языки"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "legal status"
 msgstr "правовой статус"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "worker profile"
 msgstr "профиль рабочего"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "worker profiles"
 msgstr "профили рабочих"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Individual"
 msgstr "Без бригады"
 
-#: accounts/models.py reviews/models.py
+#: apps/accounts/models.py apps/reviews/models.py
 #, python-format
 msgid "Crew of %(count)d"
 msgid_plural "Crew of %(count)d"
@@ -290,87 +290,87 @@ msgstr[1] "Бригада из %(count)d человек"
 msgstr[2] "Бригада из %(count)d человек"
 msgstr[3] "Бригада из %(count)d человека"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Window fitting"
 msgstr "Монтаж окон"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Drywall"
 msgstr "Гипсокартон"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Plastering"
 msgstr "Штукатурные работы"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Painting"
 msgstr "Малярные работы"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Tiling"
 msgstr "Плиточные работы"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Roofing"
 msgstr "Кровельные работы"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Bricklaying"
 msgstr "Каменная кладка"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Carpentry"
 msgstr "Плотницкие работы"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Electrical"
 msgstr "Электромонтаж"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Plumbing & heating"
 msgstr "Сантехника и отопление"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Landscaping"
 msgstr "Ландшафтные работы"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "General contractor"
 msgstr "Генподрядчик"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Private person"
 msgstr "Частное лицо"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Other"
 msgstr "Другое"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "company name"
 msgstr "название компании"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "Leave empty if you hire as a private person."
 msgstr "Оставьте пустым, если нанимаете как частное лицо."
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "trades"
 msgstr "виды работ"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "employer profile"
 msgstr "профиль работодателя"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "employer profiles"
 msgstr "профили работодателей"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "email verification required"
 msgstr "требуется подтверждение email"
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid ""
 "Off: a new account is active and logged in at once, with no confirmation "
 "email, e.g. for a demo. Its address stays unconfirmed, so it gets no emails."
@@ -379,11 +379,11 @@ msgstr ""
 "подтверждения, например для демонстрации. Его адрес остаётся "
 "неподтверждённым, поэтому писем он не получает."
 
-#: accounts/models.py
+#: apps/accounts/models.py
 msgid "site settings"
 msgstr "настройки сайта"
 
-#: accounts/validators.py
+#: apps/accounts/validators.py
 msgid ""
 "Enter the number with a country code, e.g. +49 151 12345678, or with an area "
 "code, e.g. 0151 12345678."
@@ -391,117 +391,117 @@ msgstr ""
 "Введите номер с кодом страны, например +49 151 12345678, или с кодом города, "
 "например 0151 12345678."
 
-#: accounts/views.py
+#: apps/accounts/views.py
 msgid "Welcome to BauHelfer! Your account is ready."
 msgstr "Добро пожаловать в BauHelfer! Ваш аккаунт готов."
 
-#: accounts/views.py
+#: apps/accounts/views.py
 msgid "Your email is confirmed. Welcome to BauHelfer!"
 msgstr "Ваш email подтверждён. Добро пожаловать в BauHelfer!"
 
-#: accounts/views.py
+#: apps/accounts/views.py
 msgid "Profile saved."
 msgstr "Профиль сохранён."
 
-#: chat/forms.py
+#: apps/chat/forms.py
 msgid "Message"
 msgstr "Сообщение"
 
-#: chat/forms.py
+#: apps/chat/forms.py
 msgid "Write a message…"
 msgstr "Напишите сообщение…"
 
-#: chat/models.py jobs/models.py reviews/models.py
+#: apps/chat/models.py apps/jobs/models.py apps/reviews/models.py
 msgid "application"
 msgstr "заявка"
 
-#: chat/models.py
+#: apps/chat/models.py
 msgid "sender"
 msgstr "отправитель"
 
-#: chat/models.py
+#: apps/chat/models.py
 msgid "text"
 msgstr "текст"
 
-#: chat/models.py jobs/models.py
+#: apps/chat/models.py apps/jobs/models.py
 msgid "original language"
 msgstr "язык оригинала"
 
-#: chat/models.py jobs/models.py reviews/models.py
+#: apps/chat/models.py apps/jobs/models.py apps/reviews/models.py
 msgid "created at"
 msgstr "создана"
 
-#: chat/models.py
+#: apps/chat/models.py
 msgid "read at"
 msgstr "прочитано"
 
-#: chat/models.py jobs/models.py
+#: apps/chat/models.py apps/jobs/models.py
 msgid "message"
 msgstr "сообщение"
 
-#: chat/models.py
+#: apps/chat/models.py
 msgid "messages"
 msgstr "сообщения"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "Hourly rate, €"
 msgstr "Ставка в час, €"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid ""
 "Write in your language, up to 1000 characters. Workers read it in theirs."
 msgstr "Пишите на своём языке, до 1000 символов. Рабочие прочитают на своём."
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "The date cannot be in the past."
 msgstr "Дата не может быть в прошлом."
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 #, python-format
 msgid "At least %(wage)s € on this date (German minimum wage)."
 msgstr "Не меньше %(wage)s € на эту дату (минимальная зарплата в Германии)."
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "Any day"
 msgstr "Любой день"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "Next 7 days"
 msgstr "Ближайшие 7 дней"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "Next 30 days"
 msgstr "Ближайшие 30 дней"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "Date"
 msgstr "Дата"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "All types"
 msgstr "Все виды"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "Job type"
 msgstr "Вид работы"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "All districts"
 msgstr "Все районы"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "District"
 msgstr "Район"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "Photos"
 msgstr "Фото"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "Choose at least one photo."
 msgstr "Выберите хотя бы одно фото."
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 #, python-format
 msgid "You can add %(count)d more photo."
 msgid_plural "You can add %(count)d more photos."
@@ -510,220 +510,220 @@ msgstr[1] "Можно добавить ещё %(count)d фото."
 msgstr[2] "Можно добавить ещё %(count)d фото."
 msgstr[3] "Можно добавить ещё %(count)d фото."
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 #, python-format
 msgid "%(name)s: %(error)s"
 msgstr "%(name)s: %(error)s"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "Message to the employer"
 msgstr "Сообщение работодателю"
 
-#: jobs/forms.py
+#: apps/jobs/forms.py
 msgid "Workers I bring"
 msgstr "Сколько рабочих я приведу"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "Munich area (outside the city)"
 msgstr "Окрестности Мюнхена (за городом)"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "Open"
 msgstr "Открыта"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "Filled"
 msgstr "Набрана"
 
-#: jobs/models.py jobs/views.py
+#: apps/jobs/models.py apps/jobs/views.py
 msgid "Done"
 msgstr "Завершена"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "Cancelled"
 msgstr "Отменена"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "employer"
 msgstr "работодатель"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "job type"
 msgstr "вид работы"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "description"
 msgstr "описание"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "address"
 msgstr "адрес"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "district"
 msgstr "район"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "latitude"
 msgstr "широта"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "longitude"
 msgstr "долгота"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "date"
 msgstr "дата"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "start time"
 msgstr "время начала"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "hours"
 msgstr "часы"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "workers needed"
 msgstr "нужно рабочих"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "hourly rate (€)"
 msgstr "ставка в час (€)"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "status"
 msgstr "статус"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "done at"
 msgstr "дата завершения"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "job"
 msgstr "вакансия"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "jobs"
 msgstr "вакансии"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "photo"
 msgstr "фото"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "thumbnail"
 msgstr "миниатюра"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "uploaded at"
 msgstr "загружено"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "job photo"
 msgstr "фото вакансии"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "job photos"
 msgstr "фото вакансий"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "Pending"
 msgstr "На рассмотрении"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "Accepted"
 msgstr "Принята"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "Rejected"
 msgstr "Отклонена"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "Job filled"
 msgstr "Вакансия закрыта"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "Withdrawn"
 msgstr "Отозвана"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "worker"
 msgstr "рабочий"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "workers offered"
 msgstr "предложено рабочих"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "workers accepted"
 msgstr "принято рабочих"
 
-#: jobs/models.py
+#: apps/jobs/models.py
 msgid "applications"
 msgstr "заявки"
 
-#: jobs/photos.py
+#: apps/jobs/photos.py
 msgid "Upload a photo in JPEG, PNG or WebP format."
 msgstr "Загрузите фото в формате JPEG, PNG или WebP."
 
-#: jobs/photos.py
+#: apps/jobs/photos.py
 msgid "This picture has too many pixels. Please upload a normal photo."
 msgstr "В этом изображении слишком много пикселей. Загрузите обычное фото."
 
-#: jobs/photos.py
+#: apps/jobs/photos.py
 msgid "A photo can be at most 5 MB."
 msgstr "Фото может быть не больше 5 МБ."
 
-#: jobs/shown_text.py
+#: apps/jobs/shown_text.py
 msgid "Translated from German by AI"
 msgstr "Переведено ИИ с немецкого"
 
-#: jobs/shown_text.py
+#: apps/jobs/shown_text.py
 msgid "Translated from English by AI"
 msgstr "Переведено ИИ с английского"
 
-#: jobs/shown_text.py
+#: apps/jobs/shown_text.py
 msgid "Translated from Russian by AI"
 msgstr "Переведено ИИ с русского"
 
-#: jobs/shown_text.py
+#: apps/jobs/shown_text.py
 msgid "Translated from Ukrainian by AI"
 msgstr "Переведено ИИ с украинского"
 
-#: jobs/shown_text.py
+#: apps/jobs/shown_text.py
 msgid "Translated from Polish by AI"
 msgstr "Переведено ИИ с польского"
 
-#: jobs/shown_text.py
+#: apps/jobs/shown_text.py
 msgid "Translated from Romanian by AI"
 msgstr "Переведено ИИ с румынского"
 
-#: jobs/shown_text.py
+#: apps/jobs/shown_text.py
 msgid "Translated from Turkish by AI"
 msgstr "Переведено ИИ с турецкого"
 
-#: jobs/shown_text.py
+#: apps/jobs/shown_text.py
 msgid "Translated by AI"
 msgstr "Переведено ИИ"
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "Please fill in your company profile before posting a job."
 msgstr "Перед размещением вакансии заполните профиль компании."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "Job posted. You can add photos below."
 msgstr "Вакансия размещена. Ниже можно добавить фото."
 
-#: jobs/views.py templates/jobs/job_detail.html
+#: apps/jobs/views.py templates/jobs/job_detail.html
 msgid "Past"
 msgstr "Прошла"
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "Job saved."
 msgstr "Вакансия сохранена."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 #, python-format
 msgid "%(count)d photo added."
 msgid_plural "%(count)d photos added."
@@ -732,39 +732,39 @@ msgstr[1] "Добавлено %(count)d фото."
 msgstr[2] "Добавлено %(count)d фото."
 msgstr[3] "Добавлено %(count)d фото."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "Photo deleted."
 msgstr "Фото удалено."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "Job cancelled."
 msgstr "Вакансия отменена."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "Job marked as done."
 msgstr "Вакансия отмечена как завершённая."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "Complete your profile to apply."
 msgstr "Чтобы подать заявку, заполните профиль."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "This job no longer takes applications."
 msgstr "На эту вакансию больше нельзя подать заявку."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "You have already applied to this job."
 msgstr "Вы уже подали заявку на эту вакансию."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "Application sent."
 msgstr "Заявка отправлена."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "This application was already decided."
 msgstr "По этой заявке уже принято решение."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 #, python-format
 msgid "Accepted: %(count)d worker from %(name)s."
 msgid_plural "Accepted: %(count)d workers from %(name)s."
@@ -773,102 +773,102 @@ msgstr[1] "Принято: %(count)d рабочих от %(name)s."
 msgstr[2] "Принято: %(count)d рабочих от %(name)s."
 msgstr[3] "Принято: %(count)d рабочего от %(name)s."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "The job is filled. The other pending applications were closed."
 msgstr "Вакансия набрана. Остальные заявки на рассмотрении закрыты."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 #, python-format
 msgid "Rejected: %(name)s."
 msgstr "Отклонено: %(name)s."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 #, python-format
 msgid "Cancelled: %(name)s. The job is open again."
 msgstr "Отменено: %(name)s. Вакансия снова открыта."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 #, python-format
 msgid "Cancelled: %(name)s."
 msgstr "Отменено: %(name)s."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "This application can no longer be withdrawn."
 msgstr "Эту заявку уже нельзя отозвать."
 
-#: jobs/views.py
+#: apps/jobs/views.py
 msgid "Application withdrawn."
 msgstr "Заявка отозвана."
 
-#: reviews/forms.py
+#: apps/reviews/forms.py
 msgid "Rating"
 msgstr "Оценка"
 
-#: reviews/forms.py
+#: apps/reviews/forms.py
 msgid "What went well? (optional)"
 msgstr "Что было хорошо? (необязательно)"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "On time"
 msgstr "Пунктуальность"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Careful work"
 msgstr "Аккуратная работа"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Hard-working"
 msgstr "Трудолюбие"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Left the site clean"
 msgstr "Порядок на объекте после работы"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Followed safety rules"
 msgstr "Соблюдение техники безопасности"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Paid in full and on time"
 msgstr "Оплата полностью и вовремя"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Job as described"
 msgstr "Работа соответствует описанию"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Safe workplace"
 msgstr "Безопасное рабочее место"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Clear instructions"
 msgstr "Понятные указания"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "Respectful"
 msgstr "Уважительное отношение"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "author"
 msgstr "автор"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "rating"
 msgstr "оценка"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "tags"
 msgstr "метки"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "review"
 msgstr "отзыв"
 
-#: reviews/models.py
+#: apps/reviews/models.py
 msgid "reviews"
 msgstr "отзывы"
 
-#: reviews/views.py
+#: apps/reviews/views.py
 msgid "Review published."
 msgstr "Отзыв опубликован."
 

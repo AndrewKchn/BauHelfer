@@ -12,10 +12,10 @@ import pytest
 from django.utils import timezone
 from playwright.sync_api import expect
 
-from chat.models import Message
-from jobs.models import Application
-from jobs.tests.test_views import make_job
-from reviews.models import Review
+from apps.chat.models import Message
+from apps.jobs.models import Application
+from apps.reviews.models import Review
+from tests.support.factories import make_job
 
 from .helpers import (
     PHONE,

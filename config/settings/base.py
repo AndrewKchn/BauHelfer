@@ -29,11 +29,11 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "accounts",
-    "jobs",
-    "translations",
-    "reviews",  # #38
-    "chat",  # #35
+    "apps.accounts",
+    "apps.jobs",
+    "apps.translations",
+    "apps.reviews",  # #38
+    "apps.chat",  # #35
 ]
 
 MIDDLEWARE = [
@@ -48,10 +48,10 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     # A logged-in user's profile language wins over the cookie (#29, i18n.md D3).
     # Needs request.user, so it comes after AuthenticationMiddleware.
-    "accounts.middleware.UserLanguageMiddleware",
+    "apps.accounts.middleware.UserLanguageMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     # Needs request.user, so it comes after AuthenticationMiddleware.
-    "accounts.middleware.OnboardingMiddleware",
+    "apps.accounts.middleware.OnboardingMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
@@ -67,7 +67,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
-                "chat.context_processors.unread_messages",  # the navigation badge (#35)
+                "apps.chat.context_processors.unread_messages",  # the navigation badge (#35)
             ],
         },
     },
@@ -75,10 +75,10 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# Custom user with email login (accounts/models.py). Must be set before the first migrate.
+# Custom user with email login (apps/accounts/models.py). Must be set before the first migrate.
 AUTH_USER_MODEL = "accounts.User"
 
-# URL names (accounts/urls.py, config/urls.py) for login and where to go after it.
+# URL names (apps/accounts/urls.py, config/urls.py) for login and where to go after it.
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "home"
@@ -157,7 +157,7 @@ DEFAULT_FROM_EMAIL = "BauHelfer <noreply@bauhelfer.local>"
 # Translating user texts (#31)
 # Who translates jobs and messages, chosen like EMAIL_BACKEND: here a fake Claude that
 # answers "[pl] <text>" without a key or network; production.py uses the real one.
-TRANSLATION_BACKEND = "translations.backends.fake_claude.FakeClaudeBackend"
+TRANSLATION_BACKEND = "apps.translations.backends.fake_claude.FakeClaudeBackend"
 # Read by translations.backends.claude; empty locally, so only the manual check uses one.
 ANTHROPIC_API_KEY = env("ANTHROPIC_API_KEY", default="")
 # Cost limits (#34): longer texts and texts above the daily limit are shown in the original
@@ -192,9 +192,9 @@ LOGGING = {
     # caplog listens there too, so the tests see every record.
     "root": {"handlers": ["console"], "level": "WARNING"},
     "loggers": {
-        "accounts": {"level": "INFO"},  # also accounts.views, accounts.signals, …
-        "jobs": {"level": "INFO"},
-        "translations": {"level": "INFO"},  # one line per call to Claude (#31)
+        # Every app's loggers are named after their module (apps.jobs.views, …), so this one
+        # key covers all apps, a new one too (#172). translations: one line per call (#31).
+        "apps": {"level": "INFO"},
         "config": {"level": "INFO"},  # the request log in production (#137)
         "django": {"level": "INFO"},
     },

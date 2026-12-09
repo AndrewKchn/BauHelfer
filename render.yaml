@@ -20,7 +20,6 @@ services:
         - .claude/**
         - .github/**
         - tests/**
-        - "**/tests/**"  # accounts/tests/ and future app tests
         - conftest.py
         - allurerc.json
         - docker-compose.yml

@@ -32,8 +32,7 @@ LOGGING = {
     },
     "loggers": {
         **LOGGING["loggers"],
-        "accounts": {"level": "DEBUG"},
-        "jobs": {"level": "DEBUG"},
+        "apps": {"level": "DEBUG"},
     },
 }
 

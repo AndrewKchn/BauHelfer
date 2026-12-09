@@ -66,16 +66,19 @@ Copy `.env.example` to `.env` before the first run.
   decisions; a changed one is superseded by a new record, never rewritten (#50);
   `docs/ARCHITECTURE.md` — Mermaid diagrams of services, apps, one request, data model (#50);
   `docs/SCENARIO.md` — the manual end-to-end scenario (#49)
-- Tests: `<app>/tests/` for one app's unit and integration tests; root `tests/` for checks
-  that belong to no app (settings, layout, deploy) and `tests/e2e/` for Playwright
-  (see `docs/TESTING.md`)
+- Tests: `tests/unit/<app>/` and `tests/integration/<app>/` by level, then app (`project/` for
+  checks of no app: settings, layout, deploy); `tests/e2e/` for Playwright; `tests/support/`
+  for shared test code (factories, fakes, the story plugin), never imported from a test file
+  (#172, see `docs/TESTING.md`)
 - `docs/specs/` — specs for complex tickets, written and decided before the failing tests
   (first: `onboarding.md`, #10); every decision says when to reopen it ("Revisit when …").
   A decision is never rewritten: when a later ticket changes it, the old one gets a pointer
   ("Replaced by …" / "Changed by #N") to the new one (#96)
 - `docs/mockups/` — frozen phone mockups of the planned UI (PNG + `README.md`: screen → tickets),
   saved in #122; `docs/mockups/built/<screen>.png` — the same screen as built (#19)
-- Django apps (`accounts/`, `jobs/`, `chat/`, …) are added ticket by ticket, see the plan
+- `apps/` — the Django apps, one folder per feature: `accounts`, `jobs`, `chat`, `reviews`,
+  `translations` (#172). Imported as `apps.jobs…`; each keeps its short label (`jobs`), which
+  names its tables and migrations, so `AUTH_USER_MODEL` stays `"accounts.User"`
 
 ## Conventions
 
@@ -108,7 +111,7 @@ Every new test is mutation-checked: break the code it guards, see it fail, undo 
 Every test file: docstring starting `Unit tests:` / `Integration tests:` / `E2E tests:` and
 `pytest.mark.story(N)` in `pytestmark` (a test from another ticket gets its own marker). Every
 test: docstring = short line (the title in the Allure report) + numbered steps ending with
-`Expect: …`. Missing ones stop the run (`tests/story_labels.py`).
+`Expect: …`. Missing ones stop the run (`tests/support/story_labels.py`).
 
 ## Working with the student
 
@@ -159,8 +162,9 @@ test: docstring = short line (the title in the Allure report) + numbered steps e
    the issue (`- [ ]` → `- [x]` via `gh issue edit`) without asking again, then show the list
    with its evidence. An item without evidence stays unticked and is raised with the student.
    Closing the issue does not tick them.
-7. Run `/ai-log`: drafts the AI_LOG entry; the student edits. The PR has no "AI usage" section:
-   the AI_LOG entry is the record.
+7. Run `/ai-log`: drafts the AI_LOG entry, short since #172 (task, my decisions, what went
+   wrong; see `docs/AI_LOG.md`); the student edits. The PR has no "AI usage" section: the
+   AI_LOG entry is the record.
 8. After "yes": the AI_LOG entry goes in its own last commit ("Add AI_LOG entry for #N"),
    push, then `gh pr ready`.
 9. The student merges on GitHub with "Create a merge commit" (squash is disabled to keep the

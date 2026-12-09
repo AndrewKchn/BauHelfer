@@ -21,14 +21,14 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
-from jobs.views import JobListView
+from apps.jobs.views import JobListView
 
 urlpatterns = [
     path("", JobListView.as_view(), name="home"),  # the home page is the job list (#18)
-    path("accounts/", include("accounts.urls")),
-    path("jobs/", include("jobs.urls")),
-    path("applications/", include("reviews.urls")),  # the review page (#38)
-    path("chat/", include("chat.urls")),  # #35
+    path("accounts/", include("apps.accounts.urls")),
+    path("jobs/", include("apps.jobs.urls")),
+    path("applications/", include("apps.reviews.urls")),  # the review page (#38)
+    path("chat/", include("apps.chat.urls")),  # #35
     path("admin/", admin.site.urls),
 ]
 

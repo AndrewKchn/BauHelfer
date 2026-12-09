@@ -42,9 +42,9 @@ on disk under `media/`, emails are printed to the console, and a fake translator
 
 ## How the apps work together
 
-Each Django app is one box; the arrows from the entry are the URL prefixes in
-`config/urls.py`. The home page `/` is the job list, so `jobs` has two. `translations` has no
-URL: only `jobs` and `chat` call it. The browser loads photos straight from Storage, not
+Each Django app is one box, and one folder in `apps/` (`apps/jobs/`, …); the arrows from the
+entry are the URL prefixes in `config/urls.py`. The home page `/` is the job list, so `jobs`
+has two. `translations` has no URL: only `jobs` and `chat` call it. The browser loads photos straight from Storage, not
 through Django.
 
 ```mermaid
@@ -117,9 +117,9 @@ sequenceDiagram
     participant B as Browser
     participant M as Middleware
     participant U as config/urls.py
-    participant V as jobs.views.JobDetailView
+    participant V as apps.jobs.views.JobDetailView
     participant DB as Models / PostgreSQL
-    participant S as jobs/shown_text.py
+    participant S as apps/jobs/shown_text.py
     participant T as translations
     participant TPL as Template
 
@@ -140,6 +140,9 @@ sequenceDiagram
 ```
 
 ### Which app owns what
+
+The app's label (first column) is also the start of its table names, e.g. `jobs_job`; the
+folder moved to `apps/` in #172, the label did not.
 
 | App | Owns |
 |---|---|
