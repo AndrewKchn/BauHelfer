@@ -7,13 +7,13 @@ unlisted picture would go unnoticed without these checks.
 
 import re
 import struct
-from pathlib import Path
 
 import pytest
+from django.conf import settings
 
 pytestmark = [pytest.mark.story(122)]
 
-MOCKUPS = Path(__file__).resolve().parent.parent / "docs" / "mockups"
+MOCKUPS = settings.BASE_DIR / "docs" / "mockups"
 README = MOCKUPS / "README.md"
 
 
