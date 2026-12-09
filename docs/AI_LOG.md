@@ -59,6 +59,20 @@ repo (#122), a separate reviewer agent that sees only the result (#98).
 
 ## Entry format
 
+Since #172 (after the defense, I chose this on 2026-12-08) an entry is short, 3–5 lines:
+
+```markdown
+## YYYY-MM-DD · #N Ticket title
+
+**Task:** what was asked, in one line.
+
+**My decisions:** what I chose, changed or rejected and why; my own ideas.
+
+**What went wrong:** what AI got wrong and how it was found ("nothing notable" if nothing).
+```
+
+Entries up to #171 use the full format:
+
 ```markdown
 ## YYYY-MM-DD · #N Ticket title
 

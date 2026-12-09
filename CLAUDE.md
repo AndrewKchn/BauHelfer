@@ -162,8 +162,9 @@ test: docstring = short line (the title in the Allure report) + numbered steps e
    the issue (`- [ ]` → `- [x]` via `gh issue edit`) without asking again, then show the list
    with its evidence. An item without evidence stays unticked and is raised with the student.
    Closing the issue does not tick them.
-7. Run `/ai-log`: drafts the AI_LOG entry; the student edits. The PR has no "AI usage" section:
-   the AI_LOG entry is the record.
+7. Run `/ai-log`: drafts the AI_LOG entry, short since #172 (task, my decisions, what went
+   wrong; see `docs/AI_LOG.md`); the student edits. The PR has no "AI usage" section: the
+   AI_LOG entry is the record.
 8. After "yes": the AI_LOG entry goes in its own last commit ("Add AI_LOG entry for #N"),
    push, then `gh pr ready`.
 9. The student merges on GitHub with "Create a merge commit" (squash is disabled to keep the
