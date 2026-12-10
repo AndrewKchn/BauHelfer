@@ -13,6 +13,7 @@ from django.urls import reverse
 from pytest_django.asserts import assertContains, assertRedirects
 
 from apps.accounts.models import SiteSettings
+from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(81)]
 
@@ -58,7 +59,7 @@ def test_signup_with_the_switch_off_logs_in_at_once(client, mailoutbox, switch):
     assert mailoutbox == []
 
 
-def test_superuser_turns_the_switch_off_in_admin(client, switch):
+def test_superuser_turns_the_switch_off_in_admin(switch):
     """A superuser changes the switch in admin, and the history records it (AC19).
 
     1. Log in as a superuser, open "Site settings", untick the switch, save
@@ -66,9 +67,8 @@ def test_superuser_turns_the_switch_off_in_admin(client, switch):
     3. Expect: one CHANGE entry by that superuser in admin's history
     """
     admin = User.objects.create_superuser(email="admin@example.com", password=PASSWORD)
-    client.force_login(admin)
 
-    response = client.post(
+    response = Visitor(admin).client.post(
         change_url(switch), {"_save": "Save"}
     )  # box not ticked = off
 
@@ -79,7 +79,7 @@ def test_superuser_turns_the_switch_off_in_admin(client, switch):
     ).exists()
 
 
-def test_staff_without_superuser_cannot_see_or_change_the_switch(client, switch):
+def test_staff_without_superuser_cannot_see_or_change_the_switch(switch):
     """Staff who is not a superuser gets 403, even with every permission (AC20, D14).
 
     1. Log in as a staff user with add / change / delete / view permission on SiteSettings
@@ -92,14 +92,16 @@ def test_staff_without_superuser_cannot_see_or_change_the_switch(client, switch)
     staff.user_permissions.set(
         Permission.objects.filter(content_type__model="sitesettings")
     )
-    client.force_login(staff)
+    as_staff = Visitor(staff)
 
-    assert client.get(change_url(switch)).status_code == 403
-    assert client.post(change_url(switch), {"_save": "Save"}).status_code == 403
+    assert as_staff.client.get(change_url(switch)).status_code == 403
+    assert (
+        as_staff.client.post(change_url(switch), {"_save": "Save"}).status_code == 403
+    )
     assert SiteSettings.load().email_verification_required is True
 
 
-def test_nobody_adds_or_deletes_the_row(client, switch):
+def test_nobody_adds_or_deletes_the_row(switch):
     """Not even a superuser can add a second row or delete the one row (AC21).
 
     1. Log in as a superuser
@@ -107,10 +109,10 @@ def test_nobody_adds_or_deletes_the_row(client, switch):
     3. Expect: 403 both times; still one row
     """
     admin = User.objects.create_superuser(email="admin@example.com", password=PASSWORD)
-    client.force_login(admin)
+    as_admin = Visitor(admin)
 
-    add = client.get(reverse("admin:accounts_sitesettings_add"))
-    delete = client.get(reverse("admin:accounts_sitesettings_delete", args=[switch.pk]))
+    add = as_admin.get("admin:accounts_sitesettings_add")
+    delete = as_admin.get("admin:accounts_sitesettings_delete", switch.pk)
 
     assert add.status_code == 403
     assert delete.status_code == 403

@@ -15,6 +15,7 @@ from pytest_django.asserts import assertContains, assertNotContains
 from apps.jobs.models import Application, Job
 from apps.reviews.models import EmployerTag, Review
 from tests.support.factories import make_employer, make_job, make_worker
+from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(39)]
 
@@ -59,7 +60,7 @@ def employer_url(user):
     return reverse("employer_detail", args=[user.pk])
 
 
-def test_guest_sees_the_employers_page(client, employer, worker):
+def test_guest_sees_the_employers_page(employer, worker):
     """Anyone can open it: card, rating, tags and reviews (R11, D4, D11).
 
     1. Ivan rates Anna 4 with Paid in full and on time
@@ -69,7 +70,7 @@ def test_guest_sees_the_employers_page(client, employer, worker):
     """
     rated(employer, worker, 4, [EmployerTag.PAID_ON_TIME])
 
-    response = client.get(employer_url(employer))
+    response = Visitor().get("employer_detail", employer.pk)
 
     assert response.status_code == 200
     assertContains(response, ">Employer profile</h1>")
@@ -80,21 +81,21 @@ def test_guest_sees_the_employers_page(client, employer, worker):
     assertContains(response, "Crew of 3")
 
 
-def test_page_has_no_contact_details(client, employer):
+def test_page_has_no_contact_details(employer):
     """The public page shows what the job page card shows, no phone or email (D11).
 
     1. Anna has a phone number
     2. Open her page as a guest
     3. Expect: no phone, no email
     """
-    response = client.get(employer_url(employer))
+    response = Visitor().get("employer_detail", employer.pk)
 
     assertNotContains(response, "+49 151 1111111")
     assertNotContains(response, "anna@example.com")
 
 
 @pytest.mark.parametrize("who", ["worker", "unknown", "no profile"])
-def test_page_of_someone_else_is_404(client, worker, who):
+def test_page_of_someone_else_is_404(worker, who):
     """Only an employer with a profile has a page (R11).
 
     1. Take a worker's id, an id nobody has, or an employer who has no profile yet
@@ -109,12 +110,12 @@ def test_page_of_someone_else_is_404(client, worker, who):
         ).pk,
     }
 
-    response = client.get(reverse("employer_detail", args=[ids[who]]))
+    response = Visitor().get("employer_detail", ids[who])
 
     assert response.status_code == 404
 
 
-def test_job_page_links_to_the_reviews(client, employer, worker):
+def test_job_page_links_to_the_reviews(employer, worker):
     """The job page's employer card: "2 reviews →" to her page (R12).
 
     1. Ivan rates Anna twice
@@ -124,26 +125,26 @@ def test_job_page_links_to_the_reviews(client, employer, worker):
     rated(employer, worker)
     rated(employer, worker)
 
-    response = client.get(reverse("job_detail", args=[make_job(employer).pk]))
+    response = Visitor().get("job_detail", make_job(employer).pk)
 
     assertContains(response, f'href="{employer_url(employer)}"')
     assertContains(response, "2 reviews →")
 
 
-def test_job_page_without_reviews_has_no_link(client, employer):
+def test_job_page_without_reviews_has_no_link(employer):
     """No review yet: nothing to read on her page, so no link (R12).
 
     1. Anna has no review
     2. Open her job as a guest
     3. Expect: "No reviews yet", no link to her page
     """
-    response = client.get(reverse("job_detail", args=[make_job(employer).pk]))
+    response = Visitor().get("job_detail", make_job(employer).pk)
 
     assertContains(response, "No reviews yet")
     assertNotContains(response, f'href="{employer_url(employer)}"')
 
 
-def test_own_page_has_no_link_to_itself(client, employer, worker):
+def test_own_page_has_no_link_to_itself(employer, worker):
     """ "My company" shows the reviews itself; no link to the public page (R13).
 
     1. Ivan rates Anna
@@ -151,9 +152,8 @@ def test_own_page_has_no_link_to_itself(client, employer, worker):
     3. Expect: the reviews, no "1 review →"
     """
     rated(employer, worker)
-    client.force_login(employer)
 
-    response = client.get(reverse("employer_profile"))
+    response = Visitor(employer).get("employer_profile")
 
     assertContains(response, ">Reviews</h2>")
     assertNotContains(response, "1 review →")

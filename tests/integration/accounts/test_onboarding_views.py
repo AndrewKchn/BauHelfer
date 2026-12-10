@@ -17,6 +17,8 @@ from pytest_django.asserts import (
     assertTemplateUsed,
 )
 
+from tests.support.visitor import Visitor
+
 pytestmark = [pytest.mark.django_db, pytest.mark.story(10)]
 
 User = get_user_model()
@@ -45,30 +47,28 @@ def user_with_role(role):
 
 
 @pytest.mark.parametrize("url_name", ["home", "worker_profile_edit", "password_reset"])
-def test_user_without_role_is_sent_back_to_the_role_choice(client, newbie, url_name):
+def test_user_without_role_is_sent_back_to_the_role_choice(newbie, url_name):
     """A user without a role cannot open other pages.
 
     1. Log in as a user without a role
     2. Open the home page / a profile page / password reset
     3. Expect: redirect to the role choice page
     """
-    client.force_login(newbie)
 
-    response = client.get(reverse(url_name))
+    response = Visitor(newbie).get(url_name)
 
     assertRedirects(response, reverse("role_select"))
 
 
-def test_role_choice_page_shows_two_choices(client, newbie):
+def test_role_choice_page_shows_two_choices(newbie):
     """The role choice page shows both choices as buttons in one form.
 
     1. Log in as a user without a role
     2. Open the role choice page
     3. Expect: status 200, the site layout and two submit buttons with role values
     """
-    client.force_login(newbie)
 
-    response = client.get(reverse("role_select"))
+    response = Visitor(newbie).get("role_select")
 
     assert response.status_code == 200
     assertTemplateUsed(response, "base.html")
@@ -96,7 +96,7 @@ def test_user_without_role_can_log_out(client, newbie):
 # AC4, AC5: admins and guests are not affected
 
 
-def test_admin_without_role_can_use_the_site_and_the_admin(client):
+def test_admin_without_role_can_use_the_site_and_the_admin():
     """An admin has no role and is never sent to the role choice.
 
     1. Log in as a staff user without a role
@@ -104,25 +104,25 @@ def test_admin_without_role_can_use_the_site_and_the_admin(client):
     3. Expect: both open with status 200
     """
     admin = User.objects.create_superuser(email="boss@example.com", password=PASSWORD)
-    client.force_login(admin)
+    as_admin = Visitor(admin)
 
-    assert client.get(reverse("home")).status_code == 200
-    assert client.get(reverse("admin:index")).status_code == 200
+    assert as_admin.get("home").status_code == 200
+    assert as_admin.get("admin:index").status_code == 200
 
 
-def test_guest_sees_the_home_page(client):
+def test_guest_sees_the_home_page():
     """A guest is not sent to the role choice.
 
     1. Open the home page without logging in
     2. Expect: status 200
     """
-    assert client.get(reverse("home")).status_code == 200
+    assert Visitor().get("home").status_code == 200
 
 
 @pytest.mark.parametrize(
     "url_name", ["role_select", "worker_profile_edit", "employer_profile_edit"]
 )
-def test_guest_must_log_in_for_onboarding_pages(client, url_name):
+def test_guest_must_log_in_for_onboarding_pages(url_name):
     """The role choice and profile pages need a login.
 
     1. Without logging in, open the role choice / a profile page
@@ -130,7 +130,7 @@ def test_guest_must_log_in_for_onboarding_pages(client, url_name):
     """
     url = reverse(url_name)
 
-    response = client.get(url)
+    response = Visitor().client.get(url)
 
     assertRedirects(response, f"{reverse('login')}?next={url}")
 
@@ -142,7 +142,7 @@ def test_guest_must_log_in_for_onboarding_pages(client, url_name):
     ("role", "url_name"),
     [("worker", "worker_profile_edit"), ("employer", "employer_profile_edit")],
 )
-def test_choosing_a_role_saves_it_and_opens_the_profile(client, newbie, role, url_name):
+def test_choosing_a_role_saves_it_and_opens_the_profile(newbie, role, url_name):
     """Choosing a role saves it and opens the profile form of that role.
 
     1. Log in as a user without a role
@@ -150,25 +150,23 @@ def test_choosing_a_role_saves_it_and_opens_the_profile(client, newbie, role, ur
     3. Expect: redirect to the worker / employer profile form
     4. Expect: the role is saved in the database
     """
-    client.force_login(newbie)
 
-    response = client.post(reverse("role_select"), {"role": role})
+    response = Visitor(newbie).post("role_select", data={"role": role})
 
     assertRedirects(response, reverse(url_name))
     newbie.refresh_from_db()
     assert newbie.role == role
 
 
-def test_choosing_an_unknown_role_shows_an_error(client, newbie):
+def test_choosing_an_unknown_role_shows_an_error(newbie):
     """A made-up role value is rejected and nothing is saved.
 
     1. Log in as a user without a role
     2. Send the role form with role = "admin" (not one of the buttons)
     3. Expect: the page again with an error; the role is still empty
     """
-    client.force_login(newbie)
 
-    response = client.post(reverse("role_select"), {"role": "admin"})
+    response = Visitor(newbie).post("role_select", data={"role": "admin"})
 
     assert response.status_code == 200
     assertContains(response, "Select a valid choice.")
@@ -202,21 +200,20 @@ def test_role_choice_needs_the_csrf_token_from_the_page(newbie):
     ("role", "url_name"),
     [("worker", "worker_profile_edit"), ("employer", "employer_profile_edit")],
 )
-def test_user_with_a_role_skips_the_role_choice(client, role, url_name):
+def test_user_with_a_role_skips_the_role_choice(role, url_name):
     """A user who has a role is sent from the role choice to their profile.
 
     1. Log in as a worker / employer
     2. Open the role choice page
     3. Expect: redirect to the worker / employer profile form
     """
-    client.force_login(user_with_role(role))
 
-    response = client.get(reverse("role_select"))
+    response = Visitor(user_with_role(role)).get("role_select")
 
     assertRedirects(response, reverse(url_name))
 
 
-def test_role_cannot_be_changed_by_posting_the_form_again(client):
+def test_role_cannot_be_changed_by_posting_the_form_again():
     """A worker cannot become an employer by sending the role form.
 
     1. Log in as a worker
@@ -224,9 +221,8 @@ def test_role_cannot_be_changed_by_posting_the_form_again(client):
     3. Expect: redirect to the worker profile; the role is still worker
     """
     worker = user_with_role("worker")
-    client.force_login(worker)
 
-    response = client.post(reverse("role_select"), {"role": "employer"})
+    response = Visitor(worker).post("role_select", data={"role": "employer"})
 
     assertRedirects(response, reverse("worker_profile_edit"))
     worker.refresh_from_db()
@@ -244,32 +240,30 @@ def test_role_cannot_be_changed_by_posting_the_form_again(client):
         ("employer", "My company", "My profile", "employer_profile"),
     ],
 )
-def test_menu_shows_the_profile_link_of_the_role(client, role, shown, hidden, url_name):
+def test_menu_shows_the_profile_link_of_the_role(role, shown, hidden, url_name):
     """The menu links to the profile of the user's own role only.
 
     1. Log in as a worker / employer
     2. Open the home page
     3. Expect: "My profile" / "My company" linking to that profile, not the other one
     """
-    client.force_login(user_with_role(role))
 
-    response = client.get(reverse("home"))
+    response = Visitor(user_with_role(role)).get("home")
 
     assertContains(response, shown)
     assertContains(response, f'href="{reverse(url_name)}"')
     assertNotContains(response, hidden)
 
 
-def test_menu_has_no_role_links_before_the_role_is_chosen(client, newbie):
+def test_menu_has_no_role_links_before_the_role_is_chosen(newbie):
     """Before choosing a role the menu offers only logout.
 
     1. Log in as a user without a role
     2. Open the role choice page
     3. Expect: "Log out" in the menu, no "My profile" or "My company"
     """
-    client.force_login(newbie)
 
-    response = client.get(reverse("role_select"))
+    response = Visitor(newbie).get("role_select")
 
     assertContains(response, "Log out")
     assertNotContains(response, "My profile")
@@ -289,9 +283,8 @@ def test_menu_links_are_only_in_the_dropdown(client, role, url_name):
     3. Expect: the profile link and "Log out" appear once each
     4. Expect: the dropdown has no class that hides it on some screen widths
     """
-    client.force_login(user_with_role(role))
 
-    response = client.get(reverse("home"))
+    response = Visitor(user_with_role(role)).get("home")
 
     assertContains(response, f'href="{reverse(url_name)}"', count=1)
     assertContains(response, "Log out", count=1)

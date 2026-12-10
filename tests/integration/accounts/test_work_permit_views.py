@@ -17,6 +17,7 @@ from django.utils.formats import date_format
 from pytest_django.asserts import assertContains, assertNotContains, assertRedirects
 
 from apps.accounts.models import WorkerProfile
+from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(13)]
 
@@ -38,10 +39,9 @@ def worker():
 
 
 @pytest.fixture
-def worker_client(client, worker):
+def as_worker(worker):
     """A browser logged in as the worker."""
-    client.force_login(worker)
-    return client
+    return Visitor(worker)
 
 
 def make_profile(user):
@@ -85,14 +85,14 @@ def work_permit_input(html):
 # R2: the checkbox on the form
 
 
-def test_form_shows_the_work_permit_checkbox(worker_client):
+def test_form_shows_the_work_permit_checkbox(as_worker):
     """The worker profile form has the work-permit checkbox.
 
     1. Log in as a worker without a profile
     2. Open the profile form
     3. Expect: an unticked checkbox "I am allowed to work in Germany"
     """
-    response = worker_client.get(reverse("worker_profile_edit"))
+    response = as_worker.get("worker_profile_edit")
 
     assertContains(response, "I am allowed to work in Germany")
     tag = work_permit_input(response.content.decode())
@@ -103,7 +103,7 @@ def test_form_shows_the_work_permit_checkbox(worker_client):
 # AC2: without the box nothing is saved
 
 
-def test_profile_is_not_saved_without_the_box(worker_client, worker):
+def test_profile_is_not_saved_without_the_box(as_worker, worker):
     """Without the ticked box the profile and the date are not saved.
 
     1. Log in as a worker without a profile
@@ -114,7 +114,7 @@ def test_profile_is_not_saved_without_the_box(worker_client, worker):
     data = form_data()
     del data["work_permit"]  # an unticked box is not sent at all
 
-    response = worker_client.post(reverse("worker_profile_edit"), data)
+    response = as_worker.post("worker_profile_edit", data=data)
 
     assert response.status_code == 200
     assert "work_permit" in response.context["user_form"].errors
@@ -126,7 +126,7 @@ def test_profile_is_not_saved_without_the_box(worker_client, worker):
 # AC3, AC4: saving stores the first date
 
 
-def test_ticking_the_box_saves_profile_and_date(worker_client, worker):
+def test_ticking_the_box_saves_profile_and_date(as_worker, worker):
     """With the ticked box the profile and the confirmation date are saved.
 
     1. Log in as a worker without a profile
@@ -136,7 +136,7 @@ def test_ticking_the_box_saves_profile_and_date(worker_client, worker):
     """
     before = timezone.now()
 
-    response = worker_client.post(reverse("worker_profile_edit"), form_data())
+    response = as_worker.post("worker_profile_edit", data=form_data())
 
     assertRedirects(response, reverse("worker_profile"))
     assert WorkerProfile.objects.filter(user=worker).exists()
@@ -144,7 +144,7 @@ def test_ticking_the_box_saves_profile_and_date(worker_client, worker):
     assert before <= worker.work_permit_confirmed_at <= timezone.now()
 
 
-def test_saving_again_keeps_the_first_date(worker_client, worker):
+def test_saving_again_keeps_the_first_date(as_worker, worker):
     """Editing the profile later does not move the confirmation date.
 
     1. Log in as a worker with a profile, confirmed on 5 January 2026
@@ -154,9 +154,7 @@ def test_saving_again_keeps_the_first_date(worker_client, worker):
     make_profile(worker)
     confirm(worker)
 
-    worker_client.post(
-        reverse("worker_profile_edit"), form_data(phone="+49 170 1234567")
-    )
+    as_worker.post("worker_profile_edit", data=form_data(phone="+49 170 1234567"))
 
     saved = User.objects.get(pk=worker.pk)  # a fresh copy, only what is in the database
     assert saved.phone == "+49 170 1234567"
@@ -166,7 +164,7 @@ def test_saving_again_keeps_the_first_date(worker_client, worker):
 # AC5: a confirmed worker sees the box ticked
 
 
-def test_confirmed_worker_sees_the_box_ticked(worker_client, worker):
+def test_confirmed_worker_sees_the_box_ticked(as_worker, worker):
     """The form of a confirmed worker starts with the box ticked.
 
     1. Log in as a worker with a profile and a confirmation
@@ -176,7 +174,7 @@ def test_confirmed_worker_sees_the_box_ticked(worker_client, worker):
     make_profile(worker)
     confirm(worker)
 
-    response = worker_client.get(reverse("worker_profile_edit"))
+    response = as_worker.get("worker_profile_edit")
 
     assert "checked" in work_permit_input(response.content.decode())
 
@@ -184,7 +182,7 @@ def test_confirmed_worker_sees_the_box_ticked(worker_client, worker):
 # AC7: not for employers
 
 
-def test_employer_form_has_no_work_permit_box(client):
+def test_employer_form_has_no_work_permit_box():
     """Employers are not asked about a work permit.
 
     1. Log in as an employer
@@ -194,9 +192,8 @@ def test_employer_form_has_no_work_permit_box(client):
     employer = User.objects.create_user(
         email="boss@example.com", password="x", role="employer"
     )
-    client.force_login(employer)
 
-    response = client.get(reverse("employer_profile_edit"))
+    response = Visitor(employer).get("employer_profile_edit")
 
     assert response.status_code == 200
     assertNotContains(response, 'name="work_permit"')
@@ -206,7 +203,7 @@ def test_employer_form_has_no_work_permit_box(client):
 # AC9: who sees what (D6)
 
 
-def test_profile_page_shows_the_confirmation_date(worker_client, worker):
+def test_profile_page_shows_the_confirmation_date(as_worker, worker):
     """The worker's own page shows when they confirmed.
 
     1. Log in as a worker with a profile, confirmed on 5 January 2026
@@ -217,7 +214,7 @@ def test_profile_page_shows_the_confirmation_date(worker_client, worker):
     make_profile(worker)
     confirm(worker)
 
-    response = worker_client.get(reverse("worker_profile"))
+    response = as_worker.get("worker_profile")
 
     assertContains(response, "Allowed to work in Germany", count=1)
     assertContains(response, f"You confirmed it on {FIRST_CONFIRMATION_TEXT}.")
@@ -256,7 +253,7 @@ def test_profile_card_of_an_unconfirmed_worker(worker):
 # AC8: admin (R6)
 
 
-def test_admin_shows_and_clears_the_confirmation(client, worker):
+def test_admin_shows_and_clears_the_confirmation(worker):
     """An admin sees the confirmation date and can clear it.
 
     1. A confirmed worker exists; an admin is logged in
@@ -267,17 +264,17 @@ def test_admin_shows_and_clears_the_confirmation(client, worker):
     """
     make_profile(worker)
     confirm(worker)
-    client.force_login(
+    as_admin = Visitor(
         User.objects.create_superuser(email="admin@example.com", password="x")
     )
     url = reverse("admin:accounts_user_change", args=[worker.pk])
 
-    response = client.get(url)
+    response = as_admin.client.get(url)
 
     assertContains(response, 'name="work_permit_confirmed_at_0"')
     assertContains(response, 'value="2026-01-05"')
 
-    response = client.post(
+    response = as_admin.client.post(
         url,
         {
             "email": worker.email,

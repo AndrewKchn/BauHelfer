@@ -5,10 +5,10 @@ Each test goes through the whole stack: URL, view, forms, template and database.
 
 import pytest
 from django.contrib.auth import get_user_model
-from django.urls import reverse
 from pytest_django.asserts import assertContains
 
 from apps.accounts.models import EmployerProfile, WorkerProfile
+from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(109)]
 
@@ -55,13 +55,12 @@ def user(request):
 
 
 @pytest.fixture
-def logged_in_client(client, user):
+def as_user(user):
     """A browser logged in as that user."""
-    client.force_login(user)
-    return client
+    return Visitor(user)
 
 
-def test_wrong_phone_is_not_saved(logged_in_client, user):
+def test_wrong_phone_is_not_saved(as_user, user):
     """A phone without a code shows the error with both formats; nothing is saved.
 
     1. Log in as a worker / an employer without a profile
@@ -71,9 +70,7 @@ def test_wrong_phone_is_not_saved(logged_in_client, user):
     """
     url_name, profile_model, data = FORMS[user.role]
 
-    response = logged_in_client.post(
-        reverse(url_name), {**data, "phone": "call my brother"}
-    )
+    response = as_user.post(url_name, data={**data, "phone": "call my brother"})
 
     assertContains(response, ERROR)
     assert profile_model.objects.count() == 0
@@ -81,7 +78,7 @@ def test_wrong_phone_is_not_saved(logged_in_client, user):
     assert user.phone == ""
 
 
-def test_phone_is_saved_as_entered(logged_in_client, user):
+def test_phone_is_saved_as_entered(as_user, user):
     """A valid number is saved exactly as typed.
 
     1. Log in as a worker / an employer without a profile
@@ -90,9 +87,7 @@ def test_phone_is_saved_as_entered(logged_in_client, user):
     """
     url_name, profile_model, data = FORMS[user.role]
 
-    response = logged_in_client.post(
-        reverse(url_name), {**data, "phone": "0151-123/456 78"}
-    )
+    response = as_user.post(url_name, data={**data, "phone": "0151-123/456 78"})
 
     assert response.status_code == 302
     assert profile_model.objects.count() == 1
@@ -100,7 +95,7 @@ def test_phone_is_saved_as_entered(logged_in_client, user):
     assert user.phone == "0151-123/456 78"
 
 
-def test_profile_form_has_a_tel_input_and_a_hint(logged_in_client, user):
+def test_profile_form_has_a_tel_input_and_a_hint(as_user, user):
     """The profile form shows the phone as a tel input with the format hint.
 
     1. Log in as a worker / an employer
@@ -109,13 +104,13 @@ def test_profile_form_has_a_tel_input_and_a_hint(logged_in_client, user):
     """
     url_name, _, _ = FORMS[user.role]
 
-    response = logged_in_client.get(reverse(url_name))
+    response = as_user.get(url_name)
 
     assertContains(response, 'type="tel" name="phone"')
     assertContains(response, HINT)
 
 
-def test_admin_rejects_a_wrong_phone(client):
+def test_admin_rejects_a_wrong_phone():
     """The admin uses the same check, because it is on the model.
 
     1. A user exists; an admin is logged in
@@ -124,11 +119,11 @@ def test_admin_rejects_a_wrong_phone(client):
     """
     admin = User.objects.create_superuser(email="admin@example.com", password="x")
     user = User.objects.create_user(email="anna@example.com", password="x")
-    client.force_login(admin)
 
-    response = client.post(
-        reverse("admin:accounts_user_change", args=[user.pk]),
-        {
+    response = Visitor(admin).post(
+        "admin:accounts_user_change",
+        user.pk,
+        data={
             "email": "anna@example.com",
             "phone": "abc",
             "preferred_language": "en",

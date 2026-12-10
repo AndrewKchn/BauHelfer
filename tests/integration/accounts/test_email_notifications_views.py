@@ -14,6 +14,7 @@ from django.utils import timezone
 from pytest_django.asserts import assertContains
 
 from apps.accounts.models import EmployerProfile, WorkerProfile
+from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(27)]
 
@@ -64,7 +65,7 @@ def checkbox(html):
 
 
 @pytest.mark.parametrize("role", ["worker", "employer"])
-def test_profile_form_has_the_checkbox_ticked(client, role):
+def test_profile_form_has_the_checkbox_ticked(role):
     """The profile form of both roles shows "Email notifications", ticked (R10).
 
     The same form opens right after the role choice, so this is also "at signup" (D4).
@@ -72,9 +73,8 @@ def test_profile_form_has_the_checkbox_ticked(client, role):
     1. Log in as a new worker (or employer) and open the profile form
     2. Expect: a checkbox "email_notifications", ticked, labelled "Email notifications"
     """
-    client.force_login(make_user(role))
 
-    response = client.get(reverse(f"{role}_profile_edit"))
+    response = Visitor(make_user(role)).get(f"{role}_profile_edit")
 
     tag = checkbox(response.content.decode())
     assert tag, "no email_notifications checkbox"
@@ -83,16 +83,15 @@ def test_profile_form_has_the_checkbox_ticked(client, role):
 
 
 @pytest.mark.parametrize("role", ["worker", "employer"])
-def test_saving_the_profile_unticked_turns_the_emails_off(client, role):
+def test_saving_the_profile_unticked_turns_the_emails_off(role):
     """Saving the profile form with the box unticked turns the emails off.
 
     1. Log in as a worker (or employer) and send the profile form without the box
     2. Expect: a redirect to the profile page; email_notifications is False
     """
     user = make_user(role)
-    client.force_login(user)
 
-    response = client.post(reverse(f"{role}_profile_edit"), FORM_DATA[role])
+    response = Visitor(user).post(f"{role}_profile_edit", data=FORM_DATA[role])
 
     assert response.status_code == 302
     user.refresh_from_db()
@@ -101,7 +100,7 @@ def test_saving_the_profile_unticked_turns_the_emails_off(client, role):
 
 @pytest.mark.parametrize("role", ["worker", "employer"])
 @pytest.mark.parametrize(("on", "text"), [(True, "On"), (False, "Off")])
-def test_profile_page_says_whether_the_emails_are_on(client, role, on, text):
+def test_profile_page_says_whether_the_emails_are_on(role, on, text):
     """The profile page of both roles says "Email notifications" On or Off (R11).
 
     1. Log in as a worker (or employer) with the emails on (or off)
@@ -111,9 +110,8 @@ def test_profile_page_says_whether_the_emails_are_on(client, role, on, text):
     user = make_user(role)
     user.email_notifications = on
     user.save()
-    client.force_login(user)
 
-    response = client.get(reverse(f"{role}_profile"))
+    response = Visitor(user).get(f"{role}_profile")
 
     html = re.sub(r"\s+", " ", response.content.decode())
     assert re.search(rf"Email notifications</dt> <dd[^>]*>{text}</dd>", html), html
@@ -139,15 +137,14 @@ def test_password_reset_ignores_the_checkbox(client, mailoutbox):
 @pytest.mark.parametrize(
     ("role", "last_field"), [("worker", "legal_status"), ("employer", "trades")]
 )
-def test_checkbox_is_last_before_save(client, role, last_field):
+def test_checkbox_is_last_before_save(role, last_field):
     """The checkbox is a setting, so it comes after all profile fields (mine, D4).
 
     1. Log in as a worker (or employer) and open the profile form
     2. Expect: the checkbox comes after the last profile field and before "Save profile"
     """
-    client.force_login(make_user(role))
 
-    html = client.get(reverse(f"{role}_profile_edit")).content.decode()
+    html = Visitor(make_user(role)).get(f"{role}_profile_edit").content.decode()
 
     last = html.rindex(f'name="{last_field}"')
     box = html.index('name="email_notifications"')
