@@ -1,7 +1,7 @@
 # Spec: Job places (#41)
 
-Status: **agreed** for iteration 1. I decided the questions below on 2026-12-10, before any
-tests.
+Status: iteration 1 **agreed** and built; iteration 2 **agreed**. I decided the questions below
+on 2026-12-10 and 2026-12-11, before the tests of each iteration.
 
 ## Goal
 
@@ -13,7 +13,7 @@ workers (contacts.md).
 
 The ticket grows in three iterations, one section each:
 
-1. Centres of the 25 districts: `Job.map_point`, latitude / longitude removed (this section).
+1. Centres of the 25 districts: `Job.map_point`, latitude / longitude removed.
 2. Towns around Munich: new places with centres, one "outside the city" entry in the filter.
 3. Search by postcode or name in the job form.
 
@@ -24,6 +24,7 @@ The ticket grows in three iterations, one section each:
 | Post a job | the address is found on the map, the district is shown under it ("Found on the map · Schwabing-West") | the employer picks the place; iteration 3 lets them find it by postcode or name | D1, D4 |
 | Map | markers spread at the jobs' addresses | every job of a place stands on the same point; how the map shows several jobs on one point is decided in #42 | D1 |
 | Map | "Schwabing-West · 1,2 km" on the job card | the distance is to the place's centre, not the address (#42) | D1 |
+| Post a job, Jobs list | a district | a location: a district or a town; the label says "Location" | D9 |
 
 ## Iteration 1: centres of the 25 districts
 
@@ -59,6 +60,59 @@ AC5. `Job` has no `latitude` or `longitude` field; the migration is in the repo
 
 Tests that change: `tests/unit/jobs/test_models.py` (two tests on latitude / longitude are
 removed) and the docstring of the form test that lists the fields the form leaves out.
+
+## Iteration 2: towns around Munich
+
+### Requirements
+
+R5. `District` is renamed `Place`, the field `Job.district` is renamed `Job.place` (D9). A
+    migration renames the column; every job keeps its value. The filter reads `?place=`.
+    This rename is its own commit and changes no behaviour.
+R6. `Place` gets 44 towns (D10) between the 25 districts and "Munich area (outside the city)":
+    the 29 municipalities of Landkreis München and 15 towns of the other Landkreise of the
+    Munich region, in alphabetical order. A town's value is its name in lower case with
+    umlauts and ß spelled out (`ottobrunn`, `graefelfing`, `unterschleissheim`), its label
+    the official name, not translated (like the districts).
+R7. `places.py`: `CENTRES` gets the 44 towns' centres, computed as in R2 from their
+    OpenStreetMap boundaries (`admin_level=8`); `TOWNS` is the set of the 44 town values.
+R8. The job form's location list has three groups: "Munich" (the 25 districts, official
+    order), "Around Munich" (the 44 towns, alphabetical), and "Munich area (outside the
+    city)" last (D11).
+R9. The job list filter offers the 25 districts and one entry "Outside the city", which
+    shows the jobs in all towns and those "outside the city" (D12). A town as the filter
+    value (`?place=ottobrunn`) is not in the list and is ignored, like any unknown value
+    (job-list.md R16).
+R10. The job card, the job page, the employer's jobs and the chat header show the town's name
+    as they show a district now (`get_place_display`).
+R11. The label "District" becomes "Location", "All districts" becomes "All locations"; the
+    new strings are translated into all 7 languages.
+
+### Out of scope
+
+- Search by postcode or name: iteration 3. Until then the form has a plain list of 70 entries.
+- `seed_demo` stays with jobs in city districts.
+
+### Acceptance criteria
+
+Unit tests:
+
+AC6. `Place` lists the 25 districts in official order, then the 44 towns alphabetically, then
+     "outside the city": 70 entries.
+AC7. `TOWNS` is exactly the 44 towns; each has a centre inside the Munich region (latitude
+     47.9–48.5, longitude 10.8–12.0); the districts' centres stay inside Munich (AC2); no two
+     places share a centre (AC3).
+AC8. A job in Ottobrunn passes `full_clean()`; its `map_point` is Ottobrunn's centre.
+AC9. The filter form's location choices are "All locations", the 25 districts and "Outside
+     the city"; filtering by "Outside the city" keeps the jobs in towns and "outside the
+     city" and drops those in districts; `?place=ottobrunn` filters nothing.
+AC10. The job form's location field has the three groups of R8.
+
+Integration tests:
+
+AC11. Posting a job in Ottobrunn through the form saves it with `place="ottobrunn"`; the job
+      list shows "Ottobrunn" on its card.
+AC12. The job list with `?place=outside_munich` shows a job in Ottobrunn and one "outside the
+      city", not one in Sendling.
 
 ## Decisions
 
@@ -109,3 +163,28 @@ D8. **The centres live in the code, not in a database table** (mine, 2026-12-10)
     "outside the city" label could no longer be translated by `gettext`). Revisit in iteration 2:
     with about 60 places and their postcodes, a data file read by the code may be easier to
     read than a Python dict.
+D9. **`District` becomes `Place`, `district` becomes `place`** (mine, 2026-12-11). Ottobrunn is
+    not a district: a name that lies trips every reader of the code. The rename is mechanical
+    and checked by the existing tests. Rejected: adding the towns to `District` (the name
+    would be wrong from then on); renaming only the class (two names for one thing). The UI
+    says "Location" (Claude's default): "Place" is not how forms ask for it in English. Cost:
+    an old link with `?district=` no longer filters.
+D10. **The towns: the Munich region** (mine, 2026-12-11; how D3 is applied). The "neighbouring
+    Landkreise" are the other 7 Landkreise of the Munich planning region (Dachau, Ebersberg,
+    Erding, Freising, Fürstenfeldbruck, Landsberg am Lech, Starnberg). From each: its seat
+    and every town over 20,000 inhabitants (Wikidata, 31 Dec 2025): Dachau, Karlsfeld,
+    Ebersberg, Vaterstetten, Erding, Freising, Neufahrn bei Freising, Moosburg, Germering,
+    Fürstenfeldbruck, Olching, Puchheim, Landsberg am Lech, Starnberg, Gauting. From
+    Landkreis München all 29 municipalities, without its three uninhabited forest areas.
+    Rejected: the Landkreise bordering Landkreis München (Rosenheim, Miesbach,
+    Bad Tölz-Wolfratshausen are not in the region). Revisit with D3.
+D11. **The form's list has groups "Munich" and "Around Munich"** (Claude's default). 70 entries
+    in one list are hard to scan until the search of iteration 3; HTML `<optgroup>` gives two
+    headings at no cost. "Outside the city" keeps its label "Munich area (outside the city)":
+    it now means a place that is not in the list.
+D12. **The filter folds the towns into one "Outside the city" entry** (mine, 2026-12-10; as
+    discussed). 44 more filter entries would bury the districts; a worker who filters for
+    "outside" wants everything outside. Revisit when workers ask for one town.
+D13. **The data stays a Python dict** (Claude's default; the revisit of D8). One line per place
+    is still easy to read at 69 places; a data file would need a loader and its own errors.
+    Revisit in iteration 3 if the postcodes make it hard to read.
