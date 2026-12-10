@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 00:43+0100\n"
+"POT-Creation-Date: 2026-12-10 23:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -564,14 +564,6 @@ msgstr "adresă"
 #: apps/jobs/models.py
 msgid "district"
 msgstr "cartier"
-
-#: apps/jobs/models.py
-msgid "latitude"
-msgstr "latitudine"
-
-#: apps/jobs/models.py
-msgid "longitude"
-msgstr "longitudine"
 
 #: apps/jobs/models.py
 msgid "date"
@@ -1867,6 +1859,12 @@ msgstr ""
 #: templates/reviews/review_form.html
 msgid "Publish review"
 msgstr "Publicați recenzia"
+
+#~ msgid "latitude"
+#~ msgstr "latitudine"
+
+#~ msgid "longitude"
+#~ msgstr "longitudine"
 
 #~ msgid "Company"
 #~ msgstr "Firmă"

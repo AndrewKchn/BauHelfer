@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 00:43+0100\n"
+"POT-Creation-Date: 2026-12-10 23:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -566,14 +566,6 @@ msgstr "adres"
 #: apps/jobs/models.py
 msgid "district"
 msgstr "dzielnica"
-
-#: apps/jobs/models.py
-msgid "latitude"
-msgstr "szerokość geograficzna"
-
-#: apps/jobs/models.py
-msgid "longitude"
-msgstr "długość geograficzna"
 
 #: apps/jobs/models.py
 msgid "date"
@@ -1884,6 +1876,12 @@ msgstr ""
 #: templates/reviews/review_form.html
 msgid "Publish review"
 msgstr "Opublikuj opinię"
+
+#~ msgid "latitude"
+#~ msgstr "szerokość geograficzna"
+
+#~ msgid "longitude"
+#~ msgstr "długość geograficzna"
 
 #~ msgid "Company"
 #~ msgstr "Firma"

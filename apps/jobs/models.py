@@ -143,13 +143,6 @@ class Job(models.Model):
     )
     address = models.CharField(_("address"), max_length=200)
     district = models.CharField(_("district"), max_length=60, choices=District.choices)
-    # 6 decimal places are about 10 cm; empty until geocoding (#41) fills them (spec D3).
-    latitude = models.DecimalField(
-        _("latitude"), max_digits=9, decimal_places=6, null=True, blank=True
-    )
-    longitude = models.DecimalField(
-        _("longitude"), max_digits=9, decimal_places=6, null=True, blank=True
-    )
     date = models.DateField(_("date"))
     start_time = models.TimeField(_("start time"))
     # The validators check forms; the constraints in Meta check the database itself.
@@ -203,6 +196,18 @@ class Job(models.Model):
         # A time cannot be added to, a date and time can.
         start = datetime.combine(self.date, self.start_time)
         return start + timedelta(hours=self.hours)
+
+    @property
+    def map_point(self):
+        """(latitude, longitude) of the centre of the job's district, or None outside the city.
+
+        Read from the district alone, never stored (job-places.md R3, D1): the same point for
+        every job of a place, so a corrected centre moves them all.
+        """
+        # Imported here: places.py imports District from this module.
+        from apps.jobs.places import CENTRES
+
+        return CENTRES.get(self.district)
 
     @property
     def end_time(self):
