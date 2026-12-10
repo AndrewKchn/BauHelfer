@@ -1,6 +1,6 @@
 # Spec: Job places (#41)
 
-Status: iteration 1 **agreed** and built; iteration 2 **agreed**. I decided the questions below
+Status: iterations 1 and 2 **agreed** and built; iteration 3 **agreed**. I decided the questions below
 on 2026-12-10 and 2026-12-11, before the tests of each iteration.
 
 ## Goal
@@ -114,6 +114,66 @@ AC11. Posting a job in Ottobrunn through the form saves it with `place="ottobrun
 AC12. The job list with `?place=outside_munich` shows a job in Ottobrunn and one "outside the
       city", not one in Sendling.
 
+## Iteration 3: search by postcode or name
+
+### Requirements
+
+R12. `places.py`: `POSTCODES`, for each district and town its postcodes, from the postcode
+     boundaries in OpenStreetMap (`boundary=postal_code`): a postcode belongs to a place
+     when at least 10 % of its area lies in it, so a postcode can lead to two places
+     (81369: Sendling and Sendling-Westpark). 75 Munich postcodes, 162 pairs in all.
+     "Outside the city" has none.
+R13. `find_places(query)` in `places.py`: the places whose name or postcodes contain the
+     query, districts first (official order), then towns (alphabetical). Case is ignored,
+     and ä/ö/ü/ß and ae/oe/ue/ss are folded the same way on both sides, so "Gräfelfing",
+     "Graefelfing" and "grafelfing" find the same town (D4). A query of fewer than 2
+     characters gives the 25 districts. "Outside the city" is never in the result.
+R14. A view `place_search` (`/jobs/places/?q=…`, employers only, like the job form, D18)
+     answers with the suggestions as an HTML fragment: one button per place, its name and
+     its postcodes; then, always last, "Another place outside the city", so a place that is
+     not in the list can still be chosen; "Nothing found" above it when nothing matched.
+R15. The job form keeps the plain location list (R8), so it works without JavaScript. Next
+     to it a search field "Postcode or name" asks `place_search` through HTMX while the
+     employer types (`hx-trigger="input changed delay:200ms, focus"`) and shows the answer
+     under it (D17). A few lines of script hide the plain list once the page has
+     JavaScript, and on a tap on a suggestion write its value into the list and its name
+     into the field. The form sends the same value as before; the server checks it as
+     before.
+R16. The suggestions are `<button type="button">`: Tab and Enter work without own keyboard
+     code, and screen readers announce them; the suggestion area is `aria-live="polite"`.
+R17. On the edit page the search field shows the job's place.
+R18. New strings ("Postcode or name", "Nothing found") are translated into all 7 languages.
+
+### Out of scope
+
+- Local names such as "Westend" or "Neuperlach" (D4).
+- Searching the job list filter: it has 26 entries.
+
+### Acceptance criteria
+
+Unit tests:
+
+AC13. Every district and town has at least one postcode, each of 5 digits; "outside the city"
+      has none; every postcode of a district starts with 80 or 81.
+AC14. 81369 leads to both Sendling and Sendling-Westpark; 85521 to Ottobrunn (and Hohenbrunn,
+      whose Riemerling shares it).
+AC15. `find_places("8136")` gives Sendling and Sendling-Westpark; "Gräfelfing",
+      "graefelfing" and "GRAFELFING" each give Gräfelfing; "x" gives the 25 districts in
+      official order; "xyz" gives nothing; no result holds "outside the city".
+AC16. `find_places("haching")` gives the towns whose name contains it, alphabetically:
+      Oberhaching, Unterhaching.
+
+Integration tests:
+
+AC17. `place_search?q=8136` as an employer answers 200 with buttons for Sendling and
+      Sendling-Westpark, then "Another place outside the city"; `q=xyz` shows "Nothing
+      found" and that last button; a guest is sent to log in, a worker is refused.
+AC18. The job form page has the search field with `hx-get` to `place_search` and still the
+      plain location list; posting the form with a town still saves it (AC11).
+
+The tap on a suggestion (the few lines of script) is checked in a browser by the M7 test
+ticket #179 (D15).
+
 ## Decisions
 
 D1. **The point of a job is the centre of its place, not of its address** (mine, 2026-12-10).
@@ -190,3 +250,26 @@ D12. **The filter folds the towns into one "Outside the city" entry** (mine, 202
 D13. **The data stays a Python dict** (Claude's default; the revisit of D8). One line per place
     is still easy to read at 69 places; a data file would need a loader and its own errors.
     Revisit in iteration 3 if the postcodes make it hard to read.
+D14. **One search field instead of the list** (mine, 2026-12-11). Asked how the results
+     should look, I chose one field with suggestions, as on classified-ads sites. Rejected:
+     a search field with result buttons above the visible list (A: two controls);
+     rebuilding the list's options (C: type, then open the list: two steps). Hiding options
+     inside a `<select>` does not work on an iPhone, so the list cannot simply be filtered.
+     How it is built: D17.
+D15. **The search field's E2E test goes to a new M7 test ticket, #179** (mine, 2026-12-11; my
+     recommendation was one E2E test in this ticket). `CLAUDE.md` keeps E2E tests in a
+     milestone's test ticket, and M7 had none, so I added it, as for M2–M6. Costs: until
+     #179, nothing runs the tap on a suggestion automatically; this ticket checks it by
+     hand on screenshots.
+D16. **Replaced by D17** (Claude's default, 2026-12-11): folding in Python for the options
+     and in JavaScript for the query. With the search on the server, there is no folding in
+     JavaScript.
+D17. **The search runs on the server, through HTMX** (mine, 2026-12-11). I found ~100 lines
+     of JavaScript too much for one field. HTMX is already in the project (ADR-0001), the
+     search is Python in one place, and the Django test client tests it. Rejected: a full
+     combobox in JavaScript (~100 lines, folding in two languages, only E2E can test it);
+     suggestions as buttons built in JavaScript (~50 lines). Costs: a request to the server
+     per pause in typing; a new view and URL. Revisit when the search must work offline.
+D18. **`place_search` is for employers only** (Claude's default): only the job form uses it,
+     so it has the same mixins as the form. Its data are public; this only keeps the URL
+     from being one more open endpoint.
