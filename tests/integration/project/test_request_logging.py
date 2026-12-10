@@ -15,6 +15,7 @@ from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 
 from tests.support.production import production  # noqa: F401 (a fixture)
+from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(137)]
 
@@ -120,11 +121,11 @@ def test_reset_link_is_hidden_when_a_middleware_answers_first(client, caplog):
     4. Expect: neither the uid nor the token is in any record
     """
     user = User.objects.create_user(email="ben@example.com", password="Gerüst-2026")
-    client.force_login(user)
+    as_newbie = Visitor(user)
     uid = urlsafe_base64_encode(force_bytes(user.pk))
     token = default_token_generator.make_token(user)
 
-    client.get(
+    as_newbie.client.get(
         reverse("password_reset_confirm", kwargs={"uidb64": uid, "token": token})
     )
 

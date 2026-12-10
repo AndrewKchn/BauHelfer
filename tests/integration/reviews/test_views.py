@@ -15,6 +15,7 @@ from pytest_django.asserts import assertContains, assertNotContains
 from apps.jobs.models import Application, Job
 from apps.reviews.models import Review
 from tests.support.factories import make_employer, make_job, make_worker
+from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(38)]
 
@@ -51,11 +52,6 @@ def application(employer, worker):
     )
 
 
-def review_url(application):
-    """The review page of `application`."""
-    return reverse("review_create", args=[application.pk])
-
-
 def messages_of(response):
     """The texts of the messages shown on the page after the redirect."""
     return [str(message) for message in response.context["messages"]]
@@ -64,16 +60,15 @@ def messages_of(response):
 # Who gets the page (R7, D10; AC5)
 
 
-def test_worker_gets_the_employer_tags(client, application, worker):
+def test_worker_gets_the_employer_tags(application, worker):
     """The worker rates the employer: the employer's tags, not the worker's (R2, R8).
 
     1. Open the review page as Ivan
     2. Expect: 200; the stars, an employer tag, the hint that it cannot be changed; no
        worker tag
     """
-    client.force_login(worker)
 
-    response = client.get(review_url(application))
+    response = Visitor(worker).get("review_create", application.pk)
 
     assertContains(response, 'name="rating"')
     assertContains(response, EMPLOYER_TAG)
@@ -81,22 +76,21 @@ def test_worker_gets_the_employer_tags(client, application, worker):
     assertNotContains(response, WORKER_TAG)
 
 
-def test_employer_gets_the_worker_tags(client, application, employer):
+def test_employer_gets_the_worker_tags(application, employer):
     """The employer rates the worker: the worker's tags (R2, R8).
 
     1. Open the review page as Anna
     2. Expect: 200; a worker tag; no employer tag
     """
-    client.force_login(employer)
 
-    response = client.get(review_url(application))
+    response = Visitor(employer).get("review_create", application.pk)
 
     assertContains(response, WORKER_TAG)
     assertNotContains(response, EMPLOYER_TAG)
 
 
 @pytest.mark.parametrize("role", ["worker", "employer"])
-def test_stranger_gets_404(client, application, role):
+def test_stranger_gets_404(application, role):
     """Another worker or employer cannot tell the application exists (R7, D10).
 
     1. Log in as another worker / another employer
@@ -107,16 +101,16 @@ def test_stranger_gets_404(client, application, role):
         stranger = make_worker("olga@example.com")
     else:
         stranger = make_employer("bob@example.com")
-    client.force_login(stranger)
+    as_stranger = Visitor(stranger)
 
-    get = client.get(review_url(application))
-    post = client.post(review_url(application), {"rating": "5"})
+    get = as_stranger.get("review_create", application.pk)
+    post = as_stranger.review(application, rating="5")
 
     assert (get.status_code, post.status_code) == (404, 404)
     assert not Review.objects.exists()
 
 
-def test_job_that_is_not_done_gets_404(client, employer, worker):
+def test_job_that_is_not_done_gets_404(employer, worker):
     """can_review says no: 404, as for a stranger (R7, D1, D10).
 
     1. Save Ivan's accepted application of a filled job next week
@@ -127,18 +121,17 @@ def test_job_that_is_not_done_gets_404(client, employer, worker):
     application = Application.objects.create(
         job=job, worker=worker, workers_accepted=1, status="accepted"
     )
-    client.force_login(worker)
 
-    assert client.get(review_url(application)).status_code == 404
+    assert Visitor(worker).get("review_create", application.pk).status_code == 404
 
 
-def test_guest_is_sent_to_login(client, application):
+def test_guest_is_sent_to_login(application):
     """Logged in only (R7).
 
     1. Open the review page without logging in
     2. Expect: a redirect to the login page
     """
-    response = client.get(review_url(application))
+    response = Visitor().get("review_create", application.pk)
 
     assert response.status_code == 302
     assert response.url.startswith(reverse("login"))
@@ -147,19 +140,16 @@ def test_guest_is_sent_to_login(client, application):
 # Publishing a review (R8; AC6)
 
 
-def test_worker_publishes_a_review(client, application, worker):
+def test_worker_publishes_a_review(application, worker):
     """Stars and tags saved; back to "My applications", "Done" tab (R8, D4).
 
     1. POST 4 stars and two employer tags as Ivan, following the redirect
     2. Expect: one review by Ivan with them; "My applications" at #tab-done; the message
        "Review published."
     """
-    client.force_login(worker)
 
-    response = client.post(
-        review_url(application),
-        {"rating": "4", "tags": ["paid_on_time", "respectful"]},
-        follow=True,
+    response = Visitor(worker).review(
+        application, rating="4", tags=["paid_on_time", "respectful"], follow=True
     )
 
     saved = Review.objects.get()
@@ -169,15 +159,14 @@ def test_worker_publishes_a_review(client, application, worker):
     assert messages_of(response) == ["Review published."]
 
 
-def test_employer_publishes_a_review(client, application, employer):
+def test_employer_publishes_a_review(application, employer):
     """The employer goes back to the job page (R8, D4).
 
     1. POST 5 stars without tags as Anna, following the redirect
     2. Expect: one review by Anna with 5 stars and no tags; the job page; the message
     """
-    client.force_login(employer)
 
-    response = client.post(review_url(application), {"rating": "5"}, follow=True)
+    response = Visitor(employer).review(application, rating="5", follow=True)
 
     saved = Review.objects.get()
     assert (saved.author, saved.rating, saved.tags) == (employer, 5, [])
@@ -186,32 +175,28 @@ def test_employer_publishes_a_review(client, application, employer):
     assert messages_of(response) == ["Review published."]
 
 
-def test_stars_are_required(client, application, worker):
+def test_stars_are_required(application, worker):
     """Without stars: the form again, nothing saved (R8, D2).
 
     1. POST only a tag as Ivan
     2. Expect: 200 with a form error on rating; no review
     """
-    client.force_login(worker)
 
-    response = client.post(review_url(application), {"tags": ["paid_on_time"]})
+    response = Visitor(worker).review(application, tags=["paid_on_time"])
 
     assert response.status_code == 200
     assert "rating" in response.context["form"].errors
     assert not Review.objects.exists()
 
 
-def test_tag_of_the_other_list_is_refused(client, application, worker):
+def test_tag_of_the_other_list_is_refused(application, worker):
     """A worker cannot give the employer a worker tag (R2).
 
     1. POST 4 stars and the worker tag "on_time" as Ivan
     2. Expect: 200 with a form error on tags; no review
     """
-    client.force_login(worker)
 
-    response = client.post(
-        review_url(application), {"rating": "4", "tags": ["on_time"]}
-    )
+    response = Visitor(worker).review(application, rating="4", tags=["on_time"])
 
     assert response.status_code == 200
     assert "tags" in response.context["form"].errors
@@ -221,25 +206,25 @@ def test_tag_of_the_other_list_is_refused(client, application, worker):
 # Only one review per side (R9, D6, D8; AC7)
 
 
-def test_second_review_gets_404(client, application, worker):
+def test_second_review_gets_404(application, worker):
     """After the review the page is gone for its author (R9, D6).
 
     1. POST a review as Ivan
     2. GET and POST the page again
     3. Expect: 404 both times; still one review, with the first rating
     """
-    client.force_login(worker)
-    client.post(review_url(application), {"rating": "4"})
+    as_worker = Visitor(worker)
+    as_worker.review(application, rating="4")
 
-    get = client.get(review_url(application))
-    post = client.post(review_url(application), {"rating": "1"})
+    get = as_worker.get("review_create", application.pk)
+    post = as_worker.review(application, rating="1")
 
     assert (get.status_code, post.status_code) == (404, 404)
     assert Review.objects.get().rating == 4
 
 
 def test_review_saved_by_another_tab_meanwhile_gives_404(
-    client, application, worker, monkeypatch
+    application, worker, monkeypatch
 ):
     """Two tabs at the same moment: the database refuses the second, the page says 404 (R9,
     D8).
@@ -251,9 +236,8 @@ def test_review_saved_by_another_tab_meanwhile_gives_404(
     """
     Review.objects.create(application=application, author=worker, rating=4)
     monkeypatch.setattr(Application, "can_review", lambda self, user: True)
-    client.force_login(worker)
 
-    response = client.post(review_url(application), {"rating": "1"})
+    response = Visitor(worker).review(application, rating="1")
 
     assert response.status_code == 404
     assert Review.objects.get().rating == 4

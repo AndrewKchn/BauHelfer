@@ -7,7 +7,6 @@ Spec: docs/specs/ratings.md, iteration 2 (R7-R10, D1, D3, D5).
 import datetime
 
 import pytest
-from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
 from pytest_django.asserts import assertContains, assertNotContains
@@ -15,6 +14,7 @@ from pytest_django.asserts import assertContains, assertNotContains
 from apps.jobs.models import Application, Job
 from apps.reviews.models import EmployerTag, Review, WorkerTag
 from tests.support.factories import make_employer, make_job, make_worker
+from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(39)]
 
@@ -57,7 +57,7 @@ def rated(employer, worker, worker_tags=(), employer_tags=(), job_type="demoliti
     return application
 
 
-def test_worker_sees_the_tag_summary(client, employer, worker):
+def test_worker_sees_the_tag_summary(employer, worker):
     """ "On time · 2 of 3" in the worker's card (R7, D1).
 
     1. Anna rates Ivan three times, twice with On time
@@ -67,15 +67,14 @@ def test_worker_sees_the_tag_summary(client, employer, worker):
     rated(employer, worker, [WorkerTag.ON_TIME])
     rated(employer, worker, [WorkerTag.ON_TIME])
     rated(employer, worker)
-    client.force_login(worker)
 
-    response = client.get(reverse("worker_profile"))
+    response = Visitor(worker).get("worker_profile")
 
     assertContains(response, "What went well")
     assertContains(response, "On time · 2 of 3")
 
 
-def test_no_tags_no_summary(client, employer, worker):
+def test_no_tags_no_summary(employer, worker):
     """Reviews without tags: no "What went well" at all (R7).
 
     1. Anna rates Ivan once, without tags
@@ -83,14 +82,13 @@ def test_no_tags_no_summary(client, employer, worker):
     3. Expect: no "What went well"
     """
     rated(employer, worker)
-    client.force_login(worker)
 
-    response = client.get(reverse("worker_profile"))
+    response = Visitor(worker).get("worker_profile")
 
     assertNotContains(response, "What went well")
 
 
-def test_employer_sees_the_workers_reviews(client, employer, worker):
+def test_employer_sees_the_workers_reviews(employer, worker):
     """The worker page lists the reviews: company, stars, tags, job and date (R8, R9).
 
     1. Anna rates Ivan 5 with On time and Careful work for a demolition; Ivan applied to
@@ -102,9 +100,8 @@ def test_employer_sees_the_workers_reviews(client, employer, worker):
     """
     application = rated(employer, worker, [WorkerTag.ON_TIME, WorkerTag.CAREFUL_WORK])
     Application.objects.create(job=make_job(employer), worker=worker)
-    client.force_login(employer)
 
-    response = client.get(reverse("worker_detail", args=[worker.pk]))
+    response = Visitor(employer).get("worker_detail", worker.pk)
 
     when = date_format(application.job.date, "j M")
     assertContains(response, ">Reviews</h2>")
@@ -114,7 +111,7 @@ def test_employer_sees_the_workers_reviews(client, employer, worker):
     assertContains(response, f"Demolition · {when}")
 
 
-def test_employers_page_lists_reviews_without_workers_names(client, employer, worker):
+def test_employers_page_lists_reviews_without_workers_names(employer, worker):
     """Anna sees Ivan's review of her signed "Crew of 3", never his name (R9, D3).
 
     1. Ivan rates Anna 3 with Paid in full and on time
@@ -123,9 +120,8 @@ def test_employers_page_lists_reviews_without_workers_names(client, employer, wo
        and on time"; no "Ivan Petrenko"
     """
     rated(employer, worker, employer_tags=[EmployerTag.PAID_ON_TIME])
-    client.force_login(employer)
 
-    response = client.get(reverse("employer_profile"))
+    response = Visitor(employer).get("employer_profile")
 
     assertContains(response, ">Reviews</h2>")
     assertContains(response, "Crew of 3")
@@ -134,7 +130,7 @@ def test_employers_page_lists_reviews_without_workers_names(client, employer, wo
     assertNotContains(response, "Ivan Petrenko")
 
 
-def test_hidden_review_is_not_listed(client, employer, worker):
+def test_hidden_review_is_not_listed(employer, worker):
     """Anna's review waits for Ivan's: not in his list (R10, D2).
 
     1. Anna rates Ivan with Hard-working; Ivan has not rated her back
@@ -156,15 +152,14 @@ def test_hidden_review_is_not_listed(client, employer, worker):
         rating=2,
         tags=[WorkerTag.HARD_WORKING],
     )
-    client.force_login(worker)
 
-    response = client.get(reverse("worker_profile"))
+    response = Visitor(worker).get("worker_profile")
 
     assertNotContains(response, ">Reviews</h2>")
     assertNotContains(response, "Hard-working")
 
 
-def test_only_five_reviews_are_listed(client, employer, worker):
+def test_only_five_reviews_are_listed(employer, worker):
     """Six reviews: the list shows five (D5).
 
     1. Anna rates Ivan six times, the oldest for a site cleaning, the rest demolitions
@@ -174,15 +169,14 @@ def test_only_five_reviews_are_listed(client, employer, worker):
     rated(employer, worker, job_type="site_cleaning")
     for _ in range(5):
         rated(employer, worker)
-    client.force_login(worker)
 
-    response = client.get(reverse("worker_profile"))
+    response = Visitor(worker).get("worker_profile")
 
     assertContains(response, "Demolition · ", count=5)
     assertNotContains(response, "Site cleaning · ")
 
 
-def test_job_page_card_has_the_tag_summary(client, employer, worker):
+def test_job_page_card_has_the_tag_summary(employer, worker):
     """The employer card on the public job page shows the summary (R7, D4).
 
     1. Ivan rates Anna with Paid in full and on time
@@ -191,6 +185,6 @@ def test_job_page_card_has_the_tag_summary(client, employer, worker):
     """
     rated(employer, worker, employer_tags=[EmployerTag.PAID_ON_TIME])
 
-    response = client.get(reverse("job_detail", args=[make_job(employer).pk]))
+    response = Visitor().get("job_detail", make_job(employer).pk)
 
     assertContains(response, "Paid in full and on time · 1 of 1")
