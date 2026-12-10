@@ -3612,3 +3612,26 @@ because one commit had too many changes.
 `stories.json`; Claude found it while looking for `__file__` paths, and a test now checks it.
 Claude counted 5 shared test helpers; there were about 140 imports from other test files, plus
 one by a string path.
+
+## 2026-12-10 · #177 Integration tests act through a Visitor instead of the shared test client
+
+**Task:** I asked how a test framework with Page Objects and action classes would look for our
+"straight" tests; after two experiments, move every integration test to one helper, `Visitor`.
+
+**My decisions:** Page Objects for the E2E tests I tried on one file and dropped: the tests got
+no shorter and files were added; worth it only with more E2E tests. The `Visitor` I kept, and
+before publishing the issue I asked to try it on a second file first. I chose `get` / `post` by
+URL name with a few named actions (option C) and kept the URL name a string rather than my idea
+`get().job_detail(…)`: the same style as `reverse()` and `{% url %}`. When the "3+ tests" rule
+for actions would have given ~20 methods, I changed it to "only where it hides the form's field
+names". I asked to name visitors by role, not by person: `as_ivan.get(…)` did not say who Ivan
+is and the test was hard to read. Tests of logging in itself keep pytest's `client`.
+
+**What went wrong:** The converter script Claude wrote broke tests several times: an import put
+inside a multi-line import, `job.pk` turned into `data=`, URL names in variables and `admin:…`
+names sent as paths, a login over several lines missed so the request went as a guest, and a
+new guest per request broke login flows; each was caught by failing tests or ruff, and the
+files were reverted and converted again. Two login tests with `reverse('login')` in single
+quotes slipped through and were fixed by hand. An interrupted mutation run left a template
+broken; Claude found its backup and restored it. The PR description first said 72 files and
+~400 lines; checked against the diff, it was 54 and 385.

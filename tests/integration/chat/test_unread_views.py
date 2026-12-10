@@ -8,14 +8,13 @@ criteria AC11, AC13, AC14. The count itself is in test_unread.py.
 import datetime
 
 import pytest
-from django.db import connection
-from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from pytest_django.asserts import assertContains, assertNotContains
 
 from apps.chat.models import Message
 from tests.support.chat import NOW, apply, chat_url, write
 from tests.support.factories import make_employer, make_worker
+from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(35)]
 
@@ -33,9 +32,7 @@ def read_at(message):
 # Marking read (R20, D17; AC11)
 
 
-def test_opening_the_chat_marks_the_other_side_read(
-    client, application, employer, worker
-):
+def test_opening_the_chat_marks_the_other_side_read(application, employer, worker):
     """Opening is reading: Anna's messages are read, Ivan's own and other chats are not.
 
     1. Save two messages of Anna and one of Ivan; one of Bob in another chat of Ivan
@@ -47,29 +44,27 @@ def test_opening_the_chat_marks_the_other_side_read(
     own = write(application, worker, "Mine")
     bob = make_employer("bob@example.com")
     other = write(apply(bob, worker), bob, "Other chat")
-    client.force_login(worker)
 
-    client.get(chat_url(application))
+    Visitor(worker).get("chat", application.pk)
 
     assert [read_at(m) for m in (first, second, own, other)] == [NOW, NOW, None, None]
 
 
-def test_an_empty_answer_marks_nothing(client, application, employer, worker):
+def test_an_empty_answer_marks_nothing(application, employer, worker):
     """A 204 draws nothing, so nothing is read (R20, D17).
 
     1. Save a message of Anna; ask as Ivan after its id (nothing newer)
     2. Expect: 204; the message still unread
     """
     message = write(application, employer, "Hello")
-    client.force_login(worker)
 
-    response = client.get(chat_url(application), {"after": message.pk})
+    response = Visitor(worker).get("chat", application.pk, data={"after": message.pk})
 
     assert response.status_code == 204
     assert read_at(message) is None
 
 
-def test_a_poll_with_a_new_message_marks_it(client, application, employer, worker):
+def test_a_poll_with_a_new_message_marks_it(application, employer, worker):
     """The poll that brings Anna's answer draws it on Ivan's page: read (R20, D17).
 
     1. Save Ivan's question and Anna's answer
@@ -78,39 +73,34 @@ def test_a_poll_with_a_new_message_marks_it(client, application, employer, worke
     """
     question = write(application, worker, "Is there parking?")
     answer = write(application, employer, "Yes.", NOW + HOUR)
-    client.force_login(worker)
 
-    client.get(chat_url(application), {"after": question.pk})
+    Visitor(worker).get("chat", application.pk, data={"after": question.pk})
 
     assert read_at(answer) == NOW
 
 
-def test_a_form_error_marks_read_too(client, application, employer, worker):
+def test_a_form_error_marks_read_too(application, employer, worker):
     """The page with the form error shows the messages too (R20).
 
     1. Save a message of Anna; POST an empty message as Ivan
     2. Expect: Anna's message is read
     """
     message = write(application, employer, "Hello")
-    client.force_login(worker)
 
-    client.post(chat_url(application), {"text": ""})
+    Visitor(worker).post("chat", application.pk, data={"text": ""})
 
     assert read_at(message) == NOW
 
 
-def test_the_badge_counts_what_the_page_has_just_shown(
-    client, application, employer, worker
-):
+def test_the_badge_counts_what_the_page_has_just_shown(application, employer, worker):
     """On the chat page itself the badge is drawn after marking, so it does not count it.
 
     1. Save a message of Anna; open the chat as Ivan
     2. Expect: no unread badge
     """
     write(application, employer, "Hello")
-    client.force_login(worker)
 
-    response = client.get(chat_url(application))
+    response = Visitor(worker).get("chat", application.pk)
 
     assertNotContains(response, "unread message")
 
@@ -119,7 +109,7 @@ def test_the_badge_counts_what_the_page_has_just_shown(
 
 
 @pytest.mark.parametrize("who", ["worker", "employer"])
-def test_badge_shows_the_unread_count(client, application, employer, worker, who):
+def test_badge_shows_the_unread_count(application, employer, worker, who):
     """The menu button and "Chats" show the count, for both sides (R23, D19).
 
     1. Save three messages to the user from the other side
@@ -129,31 +119,29 @@ def test_badge_shows_the_unread_count(client, application, employer, worker, who
     me, other = (worker, employer) if who == "worker" else (employer, worker)
     for text in ("One", "Two", "Three"):
         write(application, other, text)
-    client.force_login(me)
-    page = "my_applications" if who == "worker" else "my_jobs"
+    page_name = "my_applications" if who == "worker" else "my_jobs"
 
-    response = client.get(reverse(page))
+    response = Visitor(me).get(page_name)
 
     assertContains(response, "3 unread messages", count=2)
     assertContains(response, f'href="{CHATS_URL}"')
 
 
-def test_one_unread_message_is_singular(client, application, employer, worker):
+def test_one_unread_message_is_singular(application, employer, worker):
     """One message: "1 unread message", the singular (R23).
 
     1. Save one message of Anna; open "My applications" as Ivan
     2. Expect: "1 unread message", not "messages"
     """
     write(application, employer, "Hello")
-    client.force_login(worker)
 
-    response = client.get(reverse("my_applications"))
+    response = Visitor(worker).get("my_applications")
 
     assertContains(response, "1 unread message<")
     assertNotContains(response, "1 unread messages")
 
 
-def test_no_badge_without_unread_messages(client, application, employer, worker):
+def test_no_badge_without_unread_messages(application, employer, worker):
     """Nothing unread: no badge, but the "Chats" link stays (R23).
 
     1. Save a read message of Anna; open "My applications" as Ivan
@@ -161,15 +149,14 @@ def test_no_badge_without_unread_messages(client, application, employer, worker)
     """
     message = write(application, employer, "Hello")
     Message.objects.filter(pk=message.pk).update(read_at=NOW)
-    client.force_login(worker)
 
-    response = client.get(reverse("my_applications"))
+    response = Visitor(worker).get("my_applications")
 
     assertNotContains(response, "unread message")
     assertContains(response, f'href="{CHATS_URL}"')
 
 
-def test_guest_page_does_not_count(client, monkeypatch):
+def test_guest_page_does_not_count(monkeypatch):
     """A guest has no chats: the context processor asks the database nothing (R22, D18).
 
     1. Make unread_count fail if it is called
@@ -183,7 +170,7 @@ def test_guest_page_does_not_count(client, monkeypatch):
 
     monkeypatch.setattr("apps.chat.context_processors.unread_count", must_not_run)
 
-    response = client.get(reverse("home"))
+    response = Visitor().get("home")
 
     assert response.status_code == 200
     assertNotContains(response, f'href="{CHATS_URL}"')
@@ -192,7 +179,7 @@ def test_guest_page_does_not_count(client, monkeypatch):
 # The "Chats" page (R24, R25, D16, D20, D21; AC14)
 
 
-def test_chats_page_lists_readable_chats_newest_first(client, employer, worker):
+def test_chats_page_lists_readable_chats_newest_first(employer, worker):
     """Every chat Ivan can read, the newest activity on top (R24, D20).
 
     The applications are saved in another order than the expected one (Eva first), so the
@@ -215,9 +202,8 @@ def test_chats_page_lists_readable_chats_newest_first(client, employer, worker):
     apply(mia, worker, date=NOW.date() - datetime.timedelta(days=1))
     olga = make_worker("olga@example.com")
     write(apply(employer, olga), olga, "Message in the chat of Olga")
-    client.force_login(worker)
 
-    response = client.get(CHATS_URL)
+    response = Visitor(worker).get("chat_list")
 
     page = response.content.decode()
     assert page.index("Eva Engel") < page.index("Bob Berger") < page.index("Anna Huber")
@@ -225,16 +211,15 @@ def test_chats_page_lists_readable_chats_newest_first(client, employer, worker):
         assert absent not in page
 
 
-def test_employer_sees_the_workers(client, application, employer, worker):
+def test_employer_sees_the_workers(application, employer, worker):
     """The employer's list names the workers and links to the chat (R24).
 
     1. Save a message of Ivan; open "Chats" as Anna
     2. Expect: "Ivan Petrenko", the job type, a link to the chat
     """
     write(application, worker, "Hello")
-    client.force_login(employer)
 
-    response = client.get(CHATS_URL)
+    response = Visitor(employer).get("chat_list")
 
     assertContains(response, "Ivan Petrenko")
     assertContains(response, "Demolition")
@@ -242,7 +227,7 @@ def test_employer_sees_the_workers(client, application, employer, worker):
 
 
 def test_row_shows_the_last_message_cut_and_its_unread_count(
-    client, application, employer, worker
+    application, employer, worker
 ):
     """Each row: the last message, cut to 60 characters, and that chat's count (R24, D21).
 
@@ -261,9 +246,8 @@ def test_row_shows_the_last_message_cut_and_its_unread_count(
     write(application, employer, long_text)
     bob = make_employer("bob@example.com", name="Bob Berger")
     write(apply(bob, worker), bob, "Hi")
-    client.force_login(worker)
 
-    response = client.get(CHATS_URL)
+    response = Visitor(worker).get("chat_list")
 
     assertContains(response, long_text[:59] + "…")
     assertNotContains(response, long_text)
@@ -273,38 +257,28 @@ def test_row_shows_the_last_message_cut_and_its_unread_count(
     assertContains(response, "3 unread messages")
 
 
-def test_no_chats_yet(client, worker):
+def test_no_chats_yet(worker):
     """Nothing to list: the line says when a chat opens (R24).
 
     1. Open "Chats" as Ivan, who has no accepted application
     2. Expect: the empty line
     """
-    client.force_login(worker)
-
-    assertContains(client.get(CHATS_URL), NO_CHATS)
+    assertContains(Visitor(worker).get("chat_list"), NO_CHATS)
 
 
-def test_guest_is_sent_to_login(client):
+def test_guest_is_sent_to_login():
     """Logged in only (R24).
 
     1. Open "Chats" without logging in
     2. Expect: a redirect to the login page
     """
-    response = client.get(CHATS_URL)
+    response = Visitor().get("chat_list")
 
     assert response.status_code == 302
     assert response.url.startswith(reverse("login"))
 
 
-def count_queries(client):
-    """How many database queries the "Chats" page makes."""
-    with CaptureQueriesContext(connection) as queries:
-        response = client.get(CHATS_URL)
-    assert response.status_code == 200
-    return len(queries)
-
-
-def test_queries_do_not_grow_with_the_chats(client, application, employer, worker):
+def test_queries_do_not_grow_with_the_chats(application, employer, worker):
     """Names, jobs, last messages and counts come at once, not per row (R25).
 
     The two added chats are cancelled: readable only because of their messages, so
@@ -315,12 +289,12 @@ def test_queries_do_not_grow_with_the_chats(client, application, employer, worke
     3. Expect: the same number
     """
     write(application, employer, "Hi")
-    client.force_login(worker)
-    with_one = count_queries(client)
+    as_worker = Visitor(worker)
+    with_one = as_worker.count_queries("chat_list")
 
     for email in ("bob@example.com", "eva@example.com"):
         other = make_employer(email)
         write(apply(other, worker, "cancelled"), other, "Hi")
-    with_three = count_queries(client)
+    with_three = as_worker.count_queries("chat_list")
 
     assert with_three == with_one

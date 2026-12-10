@@ -12,8 +12,6 @@ Ukrainian, not cached unless a test caches them.
 from typing import ClassVar
 
 import pytest
-from django.db import connection
-from django.test.utils import CaptureQueriesContext
 from pytest_django.asserts import assertContains, assertNotContains
 
 from apps.chat.models import Message
@@ -21,6 +19,7 @@ from apps.translations.models import Translation
 from apps.translations.services import source_hash
 from tests.support.chat import apply, chat_url
 from tests.support.factories import make_worker
+from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(171)]
 
@@ -50,10 +49,9 @@ def recording(settings):
 
 
 @pytest.fixture
-def anna(client, employer):
+def as_employer(employer):
     """A browser logged in as Anna, whose site is in English."""
-    client.force_login(employer)
-    return client
+    return Visitor(employer)
 
 
 def say(application, sender, text, language="uk"):
@@ -86,7 +84,7 @@ def translate_url(application, message):
 
 
 def test_chat_opens_without_calling_the_translator(
-    anna, application, question, recording
+    as_employer, application, question, recording
 ):
     """A message not cached: the original and "Translating…", no call (AC25).
 
@@ -94,7 +92,7 @@ def test_chat_opens_without_calling_the_translator(
     2. Expect: the original, "Translating…", no translation
     3. Expect: no translator call
     """
-    response = anna.get(chat_url(application))
+    response = as_employer.get("chat", application.pk)
 
     assertContains(response, UKRAINIAN)
     assertContains(response, TRANSLATING)
@@ -102,14 +100,14 @@ def test_chat_opens_without_calling_the_translator(
     assert recording.calls == []
 
 
-def test_pending_message_loads_only_itself(anna, application, question):
+def test_pending_message_loads_only_itself(as_employer, application, question):
     """The pending bubble asks HTMX for the chat with ?translate=<its id> (AC25).
 
     1. Open the chat as Anna; the question is not cached
     2. Expect: in #message-<id>, hx-get to ?translate=<id>, hx-trigger "load",
        hx-select "#message-<id>", hx-swap "outerHTML" and aria-busy "true"
     """
-    html = block(anna.get(chat_url(application)), question)
+    html = block(as_employer.get("chat", application.pk), question)
 
     assert f'hx-get="{translate_url(application, question)}"' in html
     assert 'hx-trigger="load"' in html
@@ -119,7 +117,7 @@ def test_pending_message_loads_only_itself(anna, application, question):
 
 
 def test_flagged_chat_translates_only_that_message(
-    anna, application, worker, question, recording
+    as_employer, application, worker, question, recording
 ):
     """?translate=<id> translates that message; another one is still pending (AC26).
 
@@ -130,7 +128,7 @@ def test_flagged_chat_translates_only_that_message(
     """
     thanks = say(application, worker, "Дякую!")
 
-    response = anna.get(translate_url(application, question))
+    response = as_employer.get("chat", application.pk, data={"translate": question.pk})
 
     first = block(response, question)
     assert f"en: {UKRAINIAN}" in first
@@ -142,7 +140,7 @@ def test_flagged_chat_translates_only_that_message(
 
 @pytest.mark.parametrize("value", ["abc", "other-chat"])
 def test_wrong_translate_id_changes_nothing(
-    anna, application, employer, question, recording, value
+    as_employer, application, employer, question, recording, value
 ):
     """A letter or another chat's message id: status 200, no call (AC27).
 
@@ -154,14 +152,14 @@ def test_wrong_translate_id_changes_nothing(
     elsewhere = say(other, other.worker, "Я одна.")
     flag = elsewhere.pk if value == "other-chat" else value
 
-    response = anna.get(f"{chat_url(application)}?translate={flag}")
+    response = as_employer.get("chat", application.pk, data={"translate": flag})
 
     assert response.status_code == 200
     assert 'hx-trigger="load"' in block(response, question)
     assert recording.calls == []
 
 
-def test_message_links_go_to_its_flag(anna, application, question):
+def test_message_links_go_to_its_flag(as_employer, application, question):
     """<noscript> and "Show translation" go to ?translate=<id>#message-<id> (AC28).
 
     1. Open the chat as Anna; the question is not cached
@@ -172,12 +170,13 @@ def test_message_links_go_to_its_flag(anna, application, question):
     url = translate_url(application, question)
     href = f'href="{url}#message-{question.pk}"'
 
-    pending = block(anna.get(chat_url(application)), question)
+    pending = block(as_employer.get("chat", application.pk), question)
     noscript = pending[pending.index("<noscript>") : pending.index("</noscript>")]
     assert href in noscript
 
     original = block(
-        anna.get(f"{chat_url(application)}?original={question.pk}"), question
+        as_employer.get("chat", application.pk, data={"original": question.pk}),
+        question,
     )
     assert f'{href} hx-get="{url}"' in original
 
@@ -186,7 +185,7 @@ def test_message_links_go_to_its_flag(anna, application, question):
 
 
 def test_poll_draws_a_message_still_missing_as_pending_again(
-    anna, application, worker, question
+    as_employer, application, worker, question
 ):
     """A poll that brings a new message draws a still missing translation as pending.
 
@@ -196,14 +195,14 @@ def test_poll_draws_a_message_still_missing_as_pending_again(
     """
     say(application, worker, "Дякую!")
 
-    response = anna.get(chat_url(application), {"after": question.pk})
+    response = as_employer.get("chat", application.pk, data={"after": question.pk})
 
     assert response.status_code == 200
     assert 'hx-trigger="load"' in block(response, question)
 
 
 def test_poll_brings_a_loaded_translation_translated(
-    anna, application, worker, question
+    as_employer, application, worker, question
 ):
     """A translation cached by the time of the poll comes translated (R16).
 
@@ -216,7 +215,7 @@ def test_poll_brings_a_loaded_translation_translated(
     )
     say(application, worker, "Дякую!")
 
-    response = anna.get(chat_url(application), {"after": question.pk})
+    response = as_employer.get("chat", application.pk, data={"after": question.pk})
 
     first = block(response, question)
     assert "Any parking?" in first
@@ -234,7 +233,7 @@ def preview(response, application):
 
 
 def test_chats_opens_without_calling_the_translator(
-    anna, application, question, recording
+    as_employer, application, question, recording
 ):
     """A preview not cached: the original, loading itself, no call (AC30, D14, D15).
 
@@ -244,7 +243,7 @@ def test_chats_opens_without_calling_the_translator(
        hx-swap "outerHTML" and aria-busy "true"
     3. Expect: no "Translating…" and no <noscript> in the row; no translator call
     """
-    response = anna.get(CHATS_URL)
+    response = as_employer.get("chat_list")
 
     html = preview(response, application)
     assert UKRAINIAN in html
@@ -258,13 +257,15 @@ def test_chats_opens_without_calling_the_translator(
     assert recording.calls == []
 
 
-def test_flagged_chats_translates_that_preview(anna, application, question, recording):
+def test_flagged_chats_translates_that_preview(
+    as_employer, application, question, recording
+):
     """?translate=<application id> gives that row's preview translated (AC30).
 
     1. Open "Chats" as Anna with ?translate=<the application's id>
     2. Expect: the translation in the row, not loading itself; one translator call
     """
-    response = anna.get(f"{CHATS_URL}?translate={application.pk}")
+    response = as_employer.get("chat_list", data={"translate": application.pk})
 
     html = preview(response, application)
     assert f"en: {UKRAINIAN}" in html
@@ -275,16 +276,8 @@ def test_flagged_chats_translates_that_preview(anna, application, question, reco
 # Database queries (AC31)
 
 
-def count_queries(client, url):
-    """How many SQL queries the page at `url` makes."""
-    with CaptureQueriesContext(connection) as queries:
-        response = client.get(url)
-    assert response.status_code == 200
-    return len(queries)
-
-
 def test_chat_queries_do_not_grow_with_pending_messages(
-    anna, application, worker, question
+    as_employer, application, worker, question
 ):
     """Pending messages cost no query each: 1 or 3 of them, the same count.
 
@@ -292,17 +285,17 @@ def test_chat_queries_do_not_grow_with_pending_messages(
     2. Ivan sends 2 more, not cached either; count again
     3. Expect: the same number
     """
-    with_one = count_queries(anna, chat_url(application))
+    with_one = as_employer.count_queries("chat", application.pk)
 
     say(application, worker, "Дякую!")
     say(application, worker, "До завтра.")
-    with_three = count_queries(anna, chat_url(application))
+    with_three = as_employer.count_queries("chat", application.pk)
 
     assert with_three == with_one
 
 
 def test_chats_queries_do_not_grow_with_pending_previews(
-    anna, application, employer, question
+    as_employer, application, employer, question
 ):
     """Pending previews cost no query each: 1 or 3 chats, the same count.
 
@@ -310,11 +303,11 @@ def test_chats_queries_do_not_grow_with_pending_previews(
     2. Add two chats of Anna with other workers' Ukrainian messages; count again
     3. Expect: the same number
     """
-    with_one = count_queries(anna, CHATS_URL)
+    with_one = as_employer.count_queries("chat_list")
 
     for email in ("olena@example.com", "taras@example.com"):
         other = apply(employer, make_worker(email))
         say(other, other.worker, f"Привіт від {email}")
-    with_three = count_queries(anna, CHATS_URL)
+    with_three = as_employer.count_queries("chat_list")
 
     assert with_three == with_one

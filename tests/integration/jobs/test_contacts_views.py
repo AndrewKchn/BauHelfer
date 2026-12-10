@@ -9,12 +9,12 @@ import datetime
 
 import pytest
 from django.contrib.auth import get_user_model
-from django.urls import reverse
 from django.utils import timezone
 from pytest_django.asserts import assertContains, assertNotContains
 
 from apps.jobs.models import Application
 from tests.support.factories import make_employer, make_job, make_worker
+from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(25)]
 
@@ -56,15 +56,10 @@ def apply(job, user, status="pending"):
     )
 
 
-def detail_url(job):
-    """The job's page."""
-    return reverse("job_detail", args=[job.pk])
-
-
 # The worker's side (R3, R5; AC4, AC5)
 
 
-def test_accepted_worker_sees_the_address_and_the_employers_phone(client, job):
+def test_accepted_worker_sees_the_address_and_the_employers_phone(job):
     """After acceptance the worker can find the place and call the employer (R3).
 
     1. Save an accepted application of Ivan to a job next week
@@ -74,9 +69,8 @@ def test_accepted_worker_sees_the_address_and_the_employers_phone(client, job):
     """
     ivan = worker()
     apply(job, ivan, "accepted")
-    client.force_login(ivan)
 
-    response = client.get(detail_url(job))
+    response = Visitor(ivan).get("job_detail", job.pk)
 
     assertContains(response, ADDRESS)
     assertContains(response, EMPLOYER_PHONE)
@@ -85,7 +79,7 @@ def test_accepted_worker_sees_the_address_and_the_employers_phone(client, job):
 
 
 @pytest.mark.parametrize("status", ["pending", "rejected", "closed", "cancelled"])
-def test_worker_not_accepted_sees_no_contacts(client, job, status):
+def test_worker_not_accepted_sees_no_contacts(job, status):
     """Before acceptance and after a cancel: no address, no phone (R3, D2; AC4).
 
     1. Save Ivan's application with this status
@@ -94,16 +88,15 @@ def test_worker_not_accepted_sees_no_contacts(client, job, status):
     """
     ivan = worker()
     apply(job, ivan, status)
-    client.force_login(ivan)
 
-    response = client.get(detail_url(job))
+    response = Visitor(ivan).get("job_detail", job.pk)
 
     assertNotContains(response, ADDRESS)
     assertNotContains(response, EMPLOYER_PHONE)
     assertNotContains(response, "anna@example.com")
 
 
-def test_accepted_worker_sees_no_contacts_the_day_after_the_job(client, employer):
+def test_accepted_worker_sees_no_contacts_the_day_after_the_job(employer):
     """The day after the job the contacts are gone, the status stays (R1, D4; AC4).
 
     1. Save Ivan's accepted application to a job yesterday
@@ -113,16 +106,15 @@ def test_accepted_worker_sees_no_contacts_the_day_after_the_job(client, employer
     job = make_job(employer, date=YESTERDAY)
     ivan = worker()
     apply(job, ivan, "accepted")
-    client.force_login(ivan)
 
-    response = client.get(detail_url(job))
+    response = Visitor(ivan).get("job_detail", job.pk)
 
     assertNotContains(response, ADDRESS)
     assertNotContains(response, EMPLOYER_PHONE)
     assertContains(response, "Accepted")
 
 
-def test_employer_without_a_phone_is_shown_as_not_given(client):
+def test_employer_without_a_phone_is_shown_as_not_given():
     """An employer who gave no phone shares none (D1; AC5).
 
     1. Save a job of an employer without a phone and Ivan's accepted application
@@ -132,15 +124,14 @@ def test_employer_without_a_phone_is_shown_as_not_given(client):
     job = make_job(make_employer("karl@example.com"))
     ivan = worker()
     apply(job, ivan, "accepted")
-    client.force_login(ivan)
 
-    response = client.get(detail_url(job))
+    response = Visitor(ivan).get("job_detail", job.pk)
 
     assertContains(response, ADDRESS)
     assertContains(response, "not given")
 
 
-def test_employer_without_a_profile_shows_the_phone_under_the_name(client):
+def test_employer_without_a_profile_shows_the_phone_under_the_name():
     """A job made in the admin by an employer without a profile still shows the phone (R3).
 
     1. Save a job of an employer with a phone and no company profile, and Ivan's accepted
@@ -158,9 +149,8 @@ def test_employer_without_a_profile_shows_the_phone_under_the_name(client):
     job = make_job(karl)
     ivan = worker()
     apply(job, ivan, "accepted")
-    client.force_login(ivan)
 
-    response = client.get(detail_url(job))
+    response = Visitor(ivan).get("job_detail", job.pk)
 
     assertContains(response, "Karl Meier")
     assertContains(response, EMPLOYER_PHONE)
@@ -169,7 +159,7 @@ def test_employer_without_a_profile_shows_the_phone_under_the_name(client):
 # The employer's side (R4, R5, D6; AC6)
 
 
-def test_owner_sees_the_phone_of_an_accepted_worker_only(client, employer, job):
+def test_owner_sees_the_phone_of_an_accepted_worker_only(employer, job):
     """The phone is in the accepted application, not in the others (R4).
 
     1. On a job next week, save Ivan's accepted application and pending, rejected and
@@ -185,9 +175,8 @@ def test_owner_sees_the_phone_of_an_accepted_worker_only(client, employer, job):
     }
     for status, phone in others.items():
         apply(job, worker(f"{status}@example.com", phone), status)
-    client.force_login(employer)
 
-    response = client.get(detail_url(job))
+    response = Visitor(employer).get("job_detail", job.pk)
 
     assertContains(response, WORKER_PHONE)
     for status, phone in others.items():
@@ -196,7 +185,7 @@ def test_owner_sees_the_phone_of_an_accepted_worker_only(client, employer, job):
     assertNotContains(response, "ivan@example.com")
 
 
-def test_owner_sees_no_phone_the_day_after_the_job(client, employer):
+def test_owner_sees_no_phone_the_day_after_the_job(employer):
     """The day after the job the worker's phone is gone too (D4; AC6).
 
     1. Save Ivan's accepted application to a job yesterday
@@ -205,14 +194,13 @@ def test_owner_sees_no_phone_the_day_after_the_job(client, employer):
     """
     job = make_job(employer, date=YESTERDAY)
     apply(job, worker(), "accepted")
-    client.force_login(employer)
 
-    response = client.get(detail_url(job))
+    response = Visitor(employer).get("job_detail", job.pk)
 
     assertNotContains(response, WORKER_PHONE)
 
 
-def test_accepted_worker_without_a_phone_is_shown_as_not_given(client, employer, job):
+def test_accepted_worker_without_a_phone_is_shown_as_not_given(employer, job):
     """A worker who gave no phone shares none (D1; AC6).
 
     1. Save an accepted application of a worker without a phone
@@ -220,9 +208,8 @@ def test_accepted_worker_without_a_phone_is_shown_as_not_given(client, employer,
     3. Expect: "not given" in the application
     """
     apply(job, worker(phone=""), "accepted")
-    client.force_login(employer)
 
-    response = client.get(detail_url(job))
+    response = Visitor(employer).get("job_detail", job.pk)
 
     assertContains(response, "not given")
 
@@ -231,7 +218,7 @@ def test_accepted_worker_without_a_phone_is_shown_as_not_given(client, employer,
 
 
 @pytest.mark.parametrize("who", ["guest", "other worker"], ids=lambda who: who)
-def test_others_see_no_contacts_of_an_accepted_worker(client, employer, job, who):
+def test_others_see_no_contacts_of_an_accepted_worker(employer, job, who):
     """Someone else's acceptance reveals nothing to a guest or another worker (AC7).
 
     1. Save Ivan's accepted application
@@ -239,10 +226,11 @@ def test_others_see_no_contacts_of_an_accepted_worker(client, employer, job, who
     3. Expect: neither the address nor either phone
     """
     apply(job, worker(), "accepted")
-    if who == "other worker":
-        client.force_login(worker("olga@example.com", "+49 151 9999999"))
+    olga = (
+        worker("olga@example.com", "+49 151 9999999") if who == "other worker" else None
+    )
 
-    response = client.get(detail_url(job))
+    response = Visitor(olga).get("job_detail", job.pk)
 
     assertNotContains(response, ADDRESS)
     assertNotContains(response, EMPLOYER_PHONE)
@@ -263,7 +251,7 @@ def test_others_see_no_contacts_of_an_accepted_worker(client, employer, job, who
     ],
     ids=["no application", "pending", "closed", "rejected", "cancelled"],
 )
-def test_address_hint_only_for_who_can_still_be_accepted(client, job, status, shown):
+def test_address_hint_only_for_who_can_still_be_accepted(job, status, shown):
     """No promise of the address to a worker who will not be accepted (R6, D8).
 
     1. Log in as a worker without an application or with one in this status
@@ -274,14 +262,13 @@ def test_address_hint_only_for_who_can_still_be_accepted(client, job, status, sh
     ivan = worker()
     if status:
         apply(job, ivan, status)
-    client.force_login(ivan)
 
-    response = client.get(detail_url(job))
+    response = Visitor(ivan).get("job_detail", job.pk)
 
     assert (ADDRESS_HIDDEN in response.content.decode()) is shown
 
 
-def test_address_hint_not_shown_the_day_after_the_job(client, employer):
+def test_address_hint_not_shown_the_day_after_the_job(employer):
     """An accepted worker of a past job gets no address line at all (R6).
 
     1. Save Ivan's accepted application to a job yesterday
@@ -291,9 +278,8 @@ def test_address_hint_not_shown_the_day_after_the_job(client, employer):
     job = make_job(employer, date=YESTERDAY)
     ivan = worker()
     apply(job, ivan, "accepted")
-    client.force_login(ivan)
 
-    response = client.get(detail_url(job))
+    response = Visitor(ivan).get("job_detail", job.pk)
 
     assertNotContains(response, ADDRESS_HIDDEN)
 
@@ -301,7 +287,7 @@ def test_address_hint_not_shown_the_day_after_the_job(client, employer):
 # Cancelling the job (R2, D3; AC3)
 
 
-def test_cancelling_a_job_takes_the_contacts_from_its_workers(client, employer, job):
+def test_cancelling_a_job_takes_the_contacts_from_its_workers(employer, job):
     """The owner cancels the job; the accepted worker no longer sees contacts (D3).
 
     1. Save Ivan's accepted application
@@ -312,14 +298,14 @@ def test_cancelling_a_job_takes_the_contacts_from_its_workers(client, employer, 
     """
     ivan = worker()
     application = apply(job, ivan, "accepted")
-    client.force_login(employer)
+    as_employer = Visitor(employer)
 
-    client.post(reverse("job_cancel", args=[job.pk]))
+    as_employer.post("job_cancel", job.pk)
 
     application.refresh_from_db()
     assert application.status == Application.Status.CANCELLED
-    client.force_login(ivan)
-    response = client.get(detail_url(job))
+    as_worker = Visitor(ivan)
+    response = as_worker.get("job_detail", job.pk)
     assertNotContains(response, ADDRESS)
     assertNotContains(response, EMPLOYER_PHONE)
 
@@ -328,7 +314,7 @@ def test_cancelling_a_job_takes_the_contacts_from_its_workers(client, employer, 
 
 
 @pytest.mark.parametrize("role", ["worker", "employer"])
-def test_profile_form_says_who_sees_the_phone(client, role):
+def test_profile_form_says_who_sees_the_phone(role):
     """Under the phone field the user reads who will see it (R7).
 
     1. Log in as a worker / an employer without a profile
@@ -338,9 +324,8 @@ def test_profile_form_says_who_sees_the_phone(client, role):
     user = User.objects.create_user(
         email=f"{role}@example.com", password="x", role=role
     )
-    client.force_login(user)
 
-    response = client.get(reverse(f"{role}_profile_edit"))
+    response = Visitor(user).get(f"{role}_profile_edit")
 
     assertContains(response, "For example +49 151 12345678 or 0151 12345678.")
     assertContains(response, PHONE_HINT)

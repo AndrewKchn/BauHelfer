@@ -4,6 +4,8 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 
+from tests.support.visitor import Visitor
+
 pytestmark = [pytest.mark.django_db, pytest.mark.story(8)]
 
 User = get_user_model()
@@ -16,9 +18,8 @@ def admin_user():
 
 
 @pytest.fixture
-def logged_in_client(client, admin_user):
-    client.force_login(admin_user)
-    return client
+def as_admin(admin_user):
+    return Visitor(admin_user)
 
 
 def test_admin_login_with_email_in_any_case(client, admin_user):
@@ -55,7 +56,7 @@ def test_admin_login_with_wrong_password_fails(client, admin_user):
     assert not response.context["user"].is_authenticated
 
 
-def test_non_staff_user_cannot_open_admin(client):
+def test_non_staff_user_cannot_open_admin():
     """A normal user (worker or employer) cannot open the admin.
 
     1. A worker without staff rights is logged in
@@ -63,15 +64,13 @@ def test_non_staff_user_cannot_open_admin(client):
     3. Expect: redirect to the admin login page
     """
     worker = User.objects.create_user(email="worker@example.com", password=PASSWORD)
-    client.force_login(worker)
-
-    response = client.get(reverse("admin:accounts_user_changelist"))
+    response = Visitor(worker).get("admin:accounts_user_changelist")
 
     assert response.status_code == 302
     assert reverse("admin:login") in response.url
 
 
-def test_user_list_shows_users_and_searches_by_email(logged_in_client):
+def test_user_list_shows_users_and_searches_by_email(as_admin):
     """The admin user list shows all users and finds them by email.
 
     1. Users anna@ and boris@ exist; an admin is logged in
@@ -84,26 +83,26 @@ def test_user_list_shows_users_and_searches_by_email(logged_in_client):
     User.objects.create_user(email="boris@example.com", password=PASSWORD)
     url = reverse("admin:accounts_user_changelist")
 
-    response = logged_in_client.get(url)
+    response = as_admin.client.get(url)
     assert response.status_code == 200
     assert "anna@example.com" in response.text
     assert "boris@example.com" in response.text
 
-    response = logged_in_client.get(url, {"q": "anna"})
+    response = as_admin.client.get(url, {"q": "anna"})
     assert "anna@example.com" in response.text
     assert "boris@example.com" not in response.text
 
 
-def test_add_user_with_email_and_password(logged_in_client):
+def test_add_user_with_email_and_password(as_admin):
     """An admin can add a user with an email and a password.
 
     1. An admin is logged in
     2. Add New.Worker@Example.com with a password
     3. Expect: saved in lowercase, the password works, no staff rights
     """
-    response = logged_in_client.post(
-        reverse("admin:accounts_user_add"),
-        {
+    response = as_admin.post(
+        "admin:accounts_user_add",
+        data={
             "email": "New.Worker@Example.com",
             "usable_password": "true",
             "password1": PASSWORD,
@@ -117,7 +116,7 @@ def test_add_user_with_email_and_password(logged_in_client):
     assert not user.is_staff
 
 
-def test_add_user_rejects_email_that_differs_only_in_case(logged_in_client):
+def test_add_user_rejects_email_that_differs_only_in_case(as_admin):
     """The admin cannot add the same email again in other capitals.
 
     1. anna@example.com exists; an admin is logged in
@@ -126,9 +125,9 @@ def test_add_user_rejects_email_that_differs_only_in_case(logged_in_client):
     """
     User.objects.create_user(email="anna@example.com", password=PASSWORD)
 
-    response = logged_in_client.post(
-        reverse("admin:accounts_user_add"),
-        {
+    response = as_admin.post(
+        "admin:accounts_user_add",
+        data={
             "email": "ANNA@example.com",
             "usable_password": "true",
             "password1": PASSWORD,
@@ -141,7 +140,7 @@ def test_add_user_rejects_email_that_differs_only_in_case(logged_in_client):
     assert User.objects.filter(email__iexact="anna@example.com").count() == 1
 
 
-def test_edit_user_profile_fields(logged_in_client):
+def test_edit_user_profile_fields(as_admin):
     """An admin can edit name, phone, role and language.
 
     1. A user exists; an admin is logged in
@@ -152,7 +151,7 @@ def test_edit_user_profile_fields(logged_in_client):
     url = reverse("admin:accounts_user_change", args=[user.pk])
 
     # The change page posts every field; unchecked boxes (is_staff…) are simply left out.
-    response = logged_in_client.post(
+    response = as_admin.client.post(
         url,
         {
             "email": "anna@example.com",

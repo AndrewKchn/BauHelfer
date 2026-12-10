@@ -18,6 +18,7 @@ from pytest_django.asserts import (
 )
 
 from apps.accounts.models import EmployerProfile
+from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(12)]
 
@@ -33,10 +34,9 @@ def employer():
 
 
 @pytest.fixture
-def employer_client(client, employer):
+def as_employer(employer):
     """A browser logged in as the employer."""
-    client.force_login(employer)
-    return client
+    return Visitor(employer)
 
 
 def make_profile(user, **fields):
@@ -63,19 +63,19 @@ def form_data(**fields):
 # AC1: no profile yet
 
 
-def test_profile_page_without_profile_opens_the_form(employer_client):
+def test_profile_page_without_profile_opens_the_form(as_employer):
     """An employer without a profile is sent from the profile page to the form.
 
     1. Log in as an employer without a profile
     2. Open "My company"
     3. Expect: redirect to the profile form
     """
-    response = employer_client.get(reverse("employer_profile"))
+    response = as_employer.get("employer_profile")
 
     assertRedirects(response, reverse("employer_profile_edit"))
 
 
-def test_empty_form_for_a_new_employer(employer_client):
+def test_empty_form_for_a_new_employer(as_employer):
     """The form for a new employer shows all fields and extends the site layout.
 
     1. Log in as an employer without a profile
@@ -83,7 +83,7 @@ def test_empty_form_for_a_new_employer(employer_client):
     3. Expect: status 200, the site layout, a field for each profile item,
        trade checkboxes and the hint for private persons
     """
-    response = employer_client.get(reverse("employer_profile_edit"))
+    response = as_employer.get("employer_profile_edit")
 
     assert response.status_code == 200
     assertTemplateUsed(response, "base.html")
@@ -97,7 +97,7 @@ def test_empty_form_for_a_new_employer(employer_client):
 # AC2: first save
 
 
-def test_saving_the_form_creates_the_profile(employer_client, employer):
+def test_saving_the_form_creates_the_profile(as_employer, employer):
     """Filling in the form creates the profile and saves name and phone.
 
     1. Log in as an employer without a profile
@@ -105,9 +105,7 @@ def test_saving_the_form_creates_the_profile(employer_client, employer):
     3. Expect: redirect to "My company" with the message "Profile saved."
     4. Expect: one profile with these values; name and phone saved on the user
     """
-    response = employer_client.post(
-        reverse("employer_profile_edit"), form_data(), follow=True
-    )
+    response = as_employer.post("employer_profile_edit", data=form_data(), follow=True)
 
     assertRedirects(response, reverse("employer_profile"))
     assertContains(response, "Profile saved.")
@@ -123,7 +121,7 @@ def test_saving_the_form_creates_the_profile(employer_client, employer):
 # AC3: editing
 
 
-def test_form_shows_the_saved_values(employer_client, employer):
+def test_form_shows_the_saved_values(as_employer, employer):
     """The form of an employer with a profile is filled with the saved values.
 
     1. Log in as an employer with a profile (Huber Fenster GmbH, window fitting + drywall)
@@ -132,7 +130,7 @@ def test_form_shows_the_saved_values(employer_client, employer):
     """
     profile = make_profile(employer)
 
-    response = employer_client.get(reverse("employer_profile_edit"))
+    response = as_employer.get("employer_profile_edit")
 
     assert response.context["profile_form"].instance == profile
     assertContains(response, 'value="Huber Fenster GmbH"')
@@ -147,7 +145,7 @@ def test_form_shows_the_saved_values(employer_client, employer):
     )
 
 
-def test_editing_changes_the_same_profile(employer_client, employer):
+def test_editing_changes_the_same_profile(as_employer, employer):
     """Saving the form again changes the existing profile, it does not add one.
 
     1. Log in as an employer with a profile (Huber Fenster GmbH)
@@ -156,9 +154,9 @@ def test_editing_changes_the_same_profile(employer_client, employer):
     """
     profile = make_profile(employer)
 
-    employer_client.post(
-        reverse("employer_profile_edit"),
-        form_data(company_name="", trades=["private_person"]),
+    as_employer.post(
+        "employer_profile_edit",
+        data=form_data(company_name="", trades=["private_person"]),
     )
 
     assert EmployerProfile.objects.count() == 1
@@ -170,7 +168,7 @@ def test_editing_changes_the_same_profile(employer_client, employer):
 # AC4, AC5: wrong input
 
 
-def test_all_errors_are_shown_at_once(employer_client, employer):
+def test_all_errors_are_shown_at_once(as_employer, employer):
     """Errors in both forms are shown together, and nothing is saved.
 
     1. Log in as an employer without a profile
@@ -178,8 +176,8 @@ def test_all_errors_are_shown_at_once(employer_client, employer):
     3. Expect: the form again with an error at both fields
     4. Expect: no profile, the name is still empty
     """
-    response = employer_client.post(
-        reverse("employer_profile_edit"), form_data(name="", trades=[])
+    response = as_employer.post(
+        "employer_profile_edit", data=form_data(name="", trades=[])
     )
 
     assert response.status_code == 200
@@ -194,15 +192,15 @@ def test_all_errors_are_shown_at_once(employer_client, employer):
     ("field", "value"),
     [("trades", ["astronaut"]), ("company_name", "x" * 151)],
 )
-def test_wrong_value_is_not_saved(employer_client, field, value):
+def test_wrong_value_is_not_saved(as_employer, field, value):
     """A single wrong value keeps the whole form from being saved.
 
     1. Log in as an employer without a profile
     2. Send the form with an unknown trade / a company name of 151 characters
     3. Expect: the form again with an error at that field; no profile saved
     """
-    response = employer_client.post(
-        reverse("employer_profile_edit"), form_data(**{field: value})
+    response = as_employer.post(
+        "employer_profile_edit", data=form_data(**{field: value})
     )
 
     assert response.status_code == 200
@@ -210,16 +208,16 @@ def test_wrong_value_is_not_saved(employer_client, field, value):
     assert EmployerProfile.objects.count() == 0
 
 
-def test_private_person_without_company_and_phone(employer_client, employer):
+def test_private_person_without_company_and_phone(as_employer, employer):
     """A private person can save the profile with only a name and a trade.
 
     1. Log in as an employer without a profile
     2. Send the form with no company, no phone and the trade "private person"
     3. Expect: redirect to "My company"; the profile is saved
     """
-    response = employer_client.post(
-        reverse("employer_profile_edit"),
-        form_data(company_name="", phone="", trades=["private_person"]),
+    response = as_employer.post(
+        "employer_profile_edit",
+        data=form_data(company_name="", phone="", trades=["private_person"]),
     )
 
     assertRedirects(response, reverse("employer_profile"))
@@ -229,7 +227,7 @@ def test_private_person_without_company_and_phone(employer_client, employer):
 # AC6: profile page
 
 
-def test_profile_page_shows_all_fields(employer_client, employer):
+def test_profile_page_shows_all_fields(as_employer, employer):
     """The profile page shows every field in readable words.
 
     1. Log in as an employer with name, phone and a profile (Huber Fenster GmbH)
@@ -242,7 +240,7 @@ def test_profile_page_shows_all_fields(employer_client, employer):
     employer.save()
     make_profile(employer)
 
-    response = employer_client.get(reverse("employer_profile"))
+    response = as_employer.get("employer_profile")
 
     assert response.status_code == 200
     assertTemplateUsed(response, "base.html")
@@ -258,7 +256,7 @@ def test_profile_page_shows_all_fields(employer_client, employer):
     assertContains(response, f'href="{reverse("employer_profile_edit")}"')
 
 
-def test_profile_page_of_a_private_person(employer_client, employer):
+def test_profile_page_of_a_private_person(as_employer, employer):
     """Without a company there is no empty "Company" row, and no phone shows "not given".
 
     1. Log in as an employer named Anna Huber, no company, no phone
@@ -269,7 +267,7 @@ def test_profile_page_of_a_private_person(employer_client, employer):
     employer.save()
     make_profile(employer, company_name="", trades=["private_person"])
 
-    response = employer_client.get(reverse("employer_profile"))
+    response = as_employer.get("employer_profile")
 
     assertContains(response, "Anna Huber")
     assertNotContains(response, ">Company</dt>")
@@ -302,7 +300,7 @@ def test_profile_card_has_no_contact_details(employer):
 
 
 @pytest.mark.parametrize("url_name", ["employer_profile", "employer_profile_edit"])
-def test_worker_gets_403(client, url_name):
+def test_worker_gets_403(url_name):
     """A worker cannot open the employer profile pages.
 
     1. Log in as a worker
@@ -312,12 +310,11 @@ def test_worker_gets_403(client, url_name):
     worker = User.objects.create_user(
         email="ivan@example.com", password="x", role="worker"
     )
-    client.force_login(worker)
 
-    assert client.get(reverse(url_name)).status_code == 403
+    assert Visitor(worker).get(url_name).status_code == 403
 
 
-def test_worker_cannot_create_an_employer_profile(client):
+def test_worker_cannot_create_an_employer_profile():
     """Sending the employer form as a worker saves nothing.
 
     1. Log in as a worker
@@ -327,16 +324,15 @@ def test_worker_cannot_create_an_employer_profile(client):
     worker = User.objects.create_user(
         email="ivan@example.com", password="x", role="worker"
     )
-    client.force_login(worker)
 
-    response = client.post(reverse("employer_profile_edit"), form_data())
+    response = Visitor(worker).post("employer_profile_edit", data=form_data())
 
     assert response.status_code == 403
     assert EmployerProfile.objects.count() == 0
 
 
 @pytest.mark.parametrize("url_name", ["employer_profile", "employer_profile_edit"])
-def test_admin_without_role_gets_403(client, url_name):
+def test_admin_without_role_gets_403(url_name):
     """An admin has no role, so the employer pages are closed to them too.
 
     1. Log in as a staff user without a role
@@ -344,13 +340,12 @@ def test_admin_without_role_gets_403(client, url_name):
     3. Expect: 403 Forbidden (admins edit profiles in /admin/)
     """
     admin = User.objects.create_superuser(email="admin@example.com", password="x")
-    client.force_login(admin)
 
-    assert client.get(reverse(url_name)).status_code == 403
+    assert Visitor(admin).get(url_name).status_code == 403
 
 
 @pytest.mark.parametrize("url_name", ["employer_profile", "employer_profile_edit"])
-def test_guest_must_log_in(client, url_name):
+def test_guest_must_log_in(url_name):
     """A guest is sent to login, and back to the page afterwards.
 
     1. Without logging in, open "My company" / the profile form
@@ -358,7 +353,7 @@ def test_guest_must_log_in(client, url_name):
     """
     url = reverse(url_name)
 
-    response = client.get(url)
+    response = Visitor().client.get(url)
 
     assertRedirects(response, f"{reverse('login')}?next={url}")
 
@@ -366,7 +361,7 @@ def test_guest_must_log_in(client, url_name):
 # AC8: only one's own profile
 
 
-def test_employer_cannot_save_a_profile_for_someone_else(employer_client, employer):
+def test_employer_cannot_save_a_profile_for_someone_else(as_employer, employer):
     """A "user" field sent with the form is ignored.
 
     1. Another employer, Max, exists without a profile
@@ -377,7 +372,7 @@ def test_employer_cannot_save_a_profile_for_someone_else(employer_client, employ
         email="max@example.com", password="x", role="employer"
     )
 
-    employer_client.post(reverse("employer_profile_edit"), form_data(user=max_.pk))
+    as_employer.post("employer_profile_edit", data=form_data(user=max_.pk))
 
     assert EmployerProfile.objects.get().user == employer
     assert not EmployerProfile.objects.filter(user=max_).exists()
@@ -404,7 +399,7 @@ def test_profile_form_needs_the_csrf_token_from_the_page(employer):
 # AC10: admin
 
 
-def test_admin_shows_the_profile_on_the_employer_page(client, employer):
+def test_admin_shows_the_profile_on_the_employer_page(employer):
     """The admin page of an employer shows their profile with trade checkboxes.
 
     1. An employer with a profile exists
@@ -412,11 +407,10 @@ def test_admin_shows_the_profile_on_the_employer_page(client, employer):
     3. Expect: the "Employer profile" section with trade checkboxes, no worker profile
     """
     make_profile(employer)
-    client.force_login(
-        User.objects.create_superuser(email="admin@example.com", password="x")
-    )
 
-    response = client.get(reverse("admin:accounts_user_change", args=[employer.pk]))
+    response = Visitor(
+        User.objects.create_superuser(email="admin@example.com", password="x")
+    ).get("admin:accounts_user_change", employer.pk)
 
     assertContains(response, "Employer profile")
     assertContains(response, 'name="employer_profile-0-trades"')
@@ -424,7 +418,7 @@ def test_admin_shows_the_profile_on_the_employer_page(client, employer):
     assertNotContains(response, "worker_profile-0-skills")
 
 
-def test_admin_shows_no_employer_profile_for_a_worker(client):
+def test_admin_shows_no_employer_profile_for_a_worker():
     """A worker's admin page has no employer profile section.
 
     1. A worker exists
@@ -434,11 +428,10 @@ def test_admin_shows_no_employer_profile_for_a_worker(client):
     worker = User.objects.create_user(
         email="ivan@example.com", password="x", role="worker"
     )
-    client.force_login(
-        User.objects.create_superuser(email="admin@example.com", password="x")
-    )
 
-    response = client.get(reverse("admin:accounts_user_change", args=[worker.pk]))
+    response = Visitor(
+        User.objects.create_superuser(email="admin@example.com", password="x")
+    ).get("admin:accounts_user_change", worker.pk)
 
     assert response.status_code == 200
     assertNotContains(response, "employer_profile-0-trades")

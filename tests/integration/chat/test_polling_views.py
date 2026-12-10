@@ -12,6 +12,7 @@ from pytest_django.asserts import assertContains, assertNotContains
 
 from tests.support.chat import DAY, NOW, TODAY, apply, chat_url, write
 from tests.support.factories import make_worker
+from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(35)]
 
@@ -22,7 +23,7 @@ HINT = "New messages appear every few seconds."
 
 
 def test_open_chat_asks_every_4_seconds_after_its_last_message(
-    client, application, employer, worker
+    application, employer, worker
 ):
     """A writable chat polls with the id of its last message (R13, R18).
 
@@ -32,9 +33,8 @@ def test_open_chat_asks_every_4_seconds_after_its_last_message(
     """
     write(application, worker, "Hello")
     last = write(application, employer, "Hi")
-    client.force_login(worker)
 
-    response = client.get(chat_url(application))
+    response = Visitor(worker).get("chat", application.pk)
 
     assertContains(response, 'hx-trigger="every 4s"', count=1)
     # In the address, not hx-vals: HTMX passes hx-vals on to the links inside (#36).
@@ -44,20 +44,19 @@ def test_open_chat_asks_every_4_seconds_after_its_last_message(
     assertContains(response, HINT)
 
 
-def test_empty_chat_asks_after_0(client, application, worker):
+def test_empty_chat_asks_after_0(application, worker):
     """No message yet: ?after=0, so the first message is new (R13).
 
     1. Open the empty chat as Ivan
     2. Expect: ?after=0 in the address it polls
     """
-    client.force_login(worker)
 
-    response = client.get(chat_url(application))
+    response = Visitor(worker).get("chat", application.pk)
 
     assertContains(response, f'hx-get="{chat_url(application)}?after=0"')
 
 
-def test_closed_chat_does_not_ask(client, employer, worker):
+def test_closed_chat_does_not_ask(employer, worker):
     """A chat that can only be read gets no new messages: no polling, no hint (D12).
 
     1. Save Ivan's cancelled application with a message
@@ -66,9 +65,8 @@ def test_closed_chat_does_not_ask(client, employer, worker):
     """
     cancelled = apply(employer, worker, "cancelled")
     write(cancelled, employer, "Sorry.")
-    client.force_login(worker)
 
-    response = client.get(chat_url(cancelled))
+    response = Visitor(worker).get("chat", cancelled.pk)
 
     assertNotContains(response, "hx-trigger")
     assertNotContains(response, HINT)
@@ -77,21 +75,20 @@ def test_closed_chat_does_not_ask(client, employer, worker):
 # The answer (R14-R16, D11; AC9)
 
 
-def test_nothing_new_is_an_empty_204(client, application, worker):
+def test_nothing_new_is_an_empty_204(application, worker):
     """Nothing after the last message: 204, empty, and HTMX changes nothing (R14, D11).
 
     1. Save one message; ask with after = its id
     2. Expect: 204 and an empty body
     """
     last = write(application, worker, "Hello")
-    client.force_login(worker)
 
-    response = client.get(chat_url(application), {"after": last.pk})
+    response = Visitor(worker).get("chat", application.pk, data={"after": last.pk})
 
     assert (response.status_code, response.content) == (204, b"")
 
 
-def test_a_newer_message_gives_the_whole_list(client, application, employer, worker):
+def test_a_newer_message_gives_the_whole_list(application, employer, worker):
     """Something new: the page with the new message and the new last id (R15).
 
     1. Save Ivan's message, then Anna's answer
@@ -100,38 +97,37 @@ def test_a_newer_message_gives_the_whole_list(client, application, employer, wor
     """
     seen = write(application, worker, "Is there parking?")
     answer = write(application, employer, "Yes, in the yard.", NOW + DAY / 24)
-    client.force_login(worker)
 
-    response = client.get(chat_url(application), {"after": seen.pk})
+    response = Visitor(worker).get("chat", application.pk, data={"after": seen.pk})
 
     assertContains(response, "Yes, in the yard.")
     assertContains(response, f'?after={answer.pk}"')
 
 
-def test_after_that_is_not_a_number_is_ignored(client, application, worker):
+def test_after_that_is_not_a_number_is_ignored(application, worker):
     """?after=abc: the whole page, as without it (R16).
 
     1. Save one message; ask with after=abc
     2. Expect: 200 with the message
     """
     write(application, worker, "Hello")
-    client.force_login(worker)
 
-    response = client.get(chat_url(application), {"after": "abc"})
+    response = Visitor(worker).get("chat", application.pk, data={"after": "abc"})
 
     assertContains(response, "Hello")
 
 
-def test_stranger_asking_gets_404(client, application, worker):
+def test_stranger_asking_gets_404(application, worker):
     """The access check comes before the 204: a stranger learns nothing (R14, D4).
 
     1. Save one message; ask with after = its id as another worker
     2. Expect: 404
     """
     last = write(application, worker, "Hello")
-    client.force_login(make_worker("olga@example.com"))
 
-    response = client.get(chat_url(application), {"after": last.pk})
+    response = Visitor(make_worker("olga@example.com")).get(
+        "chat", application.pk, data={"after": last.pk}
+    )
 
     assert response.status_code == 404
 
@@ -139,7 +135,7 @@ def test_stranger_asking_gets_404(client, application, worker):
 # The cost (R17; AC10)
 
 
-def test_204_renders_no_page(client, application, employer, worker):
+def test_204_renders_no_page(application, employer, worker):
     """ "Nothing new" skips the template, and asks the database no more than the page (R17).
 
     The saving is the page itself (~9 KB, about half the time), not the queries: both make
@@ -151,19 +147,19 @@ def test_204_renders_no_page(client, application, employer, worker):
     for text in ("one", "two"):
         write(application, worker, text)
     last = write(application, employer, "three")
-    client.force_login(worker)
+    as_worker = Visitor(worker)
 
     with CaptureQueriesContext(connection) as page:
-        client.get(chat_url(application))
+        as_worker.get("chat", application.pk)
     with CaptureQueriesContext(connection) as ask:
-        response = client.get(chat_url(application), {"after": last.pk})
+        response = as_worker.get("chat", application.pk, data={"after": last.pk})
 
     assert response.status_code == 204
     assert response.templates == []
     assert len(ask) <= len(page)
 
 
-def test_chat_of_tomorrow_still_asks(client, employer, worker):
+def test_chat_of_tomorrow_still_asks(employer, worker):
     """A chat of a job tomorrow is writable, so it polls too (R13).
 
     1. Save Ivan's accepted application of a job tomorrow
@@ -171,8 +167,7 @@ def test_chat_of_tomorrow_still_asks(client, employer, worker):
     3. Expect: the polling attribute
     """
     tomorrow = apply(employer, worker, date=TODAY + DAY)
-    client.force_login(worker)
 
-    response = client.get(chat_url(tomorrow))
+    response = Visitor(worker).get("chat", tomorrow.pk)
 
     assertContains(response, 'hx-trigger="every 4s"')

@@ -8,48 +8,48 @@ from django.contrib.messages import constants
 from django.contrib.messages.storage.base import Message
 from django.template.loader import render_to_string
 from django.templatetags.static import static
-from django.urls import reverse
 from pytest_django.asserts import assertTemplateUsed
 
 from tests.support.static_files import get_static_file
+from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(3)]
 
 HTMX_VERSION = "2.0.10"
 
 
-def test_home_page_uses_base_layout(client):
+def test_home_page_uses_base_layout():
     """The home page is built on the shared layout base.html.
 
     1. Open the home page
     2. Expect: status 200, base.html is used
     """
-    response = client.get(reverse("home"))
+    response = Visitor().get("home")
 
     assert response.status_code == 200
     assertTemplateUsed(response, "base.html")
 
 
-def test_layout_is_set_up_for_phone_screens(client):
+def test_layout_is_set_up_for_phone_screens():
     """The layout has the viewport tag, so phones show it at phone width.
 
     1. Open the home page
     2. Expect: the viewport meta tag
     """
-    response = client.get(reverse("home"))
+    response = Visitor().get("home")
 
     # Without this tag phones render the page at desktop width and zoom out.
     viewport = 'name="viewport" content="width=device-width, initial-scale=1"'
     assert viewport in response.text
 
 
-def test_layout_loads_css_and_htmx(client):
+def test_layout_loads_css_and_htmx():
     """Every page loads our CSS and HTMX.
 
     1. Open the home page
     2. Expect: links to app.css and htmx.min.js
     """
-    response = client.get(reverse("home"))
+    response = Visitor().get("home")
 
     assert static("css/app.css") in response.text
     assert static("js/htmx.min.js") in response.text
@@ -132,15 +132,13 @@ FOOTER_DE = (
 @pytest.mark.parametrize(
     ("language", "line"), [("en", FOOTER_EN), ("de", FOOTER_DE)], ids=["en", "de"]
 )
-def test_footer_says_the_site_holds_test_data_only(client, language, line):
+def test_footer_says_the_site_holds_test_data_only(language, line):
     """Every page warns that this is a student project with test data (#47, R10, AC10).
 
     1. Choose the language with the language cookie, open the home page
     2. Expect: the footer line in that language
     """
-    client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
-
-    response = client.get(reverse("home"))
+    response = Visitor(language=language).get("home")
 
     footer = response.text.split("<footer", 1)[1]
     assert line in footer

@@ -14,6 +14,7 @@ from django.utils.formats import date_format
 
 from apps.jobs.models import Application, Job
 from tests.support.factories import confirmed, make_employer, make_job, make_worker
+from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(38)]
 
@@ -28,10 +29,9 @@ def employer():
 
 
 @pytest.fixture
-def employer_client(client, employer):
+def as_employer(employer):
     """A browser logged in as Anna."""
-    client.force_login(employer)
-    return client
+    return Visitor(employer)
 
 
 @pytest.fixture
@@ -55,12 +55,7 @@ def accept(job, email, language="en"):
     )
 
 
-def mark_done(client, job):
-    """POST the "Mark as done" button of `job`."""
-    return client.post(reverse("job_done", args=[job.pk]))
-
-
-def test_done_emails_each_accepted_worker(employer_client, job, mailoutbox):
+def test_done_emails_each_accepted_worker(as_employer, job, mailoutbox):
     """One email per accepted worker, each in their language (R13, D5).
 
     1. Accept Ivan (English) and Olga (Polish); a third worker is only pending
@@ -72,7 +67,7 @@ def test_done_emails_each_accepted_worker(employer_client, job, mailoutbox):
     accept(job, "olga@example.com", language="pl")
     Application.objects.create(job=job, worker=confirmed(make_worker("p@example.com")))
 
-    mark_done(employer_client, job)
+    as_employer.post("job_done", job.pk)
 
     emails = {email.to[0]: email for email in mailoutbox}
     assert sorted(emails) == ["ivan@example.com", "olga@example.com"]
@@ -80,7 +75,7 @@ def test_done_emails_each_accepted_worker(employer_client, job, mailoutbox):
     assert not emails["olga@example.com"].subject.startswith("Rate the employer: ")
 
 
-def test_email_links_to_the_review_page(employer_client, job, mailoutbox):
+def test_email_links_to_the_review_page(as_employer, job, mailoutbox):
     """The body names the deadline and links to the worker's own review page (R13).
 
     1. Accept Ivan
@@ -90,7 +85,7 @@ def test_email_links_to_the_review_page(employer_client, job, mailoutbox):
     """
     ivan = accept(job, "ivan@example.com")
 
-    mark_done(employer_client, job)
+    as_employer.post("job_done", job.pk)
 
     [email] = mailoutbox
     review = reverse("review_create", args=[ivan.pk])
@@ -100,7 +95,7 @@ def test_email_links_to_the_review_page(employer_client, job, mailoutbox):
     assert deadline in email.body
 
 
-def test_worker_who_turned_them_off_gets_no_email(employer_client, job, mailoutbox):
+def test_worker_who_turned_them_off_gets_no_email(as_employer, job, mailoutbox):
     """The checkbox of #27 works for this email too (R13).
 
     1. Accept Ivan with emails off, and Olga
@@ -112,12 +107,12 @@ def test_worker_who_turned_them_off_gets_no_email(employer_client, job, mailoutb
     ivan.worker.save()
     accept(job, "olga@example.com")
 
-    mark_done(employer_client, job)
+    as_employer.post("job_done", job.pk)
 
     assert [email.to for email in mailoutbox] == [["olga@example.com"]]
 
 
-def test_failed_email_still_marks_done(employer_client, job, settings, caplog):
+def test_failed_email_still_marks_done(as_employer, job, settings, caplog):
     """A provider that is down never undoes "done" (R13, D14).
 
     1. Use an email backend that raises; accept Ivan
@@ -127,7 +122,7 @@ def test_failed_email_still_marks_done(employer_client, job, settings, caplog):
     settings.EMAIL_BACKEND = FAILING_BACKEND
     accept(job, "ivan@example.com")
 
-    mark_done(employer_client, job)
+    as_employer.post("job_done", job.pk)
 
     job.refresh_from_db()
     assert job.status == Job.Status.DONE

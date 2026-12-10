@@ -17,8 +17,6 @@ it or caches the translation first, as sending does.
 from typing import ClassVar
 
 import pytest
-from django.db import connection
-from django.test.utils import CaptureQueriesContext
 from pytest_django.asserts import assertContains, assertNotContains, assertRedirects
 
 from apps.chat.models import Message
@@ -28,6 +26,7 @@ from apps.translations.models import Translation
 from apps.translations.services import source_hash, translate
 from tests.support.chat import apply, chat_url
 from tests.support.factories import make_worker
+from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(36)]
 
@@ -75,12 +74,6 @@ def recording(settings, worker):
     return RecordingBackend
 
 
-def send(client, sender, application, text):
-    """Log in as `sender` and send `text` in the chat; the redirect is not followed."""
-    client.force_login(sender)
-    return client.post(chat_url(application), {"text": text})
-
-
 def say(application, sender, text, language):
     """A saved chat message of `sender`, written in `language`."""
     return Message.objects.create(
@@ -102,7 +95,7 @@ def translations_made(recording):
     ids=["found", "cannot-tell", "other-language"],
 )
 def test_sent_message_gets_the_language_found(
-    client, application, worker, recording, found, saved
+    application, worker, recording, found, saved
 ):
     """A message is saved with its language; if none is found, the sender's site language.
 
@@ -112,7 +105,7 @@ def test_sent_message_gets_the_language_found(
     """
     recording.language = found
 
-    send(client, worker, application, UKRAINIAN)
+    Visitor(worker).send(application, UKRAINIAN)
 
     assert Message.objects.get().original_language == saved
     assert ("detect", UKRAINIAN) in recording.calls
@@ -122,7 +115,7 @@ def test_sent_message_gets_the_language_found(
 
 
 def test_message_is_translated_for_the_other_person_when_sent(
-    client, application, worker, recording
+    application, worker, recording
 ):
     """Anna's translation is made while Ivan sends, not when Anna reads.
 
@@ -132,7 +125,7 @@ def test_message_is_translated_for_the_other_person_when_sent(
     """
     recording.language = "uk"
 
-    send(client, worker, application, UKRAINIAN)
+    Visitor(worker).send(application, UKRAINIAN)
 
     assert translations_made(recording) == [("translate", UKRAINIAN, "en")]
     assert Translation.objects.filter(
@@ -141,7 +134,7 @@ def test_message_is_translated_for_the_other_person_when_sent(
 
 
 def test_employer_message_is_translated_for_the_worker(
-    client, application, employer, recording
+    application, employer, recording
 ):
     """The other way round: Anna writes, Ivan's Ukrainian is the target.
 
@@ -151,13 +144,13 @@ def test_employer_message_is_translated_for_the_worker(
     """
     recording.language = "en"
 
-    send(client, employer, application, "Yes, in the yard.")
+    Visitor(employer).send(application, "Yes, in the yard.")
 
     assert translations_made(recording) == [("translate", "Yes, in the yard.", "uk")]
 
 
 def test_message_in_the_other_persons_language_is_not_translated(
-    client, application, worker, recording
+    application, worker, recording
 ):
     """A message already in Anna's language costs no translation (D4).
 
@@ -167,14 +160,12 @@ def test_message_in_the_other_persons_language_is_not_translated(
     """
     recording.language = "en"
 
-    send(client, worker, application, "Is there parking?")
+    Visitor(worker).send(application, "Is there parking?")
 
     assert translations_made(recording) == []
 
 
-def test_failing_translator_does_not_stop_the_message(
-    client, application, worker, settings
-):
+def test_failing_translator_does_not_stop_the_message(application, worker, settings):
     """Claude down: the message is sent as always (#34 D15, D10).
 
     1. The translator raises on detection and on translation
@@ -183,7 +174,7 @@ def test_failing_translator_does_not_stop_the_message(
     """
     settings.TRANSLATION_BACKEND = f"{__name__}.UnavailableBackend"
 
-    response = send(client, worker, application, UKRAINIAN)
+    response = Visitor(worker).send(application, UKRAINIAN)
 
     assertRedirects(response, chat_url(application), fetch_redirect_response=False)
     assert Message.objects.get().original_language == "uk"
@@ -193,14 +184,13 @@ def test_failing_translator_does_not_stop_the_message(
 
 
 @pytest.fixture
-def anna_client(client, employer):
+def as_employer(employer):
     """A browser logged in as Anna, whose site is in English."""
-    client.force_login(employer)
-    return client
+    return Visitor(employer)
 
 
 def test_reader_sees_the_other_persons_message_translated(
-    anna_client, application, worker
+    as_employer, application, worker
 ):
     """Ivan's Ukrainian message is shown to Anna in English, with its label.
 
@@ -210,13 +200,13 @@ def test_reader_sees_the_other_persons_message_translated(
     """
     message = say(application, worker, UKRAINIAN, "uk")
 
-    response = anna_client.get(chat_url(application), {"translate": message.pk})
+    response = as_employer.get("chat", application.pk, data={"translate": message.pk})
 
     assertContains(response, f"en: {UKRAINIAN}")
     assertContains(response, LABEL)
 
 
-def test_own_message_is_shown_as_written(client, application, worker, recording):
+def test_own_message_is_shown_as_written(application, worker, recording):
     """Ivan reads his own message in the original, although it is not in his site's language.
 
     1. Save Ivan's English message (his site is in Ukrainian)
@@ -224,16 +214,15 @@ def test_own_message_is_shown_as_written(client, application, worker, recording)
     3. Expect: the original, no translation into Ukrainian, no translator call (D5)
     """
     say(application, worker, "Is there parking?", "en")
-    client.force_login(worker)
 
-    response = client.get(chat_url(application))
+    response = Visitor(worker).get("chat", application.pk)
 
     assertContains(response, "Is there parking?")
     assertNotContains(response, "uk: Is there parking?")
     assert translations_made(recording) == []
 
 
-def test_message_in_the_readers_language_has_no_label(anna_client, application, worker):
+def test_message_in_the_readers_language_has_no_label(as_employer, application, worker):
     """Ivan wrote in English: Anna reads it as it is (D4).
 
     1. Save Ivan's English message
@@ -242,14 +231,14 @@ def test_message_in_the_readers_language_has_no_label(anna_client, application, 
     """
     say(application, worker, "Is there parking?", "en")
 
-    response = anna_client.get(chat_url(application))
+    response = as_employer.get("chat", application.pk)
 
     assertContains(response, "Is there parking?")
     assertNotContains(response, "by AI")
 
 
 def test_message_of_unknown_language_says_translated_by_ai(
-    anna_client, application, worker
+    as_employer, application, worker
 ):
     """A message in a language not among our 7 (or saved before #36, D2) has the short label.
 
@@ -259,14 +248,14 @@ def test_message_of_unknown_language_says_translated_by_ai(
     """
     message = say(application, worker, UKRAINIAN, "")
 
-    response = anna_client.get(chat_url(application), {"translate": message.pk})
+    response = as_employer.get("chat", application.pk, data={"translate": message.pk})
 
     assertContains(response, f"en: {UKRAINIAN}")
     assertContains(response, "Translated by AI")
 
 
 def test_failed_translation_shows_the_original_and_says_so(
-    anna_client, application, worker, settings
+    as_employer, application, worker, settings
 ):
     """Claude down: Anna reads the original and knows why (D10).
 
@@ -277,7 +266,7 @@ def test_failed_translation_shows_the_original_and_says_so(
     settings.TRANSLATION_BACKEND = f"{__name__}.UnavailableBackend"
     message = say(application, worker, UKRAINIAN, "uk")
 
-    response = anna_client.get(chat_url(application), {"translate": message.pk})
+    response = as_employer.get("chat", application.pk, data={"translate": message.pk})
 
     assertContains(response, UKRAINIAN)
     assertContains(response, "Translation is not available right now.")
@@ -285,7 +274,7 @@ def test_failed_translation_shows_the_original_and_says_so(
 
 
 def test_template_draws_what_the_rule_decided(
-    anna_client, application, worker, monkeypatch
+    as_employer, application, worker, monkeypatch
 ):
     """The template checks no language: it draws the state chat_messages_for() gave (D6).
 
@@ -304,13 +293,13 @@ def test_template_draws_what_the_rule_decided(
 
     monkeypatch.setattr("apps.chat.views.chat_messages_for", says_same)
 
-    response = anna_client.get(chat_url(application))
+    response = as_employer.get("chat", application.pk)
 
     assertContains(response, UKRAINIAN)
     assertNotContains(response, "by AI")
 
 
-def test_poll_with_a_new_message_brings_it_translated(anna_client, application, worker):
+def test_poll_with_a_new_message_brings_it_translated(as_employer, application, worker):
     """The open chat's poll draws the new message translated too (R5).
 
     1. Save Ivan's first message in English and his second in Ukrainian, translated into
@@ -322,7 +311,7 @@ def test_poll_with_a_new_message_brings_it_translated(anna_client, application, 
     say(application, worker, UKRAINIAN, "uk")
     translate(UKRAINIAN, "en")
 
-    response = anna_client.get(chat_url(application), {"after": first.pk})
+    response = as_employer.get("chat", application.pk, data={"after": first.pk})
 
     assertContains(response, f"en: {UKRAINIAN}")
     assertContains(response, LABEL)
@@ -331,15 +320,7 @@ def test_poll_with_a_new_message_brings_it_translated(anna_client, application, 
 # Database queries (R8; AC6)
 
 
-def count_page_queries(client, application):
-    """How many SQL queries the chat page makes."""
-    with CaptureQueriesContext(connection) as queries:
-        response = client.get(chat_url(application))
-    assert response.status_code == 200
-    return len(queries)
-
-
-def test_queries_do_not_grow_with_translated_messages(anna_client, application, worker):
+def test_queries_do_not_grow_with_translated_messages(as_employer, application, worker):
     """All cached translations come in one query, however many messages (D6).
 
     1. Save 1 Ukrainian message, its translation cached; count the page's queries
@@ -348,13 +329,13 @@ def test_queries_do_not_grow_with_translated_messages(anna_client, application, 
     """
     say(application, worker, UKRAINIAN, "uk")
     translate(UKRAINIAN, "en")
-    with_one = count_page_queries(anna_client, application)
+    with_one = as_employer.count_queries("chat", application.pk)
 
     for n in range(4):
         text = f"Повідомлення {n}"
         say(application, worker, text, "uk")
         translate(text, "en")
-    with_five = count_page_queries(anna_client, application)
+    with_five = as_employer.count_queries("chat", application.pk)
 
     assert with_five == with_one
 
@@ -370,7 +351,7 @@ def htmx_link(text, href, url, target):
     )
 
 
-def test_translated_message_offers_the_original(anna_client, application, worker):
+def test_translated_message_offers_the_original(as_employer, application, worker):
     """ "Show original" links to the chat with this message's id, swapping its block.
 
     1. Save Ivan's Ukrainian message, translated into English as sending does
@@ -381,7 +362,7 @@ def test_translated_message_offers_the_original(anna_client, application, worker
     translate(UKRAINIAN, "en")
     page = chat_url(application)
 
-    response = anna_client.get(page)
+    response = as_employer.get("chat", application.pk)
 
     assertContains(
         response,
@@ -397,7 +378,7 @@ def test_translated_message_offers_the_original(anna_client, application, worker
 
 
 def test_untranslated_messages_offer_no_original(
-    anna_client, application, employer, worker
+    as_employer, application, employer, worker
 ):
     """A message in the reader's language and the reader's own have nothing to switch.
 
@@ -408,13 +389,13 @@ def test_untranslated_messages_offer_no_original(
     say(application, worker, "Is there parking?", "en")
     say(application, employer, "Так, у дворі.", "uk")
 
-    response = anna_client.get(chat_url(application))
+    response = as_employer.get("chat", application.pk)
 
     assertNotContains(response, "Show original")
 
 
 def test_original_shows_that_message_and_offers_the_translation(
-    anna_client, application, worker, recording
+    as_employer, application, worker, recording
 ):
     """?original=<id> shows that message as written; the other stays translated.
 
@@ -431,7 +412,7 @@ def test_original_shows_that_message_and_offers_the_translation(
     translate("Дякую!", "en")
     page = chat_url(application)
 
-    response = anna_client.get(page, {"original": first.pk})
+    response = as_employer.get("chat", application.pk, data={"original": first.pk})
 
     assertNotContains(response, f"en: {UKRAINIAN}")
     assertContains(response, UKRAINIAN)
@@ -452,7 +433,7 @@ def test_original_shows_that_message_and_offers_the_translation(
 
 @pytest.mark.parametrize("value", ["abc", "other-chat"])
 def test_wrong_original_changes_nothing(
-    anna_client, application, employer, worker, value
+    as_employer, application, employer, worker, value
 ):
     """A letter or a message id of another chat: the page as without the parameter.
 
@@ -467,13 +448,13 @@ def test_wrong_original_changes_nothing(
     other = say(other_chat, other_chat.worker, "Я одна.", "uk")
     original = other.pk if value == "other-chat" else value
 
-    response = anna_client.get(chat_url(application), {"original": original})
+    response = as_employer.get("chat", application.pk, data={"original": original})
 
     assertContains(response, f"en: {UKRAINIAN}")
     assertContains(response, "Show original")
 
 
-def test_poll_asks_without_the_original(anna_client, application, worker):
+def test_poll_asks_without_the_original(as_employer, application, worker):
     """The open chat's poll asks for the chat without ?original= (R13, D8).
 
     1. Save Ivan's Ukrainian message
@@ -483,12 +464,12 @@ def test_poll_asks_without_the_original(anna_client, application, worker):
     message = say(application, worker, UKRAINIAN, "uk")
     page = chat_url(application)
 
-    response = anna_client.get(page, {"original": message.pk})
+    response = as_employer.get("chat", application.pk, data={"original": message.pk})
 
     assertContains(response, f'hx-get="{page}?after={message.pk}"')
 
 
-def test_poll_sends_after_in_its_address(anna_client, application, worker):
+def test_poll_sends_after_in_its_address(as_employer, application, worker):
     """The poll's ?after= must not reach "Show original" (found in my manual check).
 
     HTMX adds the hx-vals of every parent to a request, also to the links inside the list
@@ -502,7 +483,7 @@ def test_poll_sends_after_in_its_address(anna_client, application, worker):
     """
     message = say(application, worker, UKRAINIAN, "uk")
 
-    response = anna_client.get(chat_url(application))
+    response = as_employer.get("chat", application.pk)
 
     assertNotContains(response, "hx-vals")
     assertContains(response, f'hx-get="{chat_url(application)}?after={message.pk}"')
@@ -513,7 +494,7 @@ def test_poll_sends_after_in_its_address(anna_client, application, worker):
 CHATS_URL = "/chat/"
 
 
-def test_chats_row_shows_the_last_message_translated(anna_client, application, worker):
+def test_chats_row_shows_the_last_message_translated(as_employer, application, worker):
     """Anna reads Ivan's last Ukrainian message in English on "Chats", without a label.
 
     1. Save Ivan's Ukrainian message
@@ -522,7 +503,7 @@ def test_chats_row_shows_the_last_message_translated(anna_client, application, w
     """
     say(application, worker, UKRAINIAN, "uk")
 
-    response = anna_client.get(CHATS_URL, {"translate": application.pk})
+    response = as_employer.get("chat_list", data={"translate": application.pk})
 
     assertContains(response, f"en: {UKRAINIAN}")
     assertNotContains(response, "by AI")
@@ -530,7 +511,7 @@ def test_chats_row_shows_the_last_message_translated(anna_client, application, w
 
 
 def test_chats_row_shows_the_own_last_message_as_written(
-    client, application, worker, recording
+    application, worker, recording
 ):
     """Ivan's own last message stays as he wrote it on his "Chats" (D5).
 
@@ -539,16 +520,15 @@ def test_chats_row_shows_the_own_last_message_as_written(
     3. Expect: the message as written, no translation into Ukrainian, no translator call
     """
     say(application, worker, "Is there parking?", "en")
-    client.force_login(worker)
 
-    response = client.get(CHATS_URL)
+    response = Visitor(worker).get("chat_list")
 
     assertContains(response, "Is there parking?")
     assertNotContains(response, "uk: Is there parking?")
     assert translations_made(recording) == []
 
 
-def test_chats_row_cuts_the_translation(anna_client, application, worker):
+def test_chats_row_cuts_the_translation(as_employer, application, worker):
     """The translation, not the original, is cut to 60 characters (R16).
 
     1. Save Ivan's long Ukrainian message
@@ -558,21 +538,13 @@ def test_chats_row_cuts_the_translation(anna_client, application, worker):
     long_text = "Привіт! Чи є біля будинку парковка для бусика? Ми приїдемо о сьомій."
     say(application, worker, long_text, "uk")
 
-    response = anna_client.get(CHATS_URL, {"translate": application.pk})
+    response = as_employer.get("chat_list", data={"translate": application.pk})
 
     assertContains(response, f"en: {long_text}"[:59] + "…")
 
 
-def count_chats_queries(client):
-    """How many SQL queries the "Chats" page makes."""
-    with CaptureQueriesContext(connection) as queries:
-        response = client.get(CHATS_URL)
-    assert response.status_code == 200
-    return len(queries)
-
-
 def test_chats_queries_do_not_grow_with_translated_previews(
-    anna_client, application, employer, worker
+    as_employer, application, employer, worker
 ):
     """All cached previews come in one query, however many chats (R16).
 
@@ -582,13 +554,13 @@ def test_chats_queries_do_not_grow_with_translated_previews(
     """
     say(application, worker, UKRAINIAN, "uk")
     translate(UKRAINIAN, "en")
-    with_one = count_chats_queries(anna_client)
+    with_one = as_employer.count_queries("chat_list")
 
     for email in ("olena@example.com", "taras@example.com"):
         other = apply(employer, make_worker(email))
         text = f"Привіт від {email}"
         say(other, other.worker, text, "uk")
         translate(text, "en")
-    with_three = count_chats_queries(anna_client)
+    with_three = as_employer.count_queries("chat_list")
 
     assert with_three == with_one

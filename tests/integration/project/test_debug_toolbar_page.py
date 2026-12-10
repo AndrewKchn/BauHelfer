@@ -13,6 +13,8 @@ from django.conf import settings
 from django.test import override_settings
 from django.urls import NoReverseMatch, clear_url_caches, reverse
 
+from tests.support.visitor import Visitor
+
 pytestmark = pytest.mark.story(135)
 
 TOOLBAR = 'id="djDebug"'  # the toolbar's own <div> at the end of <body>
@@ -52,14 +54,14 @@ def test_toolbar_shows_on_a_page_with_debug_on(client):
     """
     with override_settings(DEBUG=True):
         reload_urls()
-        response = client.get(reverse("home"))
+        response = Visitor().get("home")
 
     assert TOOLBAR in response.content.decode()
 
 
 @pytest.mark.django_db
 @pytest.mark.usefixtures("toolbar_installed")
-def test_toolbar_hides_with_debug_off(client):
+def test_toolbar_hides_with_debug_off():
     """With DEBUG off, the same page has no toolbar.
 
     1. Install the toolbar as local.py does, keep DEBUG off
@@ -67,7 +69,7 @@ def test_toolbar_hides_with_debug_off(client):
     3. Expect: no toolbar <div> in the page
     """
     reload_urls()
-    response = client.get(reverse("home"))
+    response = Visitor().get("home")
 
     assert response.status_code == 200
     assert TOOLBAR not in response.content.decode()

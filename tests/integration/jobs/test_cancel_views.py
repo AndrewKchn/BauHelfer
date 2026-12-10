@@ -11,6 +11,7 @@ from pytest_django.asserts import assertContains, assertNotContains
 
 from apps.jobs.models import Application, ApplicationStateError, Job
 from tests.support.factories import make_employer, make_job, make_worker
+from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(24)]
 
@@ -22,10 +23,9 @@ def employer():
 
 
 @pytest.fixture
-def employer_client(client, employer):
+def as_employer(employer):
     """A browser logged in as the job's employer."""
-    client.force_login(employer)
-    return client
+    return Visitor(employer)
 
 
 @pytest.fixture
@@ -62,7 +62,7 @@ def detail_url(job):
 # Cancel (R19, R20; AC18)
 
 
-def test_owner_cancels_a_worker_and_comes_back_to_them(employer_client, job):
+def test_owner_cancels_a_worker_and_comes_back_to_them(as_employer, job):
     """Cancel marks the application cancelled and goes back to it with a message (R20).
 
     1. Save an accepted application of Ivan on an open job
@@ -73,17 +73,17 @@ def test_owner_cancels_a_worker_and_comes_back_to_them(employer_client, job):
     """
     application = accepted(job)
 
-    response = employer_client.post(cancel_url(application))
+    response = as_employer.post("application_cancel", application.pk)
 
     application.refresh_from_db()
     assert application.status == Application.Status.CANCELLED
     assert response.url == f"{detail_url(job)}#application-{application.pk}"
-    page = employer_client.get(detail_url(job))
+    page = as_employer.get("job_detail", job.pk)
     assertContains(page, "Cancelled: Ivan Petrenko.")
     assertNotContains(page, "The job is open again.")
 
 
-def test_cancelling_from_a_filled_job_says_it_is_open_again(employer_client, job):
+def test_cancelling_from_a_filled_job_says_it_is_open_again(as_employer, job):
     """The employer is told the job takes applications again (spec R20).
 
     1. Save an accepted application of Ivan, set the job filled
@@ -94,16 +94,16 @@ def test_cancelling_from_a_filled_job_says_it_is_open_again(employer_client, job
     application = accepted(job)
     Job.objects.filter(pk=job.pk).update(status=Job.Status.FILLED)
 
-    employer_client.post(cancel_url(application))
+    as_employer.post("application_cancel", application.pk)
 
     job.refresh_from_db()
     assert job.status == Job.Status.OPEN
-    page = employer_client.get(detail_url(job))
+    page = as_employer.get("job_detail", job.pk)
     assertContains(page, "Cancelled: Ivan Petrenko. The job is open again.")
 
 
 @pytest.mark.story(28)
-def test_cancel_made_meanwhile_is_reported(employer_client, job, monkeypatch):
+def test_cancel_made_meanwhile_is_reported(as_employer, job, monkeypatch):
     """A cancel that lost the race to another tab says so instead of failing (spec D6).
 
     1. Save an accepted application of Ivan; make its cancel() raise
@@ -119,16 +119,16 @@ def test_cancel_made_meanwhile_is_reported(employer_client, job, monkeypatch):
 
     monkeypatch.setattr(Application, "cancel", cancelled_meanwhile)
 
-    response = employer_client.post(cancel_url(application))
+    response = as_employer.post("application_cancel", application.pk)
 
     assert response.url == f"{detail_url(job)}#application-{application.pk}"
-    page = employer_client.get(detail_url(job))
+    page = as_employer.get("job_detail", job.pk)
     assertContains(page, "This application was already decided.")
     application.refresh_from_db()
     assert application.status == Application.Status.ACCEPTED
 
 
-def test_guest_is_sent_to_login(client, job):
+def test_guest_is_sent_to_login(job):
     """A guest's POST changes nothing and goes to the login page.
 
     1. Save an accepted application
@@ -137,14 +137,14 @@ def test_guest_is_sent_to_login(client, job):
     """
     application = accepted(job)
 
-    response = client.post(cancel_url(application))
+    response = Visitor().post("application_cancel", application.pk)
 
     assert response.url.startswith(reverse("login"))
     application.refresh_from_db()
     assert application.status == Application.Status.ACCEPTED
 
 
-def test_worker_gets_403(client, job):
+def test_worker_gets_403(job):
     """A worker, even the one accepted, cannot cancel.
 
     1. Save an accepted application of Ivan
@@ -152,16 +152,15 @@ def test_worker_gets_403(client, job):
     3. Expect: 403; the application is still accepted
     """
     application = accepted(job)
-    client.force_login(application.worker)
 
-    response = client.post(cancel_url(application))
+    response = Visitor(application.worker).post("application_cancel", application.pk)
 
     assert response.status_code == 403
     application.refresh_from_db()
     assert application.status == Application.Status.ACCEPTED
 
 
-def test_other_employer_gets_404(client, job):
+def test_other_employer_gets_404(job):
     """Another employer cannot even tell that the application exists.
 
     1. Save an accepted application to Anna's job
@@ -169,9 +168,10 @@ def test_other_employer_gets_404(client, job):
     3. Expect: 404; the application is still accepted
     """
     application = accepted(job)
-    client.force_login(make_employer("bob@example.com"))
 
-    response = client.post(cancel_url(application))
+    response = Visitor(make_employer("bob@example.com")).post(
+        "application_cancel", application.pk
+    )
 
     assert response.status_code == 404
     application.refresh_from_db()
@@ -179,7 +179,7 @@ def test_other_employer_gets_404(client, job):
 
 
 @pytest.mark.parametrize("status", ["pending", "rejected", "closed", "cancelled"])
-def test_application_that_is_not_accepted_gets_404(employer_client, job, status):
+def test_application_that_is_not_accepted_gets_404(as_employer, job, status):
     """Only an accepted application can be cancelled (spec R19).
 
     1. Save a pending, rejected, closed or cancelled application
@@ -188,7 +188,7 @@ def test_application_that_is_not_accepted_gets_404(employer_client, job, status)
     """
     application = apply(job, "ivan@example.com", "Ivan Petrenko", status=status)
 
-    response = employer_client.post(cancel_url(application))
+    response = as_employer.post("application_cancel", application.pk)
 
     assert response.status_code == 404
     application.refresh_from_db()
@@ -196,7 +196,7 @@ def test_application_that_is_not_accepted_gets_404(employer_client, job, status)
 
 
 @pytest.mark.parametrize("status", ["done", "cancelled"])
-def test_done_or_cancelled_job_gets_404(employer_client, job, status):
+def test_done_or_cancelled_job_gets_404(as_employer, job, status):
     """A done or cancelled job is history (spec R19).
 
     1. Save an accepted application, set the job done or cancelled
@@ -206,25 +206,25 @@ def test_done_or_cancelled_job_gets_404(employer_client, job, status):
     application = accepted(job)
     Job.objects.filter(pk=job.pk).update(status=status)
 
-    response = employer_client.post(cancel_url(application))
+    response = as_employer.post("application_cancel", application.pk)
 
     assert response.status_code == 404
     application.refresh_from_db()
     assert application.status == Application.Status.ACCEPTED
 
 
-def test_unknown_application_gets_404(employer_client):
+def test_unknown_application_gets_404(as_employer):
     """An id that does not exist gives 404.
 
     1. POST to the cancel URL of application 999999 as an employer
     2. Expect: 404
     """
-    response = employer_client.post(reverse("application_cancel", args=[999999]))
+    response = as_employer.post("application_cancel", 999999)
 
     assert response.status_code == 404
 
 
-def test_get_is_not_allowed(employer_client, job):
+def test_get_is_not_allowed(as_employer, job):
     """A link must not cancel: only POST.
 
     1. Save an accepted application
@@ -233,7 +233,7 @@ def test_get_is_not_allowed(employer_client, job):
     """
     application = accepted(job)
 
-    response = employer_client.get(cancel_url(application))
+    response = as_employer.get("application_cancel", application.pk)
 
     assert response.status_code == 405
     application.refresh_from_db()
@@ -244,7 +244,7 @@ def test_get_is_not_allowed(employer_client, job):
 
 
 @pytest.mark.parametrize("status", ["open", "filled"])
-def test_accepted_application_has_a_cancel_button(employer_client, job, status):
+def test_accepted_application_has_a_cancel_button(as_employer, job, status):
     """An accepted application of an open or filled job can be cancelled (spec R20).
 
     1. Save an accepted application, set the job open or filled
@@ -254,13 +254,13 @@ def test_accepted_application_has_a_cancel_button(employer_client, job, status):
     application = accepted(job)
     Job.objects.filter(pk=job.pk).update(status=status)
 
-    response = employer_client.get(detail_url(job))
+    response = as_employer.get("job_detail", job.pk)
 
     assertContains(response, f'action="{cancel_url(application)}"')
     assertContains(response, ">Cancel</button>")
 
 
-def test_cancel_asks_the_browser_first(employer_client, job):
+def test_cancel_asks_the_browser_first(as_employer, job):
     """A tap by mistake is caught by the browser's own dialog (spec D16).
 
     1. Save an accepted application of Ivan O'Brien
@@ -270,7 +270,7 @@ def test_cancel_asks_the_browser_first(employer_client, job):
     """
     accepted(job, name="Ivan O'Brien")
 
-    response = employer_client.get(detail_url(job))
+    response = as_employer.get("job_detail", job.pk)
 
     assertContains(
         response,
@@ -281,7 +281,7 @@ def test_cancel_asks_the_browser_first(employer_client, job):
 
 @pytest.mark.parametrize("status", ["pending", "rejected", "closed", "cancelled"])
 def test_application_that_is_not_accepted_has_no_cancel_button(
-    employer_client, job, status
+    as_employer, job, status
 ):
     """Cancel only on accepted applications (spec AC19).
 
@@ -291,12 +291,12 @@ def test_application_that_is_not_accepted_has_no_cancel_button(
     """
     application = apply(job, "ivan@example.com", "Ivan Petrenko", status=status)
 
-    response = employer_client.get(detail_url(job))
+    response = as_employer.get("job_detail", job.pk)
 
     assertNotContains(response, cancel_url(application))
 
 
-def test_cancelled_job_has_no_cancel_button(employer_client, job):
+def test_cancelled_job_has_no_cancel_button(as_employer, job):
     """A cancelled job's workers are history (spec AC19).
 
     1. Save an accepted application, cancel the job
@@ -306,12 +306,12 @@ def test_cancelled_job_has_no_cancel_button(employer_client, job):
     application = accepted(job)
     Job.objects.filter(pk=job.pk).update(status=Job.Status.CANCELLED)
 
-    response = employer_client.get(detail_url(job))
+    response = as_employer.get("job_detail", job.pk)
 
     assertNotContains(response, cancel_url(application))
 
 
-def test_worker_sees_cancelled_on_their_application(client, job):
+def test_worker_sees_cancelled_on_their_application(job):
     """The cancelled worker sees "Cancelled", in its own colour (spec R21, D13).
 
     1. Save a cancelled application of Ivan
@@ -319,9 +319,8 @@ def test_worker_sees_cancelled_on_their_application(client, job):
     3. Expect: "Cancelled" in slate (badge-secondary), not red like "Rejected"
     """
     application = apply(job, "ivan@example.com", "Ivan Petrenko", status="cancelled")
-    client.force_login(application.worker)
 
-    response = client.get(detail_url(job))
+    response = Visitor(application.worker).get("job_detail", job.pk)
 
     assertContains(response, 'badge-secondary">Cancelled</span>')
 
@@ -335,7 +334,7 @@ def jobs_records(caplog):
 
 
 def test_cancelling_and_reopening_are_logged_with_ids_only(
-    employer_client, employer, job, caplog
+    as_employer, employer, job, caplog
 ):
     """Cancel and the reopened job each write one INFO line with ids.
 
@@ -348,7 +347,7 @@ def test_cancelling_and_reopening_are_logged_with_ids_only(
     Job.objects.filter(pk=job.pk).update(status=Job.Status.FILLED)
 
     with caplog.at_level("INFO"):
-        employer_client.post(cancel_url(application))
+        as_employer.post("application_cancel", application.pk)
 
     records = jobs_records(caplog)
     assert (

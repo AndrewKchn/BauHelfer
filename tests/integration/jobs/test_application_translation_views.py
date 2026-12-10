@@ -15,8 +15,6 @@ from typing import ClassVar
 
 import pytest
 from django.contrib.messages import get_messages
-from django.db import connection
-from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from pytest_django.asserts import assertContains, assertNotContains, assertRedirects
 
@@ -26,6 +24,7 @@ from apps.translations.backends import TranslationError
 from apps.translations.models import Translation
 from apps.translations.services import source_hash, translate
 from tests.support.factories import make_employer, make_job, make_worker
+from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(33)]
 
@@ -93,22 +92,18 @@ def worker():
 
 
 @pytest.fixture
-def employer_client(client, employer):
+def as_employer(employer):
     """A browser logged in as the job's employer."""
-    client.force_login(employer)
-    return client
+    return Visitor(employer)
 
 
-def send(client, worker, job, message):
+def send(worker, job, message):
     """Log in as `worker` and send an application with `message`.
 
     The redirect is not followed: the job page after it is the worker's, in Ukrainian, and
     would translate the job's description, a call that has nothing to do with sending.
     """
-    client.force_login(worker)
-    return client.post(
-        reverse("job_apply", args=[job.pk]), {"workers_offered": 1, "message": message}
-    )
+    return Visitor(worker).apply(job, workers=1, message=message)
 
 
 def apply(job, email, message, language):
@@ -131,9 +126,7 @@ def detail_url(job):
     [("uk", "uk"), (None, "uk"), ("", "")],
     ids=["found", "cannot-tell", "other-language"],
 )
-def test_sent_message_gets_the_language_found(
-    client, worker, job, recording, found, saved
-):
+def test_sent_message_gets_the_language_found(worker, job, recording, found, saved):
     """An application is saved with its message's language; if none is found, the worker's.
 
     1. The translator finds "uk", cannot tell (None), or another language ("")
@@ -142,19 +135,19 @@ def test_sent_message_gets_the_language_found(
     """
     recording.language = found
 
-    send(client, worker, job, UKRAINIAN)
+    send(worker, job, UKRAINIAN)
 
     assert Application.objects.get().original_language == saved
     assert ("detect", UKRAINIAN) in recording.calls
 
 
-def test_empty_message_asks_nothing(client, worker, job, recording):
+def test_empty_message_asks_nothing(worker, job, recording):
     """Without a message there is nothing to detect or translate.
 
     1. Send an application without a message
     2. Expect: the worker's site language, no translator call
     """
-    send(client, worker, job, "")
+    send(worker, job, "")
 
     assert Application.objects.get().original_language == "uk"
     assert recording.calls == []
@@ -163,9 +156,7 @@ def test_empty_message_asks_nothing(client, worker, job, recording):
 # Sending: the message is translated for the employer (R8, D1; AC5)
 
 
-def test_message_is_translated_for_the_employer_when_sent(
-    client, worker, job, recording
-):
+def test_message_is_translated_for_the_employer_when_sent(worker, job, recording):
     """The employer's translation is made while the worker sends, not when Klaus reads.
 
     1. The translator finds "uk"
@@ -174,7 +165,7 @@ def test_message_is_translated_for_the_employer_when_sent(
     """
     recording.language = "uk"
 
-    send(client, worker, job, UKRAINIAN)
+    send(worker, job, UKRAINIAN)
 
     assert ("translate", UKRAINIAN, "en") in recording.calls
     assert Translation.objects.filter(
@@ -182,9 +173,7 @@ def test_message_is_translated_for_the_employer_when_sent(
     ).exists()
 
 
-def test_message_in_the_employers_language_is_not_translated(
-    client, worker, job, recording
-):
+def test_message_in_the_employers_language_is_not_translated(worker, job, recording):
     """A message already in the employer's language costs no translation.
 
     1. The translator finds "en", the employer's language
@@ -193,14 +182,12 @@ def test_message_in_the_employers_language_is_not_translated(
     """
     recording.language = "en"
 
-    send(client, worker, job, "We are two.")
+    send(worker, job, "We are two.")
 
     assert [call for call in recording.calls if call[0] == "translate"] == []
 
 
-def test_failing_translator_does_not_stop_the_application(
-    client, worker, job, settings
-):
+def test_failing_translator_does_not_stop_the_application(worker, job, settings):
     """Claude down: the application is sent as always (#34 D15).
 
     1. The translator raises on detection and on translation
@@ -210,7 +197,7 @@ def test_failing_translator_does_not_stop_the_application(
     """
     settings.TRANSLATION_BACKEND = f"{__name__}.UnavailableBackend"
 
-    response = send(client, worker, job, UKRAINIAN)
+    response = send(worker, job, UKRAINIAN)
 
     assertRedirects(response, detail_url(job), fetch_redirect_response=False)
     assert [m.level_tag for m in get_messages(response.wsgi_request)] == ["success"]
@@ -220,7 +207,7 @@ def test_failing_translator_does_not_stop_the_application(
 # The employer's page (R11, R12, D4, D5; AC6, AC7)
 
 
-def test_employer_reads_the_message_translated(employer_client, job):
+def test_employer_reads_the_message_translated(as_employer, job):
     """A Ukrainian message is shown in English with its label.
 
     1. Save a Ukrainian application
@@ -229,13 +216,13 @@ def test_employer_reads_the_message_translated(employer_client, job):
     """
     andrii = apply(job, "andrii@example.com", UKRAINIAN, "uk")
 
-    response = employer_client.get(f"{detail_url(job)}?translate={andrii.pk}")
+    response = as_employer.get("job_detail", job.pk, data={"translate": andrii.pk})
 
     assertContains(response, f"en: {UKRAINIAN}")
     assertContains(response, LABEL)
 
 
-def test_message_in_the_employers_language_has_no_label(employer_client, job):
+def test_message_in_the_employers_language_has_no_label(as_employer, job):
     """A message in the reader's language is shown as it is, without a label.
 
     1. Save an English application
@@ -244,13 +231,13 @@ def test_message_in_the_employers_language_has_no_label(employer_client, job):
     """
     apply(job, "andrii@example.com", "We are two.", "en")
 
-    response = employer_client.get(detail_url(job))
+    response = as_employer.get("job_detail", job.pk)
 
     assertContains(response, "We are two.")
     assertNotContains(response, "by AI")
 
 
-def test_message_of_unknown_language_says_translated_by_ai(employer_client, job):
+def test_message_of_unknown_language_says_translated_by_ai(as_employer, job):
     """A message in a language not among our 7 ("", D10) has the short label.
 
     1. Save an application whose language is unknown
@@ -259,15 +246,13 @@ def test_message_of_unknown_language_says_translated_by_ai(employer_client, job)
     """
     andrii = apply(job, "andrii@example.com", UKRAINIAN, "")
 
-    response = employer_client.get(f"{detail_url(job)}?translate={andrii.pk}")
+    response = as_employer.get("job_detail", job.pk, data={"translate": andrii.pk})
 
     assertContains(response, f"en: {UKRAINIAN}")
     assertContains(response, "Translated by AI")
 
 
-def test_failed_translation_shows_the_original_and_says_so(
-    employer_client, job, settings
-):
+def test_failed_translation_shows_the_original_and_says_so(as_employer, job, settings):
     """Claude down: the employer reads the original and knows why.
 
     1. The translator raises
@@ -277,14 +262,14 @@ def test_failed_translation_shows_the_original_and_says_so(
     settings.TRANSLATION_BACKEND = f"{__name__}.UnavailableBackend"
     andrii = apply(job, "andrii@example.com", UKRAINIAN, "uk")
 
-    response = employer_client.get(f"{detail_url(job)}?translate={andrii.pk}")
+    response = as_employer.get("job_detail", job.pk, data={"translate": andrii.pk})
 
     assertContains(response, UKRAINIAN)
     assertContains(response, "Translation is not available right now.")
     assertNotContains(response, LABEL)
 
 
-def test_template_draws_what_the_rule_decided(employer_client, job, monkeypatch):
+def test_template_draws_what_the_rule_decided(as_employer, job, monkeypatch):
     """The template checks no language: it draws the state messages_for() gave (D5).
 
     1. Save a Ukrainian application
@@ -301,13 +286,13 @@ def test_template_draws_what_the_rule_decided(employer_client, job, monkeypatch)
 
     monkeypatch.setattr("apps.jobs.views.messages_for", says_same)
 
-    response = employer_client.get(detail_url(job))
+    response = as_employer.get("job_detail", job.pk)
 
     assertContains(response, UKRAINIAN)
     assertNotContains(response, "by AI")
 
 
-def test_worker_sees_their_own_message_as_written(client, worker, job):
+def test_worker_sees_their_own_message_as_written(worker, job):
     """The worker reads their message in the original on the job page (D6).
 
     1. Save the worker's Ukrainian application
@@ -317,9 +302,8 @@ def test_worker_sees_their_own_message_as_written(client, worker, job):
     Application.objects.create(
         job=job, worker=worker, message=UKRAINIAN, original_language="uk"
     )
-    client.force_login(worker)
 
-    response = client.get(detail_url(job))
+    response = Visitor(worker).get("job_detail", job.pk)
 
     assertNotContains(response, f"uk: {UKRAINIAN}")
 
@@ -327,15 +311,7 @@ def test_worker_sees_their_own_message_as_written(client, worker, job):
 # Database queries (AC9)
 
 
-def count_page_queries(client, job):
-    """How many SQL queries the job's page makes."""
-    with CaptureQueriesContext(connection) as queries:
-        response = client.get(detail_url(job))
-    assert response.status_code == 200
-    return len(queries)
-
-
-def test_queries_do_not_grow_with_translated_messages(employer_client, job):
+def test_queries_do_not_grow_with_translated_messages(as_employer, job):
     """All cached messages come in one query, however many applications (D2).
 
     1. Save 1 Ukrainian application, its translation cached; count the page's queries
@@ -344,13 +320,13 @@ def test_queries_do_not_grow_with_translated_messages(employer_client, job):
     """
     apply(job, "andrii@example.com", UKRAINIAN, "uk")
     translate(UKRAINIAN, "en")
-    with_one = count_page_queries(employer_client, job)
+    with_one = as_employer.count_queries("job_detail", job.pk)
 
     apply(job, "ion@example.com", "Suntem doi.", "ro")
     apply(job, "piotr@example.com", "Jest nas dwóch.", "pl")
     translate("Suntem doi.", "en")
     translate("Jest nas dwóch.", "en")
-    with_three = count_page_queries(employer_client, job)
+    with_three = as_employer.count_queries("job_detail", job.pk)
 
     assert with_three == with_one
 
@@ -366,7 +342,7 @@ def htmx_link(text, href, url, target):
     )
 
 
-def test_translated_message_offers_the_original(employer_client, job):
+def test_translated_message_offers_the_original(as_employer, job):
     """ "Show original" links to the page with this application's id, swapping its block.
 
     1. Save a Ukrainian application, its message translated into English, as sending does
@@ -378,7 +354,7 @@ def test_translated_message_offers_the_original(employer_client, job):
     translate(UKRAINIAN, "en")
     page = detail_url(job)
 
-    response = employer_client.get(page)
+    response = as_employer.client.get(page)
 
     url = f"{page}?original={andrii.pk}"
     assertContains(
@@ -394,7 +370,7 @@ def test_translated_message_offers_the_original(employer_client, job):
 
 
 def test_original_shows_that_message_and_offers_the_translation(
-    employer_client, job, recording
+    as_employer, job, recording
 ):
     """?original=<id> shows that message as written; the other stays translated.
 
@@ -411,7 +387,7 @@ def test_original_shows_that_message_and_offers_the_translation(
     translate("Я одна.", "en")
     page = detail_url(job)
 
-    response = employer_client.get(f"{page}?original={andrii.pk}")
+    response = as_employer.client.get(f"{page}?original={andrii.pk}")
 
     assertContains(response, f"“{UKRAINIAN}”")
     assertContains(response, "Original")
@@ -430,7 +406,7 @@ def test_original_shows_that_message_and_offers_the_translation(
 
 
 @pytest.mark.parametrize("value", ["abc", "other-job"])
-def test_wrong_original_changes_nothing(employer_client, employer, job, value):
+def test_wrong_original_changes_nothing(as_employer, employer, job, value):
     """A letter or another job's application id: the page as without the parameter.
 
     1. Save a Ukrainian application, its message translated into English, and one to
@@ -443,7 +419,7 @@ def test_wrong_original_changes_nothing(employer_client, employer, job, value):
     other = apply(make_job(employer), "olena@example.com", "Я одна.", "uk")
     original = other.pk if value == "other-job" else value
 
-    response = employer_client.get(f"{detail_url(job)}?original={original}")
+    response = as_employer.get("job_detail", job.pk, data={"original": original})
 
     assertContains(response, f"en: {UKRAINIAN}")
     assertContains(response, "Show original")

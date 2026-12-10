@@ -69,7 +69,9 @@ Copy `.env.example` to `.env` before the first run.
 - Tests: `tests/unit/<app>/` and `tests/integration/<app>/` by level, then app (`project/` for
   checks of no app: settings, layout, deploy); `tests/e2e/` for Playwright; `tests/support/`
   for shared test code (factories, fakes, the story plugin), never imported from a test file
-  (#172, see `docs/TESTING.md`)
+  (#172, see `docs/TESTING.md`); in it `visitor.py`: an integration test acts as a user
+  through `Visitor(user)`, named by role (`as_worker`), with `get` / `post` by URL name;
+  tests of logging in itself keep pytest's `client` (#177)
 - `docs/specs/` — specs for complex tickets, written and decided before the failing tests
   (first: `onboarding.md`, #10); every decision says when to reopen it ("Revisit when …").
   A decision is never rewritten: when a later ticket changes it, the old one gets a pointer

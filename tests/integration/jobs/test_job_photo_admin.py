@@ -16,6 +16,7 @@ from PIL import Image
 
 from apps.jobs.models import Job, JobPhoto
 from tests.support.photos import camera_exif, make_upload
+from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(64)]
 
@@ -44,11 +45,11 @@ def job():
 
 
 @pytest.fixture
-def admin_client(client):
-    """The test client logged in as a superuser."""
-    admin = User.objects.create_superuser(email="admin@example.com", password="x")
-    client.force_login(admin)
-    return client
+def as_admin():
+    """A superuser on the site, logged in."""
+    return Visitor(
+        User.objects.create_superuser(email="admin@example.com", password="x")
+    )
 
 
 def change_page_post(job, uploads):
@@ -78,7 +79,7 @@ def change_page_post(job, uploads):
     return data
 
 
-def test_photo_added_in_admin_is_stored_without_exif(admin_client, job):
+def test_photo_added_in_admin_is_stored_without_exif(as_admin, job):
     """A photo added on the admin job page is stored under a random name, without EXIF.
 
     1. As a superuser, save the job's admin page with one new JPEG that has GPS EXIF
@@ -88,7 +89,7 @@ def test_photo_added_in_admin_is_stored_without_exif(admin_client, job):
     url = reverse("admin:jobs_job_change", args=[job.pk])
     upload = make_upload(exif=camera_exif(), name="Familie_Maier.jpg")
 
-    response = admin_client.post(url, change_page_post(job, [upload]))
+    response = as_admin.client.post(url, change_page_post(job, [upload]))
 
     assert response.status_code == 302
     photo = JobPhoto.objects.get(job=job)
@@ -97,7 +98,7 @@ def test_photo_added_in_admin_is_stored_without_exif(admin_client, job):
         assert dict(Image.open(stored).getexif()) == {}
 
 
-def test_admin_refuses_a_sixth_photo(admin_client, job):
+def test_admin_refuses_a_sixth_photo(as_admin, job):
     """Six photos in one save are refused, even if the request is made by hand.
 
     The page shows at most 5 rows, but a browser can send more; the formset must check.
@@ -108,7 +109,7 @@ def test_admin_refuses_a_sixth_photo(admin_client, job):
     url = reverse("admin:jobs_job_change", args=[job.pk])
     uploads = [make_upload(name=f"photo{number}.jpg") for number in range(6)]
 
-    response = admin_client.post(url, change_page_post(job, uploads))
+    response = as_admin.client.post(url, change_page_post(job, uploads))
 
     assert response.status_code == 200
     assert "Please submit at most 5 forms." in response.content.decode()

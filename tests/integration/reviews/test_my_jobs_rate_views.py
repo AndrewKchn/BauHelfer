@@ -17,6 +17,7 @@ from pytest_django.asserts import assertContains, assertNotContains
 from apps.jobs.models import Application, Job
 from apps.reviews.models import Review
 from tests.support.factories import make_employer, make_job, make_worker
+from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(38)]
 
@@ -31,10 +32,9 @@ def employer():
 
 
 @pytest.fixture
-def employer_client(client, employer):
+def as_employer(employer):
     """A browser logged in as Anna."""
-    client.force_login(employer)
-    return client
+    return Visitor(employer)
 
 
 def done_job(employer, done_ago=DAY, workers=("ivan@example.com",)):
@@ -57,7 +57,7 @@ def applications_url(job):
     return reverse("job_detail", args=[job.pk]) + "#applications"
 
 
-def test_done_job_with_a_worker_to_rate_has_the_button(employer_client, employer):
+def test_done_job_with_a_worker_to_rate_has_the_button(as_employer, employer):
     """A worker left to rate: the button, to the job's applications (R11a, D15).
 
     1. Save a job done yesterday with Ivan accepted, not rated
@@ -66,13 +66,13 @@ def test_done_job_with_a_worker_to_rate_has_the_button(employer_client, employer
     """
     job = done_job(employer)
 
-    response = employer_client.get(reverse("my_jobs"))
+    response = as_employer.get("my_jobs")
 
     assertContains(response, BUTTON)
     assertContains(response, f'href="{applications_url(job)}" class="btn')
 
 
-def test_button_stays_while_one_of_two_is_not_rated(employer_client, employer):
+def test_button_stays_while_one_of_two_is_not_rated(as_employer, employer):
     """One of two rated: still someone to rate (R11a).
 
     1. Save a done job with Ivan and Olga accepted; Anna rated Ivan only
@@ -83,12 +83,12 @@ def test_button_stays_while_one_of_two_is_not_rated(employer_client, employer):
     ivan = job.applications.get(worker__email="ivan@example.com")
     Review.objects.create(application=ivan, author=employer, rating=5)
 
-    response = employer_client.get(reverse("my_jobs"))
+    response = as_employer.get("my_jobs")
 
     assertContains(response, BUTTON)
 
 
-def test_no_button_when_every_worker_is_rated(employer_client, employer):
+def test_no_button_when_every_worker_is_rated(as_employer, employer):
     """All rated: the button would ask for reviews already given (D15, option B rejected).
 
     1. Save a done job with Ivan accepted and Anna's review of him; Ivan's review of
@@ -101,12 +101,12 @@ def test_no_button_when_every_worker_is_rated(employer_client, employer):
     Review.objects.create(application=ivan, author=employer, rating=4)
     Review.objects.create(application=ivan, author=ivan.worker, rating=4)
 
-    response = employer_client.get(reverse("my_jobs"))
+    response = as_employer.get("my_jobs")
 
     assertNotContains(response, BUTTON)
 
 
-def test_no_button_after_the_deadline(employer_client, employer):
+def test_no_button_after_the_deadline(as_employer, employer):
     """The 14 days are over: nothing to do any more (R11a, D3).
 
     1. Save a job done 15 days ago with Ivan accepted, not rated
@@ -115,12 +115,12 @@ def test_no_button_after_the_deadline(employer_client, employer):
     """
     done_job(employer, done_ago=15 * DAY)
 
-    response = employer_client.get(reverse("my_jobs"))
+    response = as_employer.get("my_jobs")
 
     assertNotContains(response, BUTTON)
 
 
-def test_no_button_on_a_job_that_is_not_done(employer_client, employer):
+def test_no_button_on_a_job_that_is_not_done(as_employer, employer):
     """Filled and over, not done: "Mark as done" comes first (R11a, D1).
 
     1. Save a filled job two days ago with Ivan accepted
@@ -134,12 +134,12 @@ def test_no_button_on_a_job_that_is_not_done(employer_client, employer):
         job=job, worker=make_worker("ivan@example.com"), status="accepted"
     )
 
-    response = employer_client.get(reverse("my_jobs"))
+    response = as_employer.get("my_jobs")
 
     assertNotContains(response, BUTTON)
 
 
-def test_buttons_cost_no_query_per_job(employer_client, employer):
+def test_buttons_cost_no_query_per_job(as_employer, employer):
     """The same queries for 1 and for 3 done jobs (R12, D15).
 
     1. Save one done job with a worker to rate, open "My jobs" and count the queries
@@ -148,12 +148,12 @@ def test_buttons_cost_no_query_per_job(employer_client, employer):
     """
     done_job(employer, workers=("w1@example.com",))
     with CaptureQueriesContext(connection) as one:
-        employer_client.get(reverse("my_jobs"))
+        as_employer.get("my_jobs")
     done_job(employer, workers=("w2@example.com",))
     done_job(employer, workers=("w3@example.com", "w4@example.com"))
 
     with CaptureQueriesContext(connection) as three:
-        response = employer_client.get(reverse("my_jobs"))
+        response = as_employer.get("my_jobs")
 
     assert len(three) == len(one)
     assertContains(response, BUTTON, count=3)

@@ -46,14 +46,14 @@ def test_reset_page_looks_the_same_whether_an_email_was_sent(
 
 
 @pytest.fixture
-def admin_client_(client):
+def admin_client(client):
     """A browser logged in as a superuser."""
     admin = User.objects.create_superuser(email="admin@example.com", password=PASSWORD)
     client.force_login(admin)
     return client
 
 
-def test_admin_shows_the_confirmation_and_the_checkbox(admin_client_):
+def test_admin_shows_the_confirmation_and_the_checkbox(admin_client):
     """A user's admin page has both email fields (R22).
 
     1. Open the admin page of a worker
@@ -61,14 +61,14 @@ def test_admin_shows_the_confirmation_and_the_checkbox(admin_client_):
     """
     user = User.objects.create_user(email="ivan@example.com", password=PASSWORD)
 
-    response = admin_client_.get(reverse("admin:accounts_user_change", args=[user.pk]))
+    response = admin_client.get(reverse("admin:accounts_user_change", args=[user.pk]))
 
     fields = response.context["adminform"].form.fields
     assert "email_verified_at" in fields
     assert "email_notifications" in fields
 
 
-def test_admin_confirms_a_demo_account(admin_client_):
+def test_admin_confirms_a_demo_account(admin_client):
     """A superuser confirms an address by hand, e.g. a demo account (R22; AC19).
 
     1. Create a worker with an unconfirmed address
@@ -77,7 +77,7 @@ def test_admin_confirms_a_demo_account(admin_client_):
     """
     user = User.objects.create_user(email="ivan@example.com", password=PASSWORD)
 
-    response = admin_client_.post(
+    response = admin_client.post(
         reverse("admin:accounts_user_change", args=[user.pk]),
         {
             "email": "ivan@example.com",

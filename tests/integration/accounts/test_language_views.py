@@ -12,6 +12,8 @@ from django.contrib.auth import get_user_model
 from django.urls import reverse
 from pytest_django.asserts import assertRedirects
 
+from tests.support.visitor import Visitor
+
 pytestmark = [pytest.mark.django_db, pytest.mark.story(29)]
 
 User = get_user_model()
@@ -63,24 +65,24 @@ def test_guest_switches_to_russian(client):
     assert 'aria-label="Сменить язык"' in page.text
 
 
-def test_guest_gets_the_browser_language(client):
+def test_guest_gets_the_browser_language():
     """Without a cookie the browser's language is used, if we have it.
 
     1. As a guest without a cookie, open the home page with Accept-Language: pl
     2. Expect: <html lang="pl">
     """
-    response = client.get("/", HTTP_ACCEPT_LANGUAGE="pl")
+    response = Visitor().get("home", HTTP_ACCEPT_LANGUAGE="pl")
 
     assert page_language(response) == "pl"
 
 
-def test_guest_with_another_browser_language_gets_english(client):
+def test_guest_with_another_browser_language_gets_english():
     """A browser language we do not offer falls back to English (D5).
 
     1. As a guest without a cookie, open the home page with Accept-Language: ja
     2. Expect: <html lang="en">
     """
-    response = client.get("/", HTTP_ACCEPT_LANGUAGE="ja")
+    response = Visitor().get("home", HTTP_ACCEPT_LANGUAGE="ja")
 
     assert page_language(response) == "en"
 
@@ -217,17 +219,14 @@ def switcher(response):
 
 
 @pytest.mark.parametrize("logged_in", [False, True], ids=["guest", "logged_in"])
-def test_header_has_the_switcher(client, worker, logged_in):
+def test_header_has_the_switcher(worker, logged_in):
     """Every visitor finds the switcher in the header, with all 7 languages.
 
     1. Open the home page as a guest / a logged-in worker
     2. Expect: the switcher shows "EN"; one button per language with its own name; English
        is marked as the current one
     """
-    if logged_in:
-        client.force_login(worker)
-
-    form = switcher(client.get("/"))
+    form = switcher(Visitor(worker if logged_in else None).get("home"))
 
     assert ">EN<" in form
     for code, name in settings.LANGUAGES:

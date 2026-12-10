@@ -10,6 +10,8 @@ from django.urls import reverse
 from django.utils import timezone
 from pytest_django.asserts import assertContains, assertRedirects, assertTemplateUsed
 
+from tests.support.visitor import Visitor
+
 pytestmark = [pytest.mark.django_db, pytest.mark.story(9)]
 
 User = get_user_model()
@@ -34,13 +36,13 @@ def is_logged_in(client):
 @pytest.mark.parametrize(
     "name", ["register", "login", "password_reset", "password_reset_done"]
 )
-def test_account_pages_open_and_use_the_base_layout(client, name):
+def test_account_pages_open_and_use_the_base_layout(name):
     """Signup, login and password reset pages open in the site layout.
 
     1. Open the page
     2. Expect: status 200 and the shared layout base.html
     """
-    response = client.get(reverse(name))
+    response = Visitor().get(name)
 
     assert response.status_code == 200
     assertTemplateUsed(response, "base.html")

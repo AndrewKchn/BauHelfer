@@ -18,6 +18,7 @@ from pytest_django.asserts import (
 )
 
 from apps.accounts.models import WorkerProfile
+from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(11)]
 
@@ -33,10 +34,9 @@ def worker():
 
 
 @pytest.fixture
-def worker_client(client, worker):
+def as_worker(worker):
     """A browser logged in as the worker."""
-    client.force_login(worker)
-    return client
+    return Visitor(worker)
 
 
 def make_profile(user, **fields):
@@ -68,26 +68,26 @@ def form_data(**fields):
 # AC1: no profile yet
 
 
-def test_profile_page_without_profile_opens_the_form(worker_client):
+def test_profile_page_without_profile_opens_the_form(as_worker):
     """A worker without a profile is sent from the profile page to the form.
 
     1. Log in as a worker without a profile
     2. Open "My profile"
     3. Expect: redirect to the profile form
     """
-    response = worker_client.get(reverse("worker_profile"))
+    response = as_worker.get("worker_profile")
 
     assertRedirects(response, reverse("worker_profile_edit"))
 
 
-def test_empty_form_for_a_new_worker(worker_client):
+def test_empty_form_for_a_new_worker(as_worker):
     """The form for a new worker shows all fields and extends the site layout.
 
     1. Log in as a worker without a profile
     2. Open the profile form
     3. Expect: status 200, the site layout, a field for each profile item
     """
-    response = worker_client.get(reverse("worker_profile_edit"))
+    response = as_worker.get("worker_profile_edit")
 
     assert response.status_code == 200
     assertTemplateUsed(response, "base.html")
@@ -101,7 +101,7 @@ def test_empty_form_for_a_new_worker(worker_client):
 # AC2: first save
 
 
-def test_saving_the_form_creates_the_profile(worker_client, worker):
+def test_saving_the_form_creates_the_profile(as_worker, worker):
     """Filling in the form creates the profile and saves name and phone.
 
     1. Log in as a worker without a profile
@@ -109,9 +109,7 @@ def test_saving_the_form_creates_the_profile(worker_client, worker):
     3. Expect: redirect to "My profile" with the message "Profile saved."
     4. Expect: one profile with these values; name and phone saved on the user
     """
-    response = worker_client.post(
-        reverse("worker_profile_edit"), form_data(), follow=True
-    )
+    response = as_worker.post("worker_profile_edit", data=form_data(), follow=True)
 
     assertRedirects(response, reverse("worker_profile"))
     assertContains(response, "Profile saved.")
@@ -129,7 +127,7 @@ def test_saving_the_form_creates_the_profile(worker_client, worker):
 # AC3: editing
 
 
-def test_form_shows_the_saved_values(worker_client, worker):
+def test_form_shows_the_saved_values(as_worker, worker):
     """The form of a worker with a profile is filled with the saved values.
 
     1. Log in as a worker with a profile (crew of 3, demolition + carrying)
@@ -138,7 +136,7 @@ def test_form_shows_the_saved_values(worker_client, worker):
     """
     profile = make_profile(worker)
 
-    response = worker_client.get(reverse("worker_profile_edit"))
+    response = as_worker.get("worker_profile_edit")
 
     assert response.context["profile_form"].instance == profile
     assertContains(response, 'value="3"')
@@ -153,7 +151,7 @@ def test_form_shows_the_saved_values(worker_client, worker):
     )
 
 
-def test_editing_changes_the_same_profile(worker_client, worker):
+def test_editing_changes_the_same_profile(as_worker, worker):
     """Saving the form again changes the existing profile, it does not add one.
 
     1. Log in as a worker with a profile (crew of 3)
@@ -162,8 +160,8 @@ def test_editing_changes_the_same_profile(worker_client, worker):
     """
     profile = make_profile(worker)
 
-    worker_client.post(
-        reverse("worker_profile_edit"), form_data(team_size="1", skills=["painting"])
+    as_worker.post(
+        "worker_profile_edit", data=form_data(team_size="1", skills=["painting"])
     )
 
     assert WorkerProfile.objects.count() == 1
@@ -175,7 +173,7 @@ def test_editing_changes_the_same_profile(worker_client, worker):
 # AC4-AC7: wrong input
 
 
-def test_all_errors_are_shown_at_once(worker_client, worker):
+def test_all_errors_are_shown_at_once(as_worker, worker):
     """Errors in both forms are shown together, and nothing is saved.
 
     1. Log in as a worker without a profile
@@ -183,8 +181,8 @@ def test_all_errors_are_shown_at_once(worker_client, worker):
     3. Expect: the form again with an error at each of these fields
     4. Expect: no profile, the name is still empty
     """
-    response = worker_client.post(
-        reverse("worker_profile_edit"), form_data(name="", team_size="0", skills=[])
+    response = as_worker.post(
+        "worker_profile_edit", data=form_data(name="", team_size="0", skills=[])
     )
 
     assert response.status_code == 200
@@ -205,30 +203,28 @@ def test_all_errors_are_shown_at_once(worker_client, worker):
         ("skills", ["juggling"]),
     ],
 )
-def test_wrong_value_is_not_saved(worker_client, field, value):
+def test_wrong_value_is_not_saved(as_worker, field, value):
     """A single wrong value keeps the whole form from being saved.
 
     1. Log in as a worker without a profile
     2. Send the form with team size 11 / no language / an unknown status / skill
     3. Expect: the form again with an error at that field; no profile saved
     """
-    response = worker_client.post(
-        reverse("worker_profile_edit"), form_data(**{field: value})
-    )
+    response = as_worker.post("worker_profile_edit", data=form_data(**{field: value}))
 
     assert response.status_code == 200
     assert field in response.context["profile_form"].errors
     assert WorkerProfile.objects.count() == 0
 
 
-def test_phone_may_stay_empty(worker_client, worker):
+def test_phone_may_stay_empty(as_worker, worker):
     """A worker can save the profile without a phone number.
 
     1. Log in as a worker without a profile
     2. Send the form with an empty phone
     3. Expect: redirect to "My profile"; the profile is saved
     """
-    response = worker_client.post(reverse("worker_profile_edit"), form_data(phone=""))
+    response = as_worker.post("worker_profile_edit", data=form_data(phone=""))
 
     assertRedirects(response, reverse("worker_profile"))
     assert WorkerProfile.objects.filter(user=worker).exists()
@@ -237,7 +233,7 @@ def test_phone_may_stay_empty(worker_client, worker):
 # AC8: profile page
 
 
-def test_profile_page_shows_all_fields(worker_client, worker):
+def test_profile_page_shows_all_fields(as_worker, worker):
     """The profile page shows every field in readable words.
 
     1. Log in as a worker with name, phone and a profile (crew of 3, Gewerbe)
@@ -250,7 +246,7 @@ def test_profile_page_shows_all_fields(worker_client, worker):
     worker.save()
     make_profile(worker)
 
-    response = worker_client.get(reverse("worker_profile"))
+    response = as_worker.get("worker_profile")
 
     assert response.status_code == 200
     assertTemplateUsed(response, "base.html")
@@ -269,7 +265,7 @@ def test_profile_page_shows_all_fields(worker_client, worker):
     assertContains(response, f'href="{reverse("worker_profile_edit")}"')
 
 
-def test_profile_page_without_phone(worker_client, worker):
+def test_profile_page_without_phone(as_worker, worker):
     """An empty phone is shown as "not given", not as a blank.
 
     1. Log in as a worker with a profile and no phone
@@ -278,7 +274,7 @@ def test_profile_page_without_phone(worker_client, worker):
     """
     make_profile(worker)
 
-    response = worker_client.get(reverse("worker_profile"))
+    response = as_worker.get("worker_profile")
 
     assertContains(response, "not given")
 
@@ -306,7 +302,7 @@ def test_profile_card_has_no_contact_details(worker):
 
 
 @pytest.mark.parametrize("url_name", ["worker_profile", "worker_profile_edit"])
-def test_employer_gets_403(client, url_name):
+def test_employer_gets_403(url_name):
     """An employer cannot open the worker profile pages.
 
     1. Log in as an employer
@@ -316,12 +312,11 @@ def test_employer_gets_403(client, url_name):
     employer = User.objects.create_user(
         email="boss@example.com", password="x", role="employer"
     )
-    client.force_login(employer)
 
-    assert client.get(reverse(url_name)).status_code == 403
+    assert Visitor(employer).get(url_name).status_code == 403
 
 
-def test_employer_cannot_create_a_worker_profile(client):
+def test_employer_cannot_create_a_worker_profile():
     """Sending the worker form as an employer saves nothing.
 
     1. Log in as an employer
@@ -331,16 +326,15 @@ def test_employer_cannot_create_a_worker_profile(client):
     employer = User.objects.create_user(
         email="boss@example.com", password="x", role="employer"
     )
-    client.force_login(employer)
 
-    response = client.post(reverse("worker_profile_edit"), form_data())
+    response = Visitor(employer).post("worker_profile_edit", data=form_data())
 
     assert response.status_code == 403
     assert WorkerProfile.objects.count() == 0
 
 
 @pytest.mark.parametrize("url_name", ["worker_profile", "worker_profile_edit"])
-def test_admin_without_role_gets_403(client, url_name):
+def test_admin_without_role_gets_403(url_name):
     """An admin has no role, so the worker pages are closed to them too.
 
     1. Log in as a staff user without a role
@@ -348,13 +342,12 @@ def test_admin_without_role_gets_403(client, url_name):
     3. Expect: 403 Forbidden (admins edit profiles in /admin/)
     """
     admin = User.objects.create_superuser(email="admin@example.com", password="x")
-    client.force_login(admin)
 
-    assert client.get(reverse(url_name)).status_code == 403
+    assert Visitor(admin).get(url_name).status_code == 403
 
 
 @pytest.mark.parametrize("url_name", ["worker_profile", "worker_profile_edit"])
-def test_guest_must_log_in(client, url_name):
+def test_guest_must_log_in(url_name):
     """A guest is sent to login, and back to the page afterwards.
 
     1. Without logging in, open "My profile" / the profile form
@@ -362,7 +355,7 @@ def test_guest_must_log_in(client, url_name):
     """
     url = reverse(url_name)
 
-    response = client.get(url)
+    response = Visitor().client.get(url)
 
     assertRedirects(response, f"{reverse('login')}?next={url}")
 
@@ -370,7 +363,7 @@ def test_guest_must_log_in(client, url_name):
 # AC10: only one's own profile
 
 
-def test_worker_cannot_save_a_profile_for_someone_else(worker_client, worker):
+def test_worker_cannot_save_a_profile_for_someone_else(as_worker, worker):
     """A "user" field sent with the form is ignored.
 
     1. Another worker, Olga, exists without a profile
@@ -381,7 +374,7 @@ def test_worker_cannot_save_a_profile_for_someone_else(worker_client, worker):
         email="olga@example.com", password="x", role="worker"
     )
 
-    worker_client.post(reverse("worker_profile_edit"), form_data(user=olga.pk))
+    as_worker.post("worker_profile_edit", data=form_data(user=olga.pk))
 
     assert WorkerProfile.objects.get().user == worker
     assert not WorkerProfile.objects.filter(user=olga).exists()
@@ -408,7 +401,7 @@ def test_profile_form_needs_the_csrf_token_from_the_page(worker):
 # AC12: admin
 
 
-def test_admin_shows_the_profile_on_the_worker_page(client, worker):
+def test_admin_shows_the_profile_on_the_worker_page(worker):
     """The admin page of a worker shows their profile with checkboxes.
 
     1. A worker with a profile exists
@@ -416,18 +409,17 @@ def test_admin_shows_the_profile_on_the_worker_page(client, worker):
     3. Expect: the "Worker profile" section with skill checkboxes
     """
     make_profile(worker)
-    client.force_login(
-        User.objects.create_superuser(email="admin@example.com", password="x")
-    )
 
-    response = client.get(reverse("admin:accounts_user_change", args=[worker.pk]))
+    response = Visitor(
+        User.objects.create_superuser(email="admin@example.com", password="x")
+    ).get("admin:accounts_user_change", worker.pk)
 
     assertContains(response, "Worker profile")
     assertContains(response, 'name="worker_profile-0-skills"')
     assertContains(response, 'type="checkbox"')
 
 
-def test_admin_shows_no_worker_profile_for_an_employer(client):
+def test_admin_shows_no_worker_profile_for_an_employer():
     """An employer's admin page has no worker profile section.
 
     1. An employer exists
@@ -437,11 +429,10 @@ def test_admin_shows_no_worker_profile_for_an_employer(client):
     employer = User.objects.create_user(
         email="boss@example.com", password="x", role="employer"
     )
-    client.force_login(
-        User.objects.create_superuser(email="admin@example.com", password="x")
-    )
 
-    response = client.get(reverse("admin:accounts_user_change", args=[employer.pk]))
+    response = Visitor(
+        User.objects.create_superuser(email="admin@example.com", password="x")
+    ).get("admin:accounts_user_change", employer.pk)
 
     assert response.status_code == 200
     assertNotContains(response, "worker_profile-0-skills")

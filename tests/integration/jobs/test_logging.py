@@ -1,7 +1,6 @@
 """Integration tests: posting and cancelling a job are logged with ids only (#124)."""
 
 import pytest
-from django.urls import reverse
 
 from apps.jobs.models import Application, Job
 from tests.support.factories import (
@@ -11,6 +10,7 @@ from tests.support.factories import (
     make_job,
     make_worker,
 )
+from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(124)]
 
@@ -22,10 +22,9 @@ def employer():
 
 
 @pytest.fixture
-def employer_client(client, employer):
+def as_employer(employer):
     """A browser logged in as the employer."""
-    client.force_login(employer)
-    return client
+    return Visitor(employer)
 
 
 def app_records(caplog):
@@ -34,7 +33,7 @@ def app_records(caplog):
 
 
 def test_posting_a_job_is_logged_with_its_id_and_the_employer_id(
-    employer_client, employer, caplog
+    as_employer, employer, caplog
 ):
     """Posting a job writes one INFO record with the job id and the employer id.
 
@@ -42,7 +41,7 @@ def test_posting_a_job_is_logged_with_its_id_and_the_employer_id(
     2. Expect: one INFO record "Job created: job_id=<id> employer_id=<id>"
     3. Expect: the employer's email is in no record
     """
-    employer_client.post(reverse("job_create"), form_data())
+    as_employer.post("job_create", data=form_data())
 
     job = Job.objects.get()
     [record] = app_records(caplog)
@@ -53,19 +52,19 @@ def test_posting_a_job_is_logged_with_its_id_and_the_employer_id(
     assert "anna@example.com" not in caplog.text
 
 
-def test_invalid_job_form_is_not_logged(employer_client, caplog):
+def test_invalid_job_form_is_not_logged(as_employer, caplog):
     """A form with errors saves nothing, so nothing is logged as created.
 
     1. Post the job form with an empty address
     2. Expect: no record from the jobs app
     """
-    employer_client.post(reverse("job_create"), form_data(address=""))
+    as_employer.post("job_create", data=form_data(address=""))
 
     assert app_records(caplog) == []
 
 
 def test_cancelling_a_job_is_logged_with_its_id_and_the_employer_id(
-    employer_client, employer, caplog
+    as_employer, employer, caplog
 ):
     """Cancelling a job writes one INFO record with the job id and the employer id.
 
@@ -75,7 +74,7 @@ def test_cancelling_a_job_is_logged_with_its_id_and_the_employer_id(
     """
     job = make_job(employer)
 
-    employer_client.post(reverse("job_cancel", args=[job.pk]))
+    as_employer.post("job_cancel", job.pk)
 
     [record] = app_records(caplog)
     assert record.levelname == "INFO"
@@ -86,7 +85,7 @@ def test_cancelling_a_job_is_logged_with_its_id_and_the_employer_id(
 
 
 @pytest.mark.story(22)
-def test_applying_is_logged_with_ids_and_without_the_message(client, employer, caplog):
+def test_applying_is_logged_with_ids_and_without_the_message(employer, caplog):
     """Applying writes INFO records with ids only, never the message (#22 spec R7, D9).
 
     1. Log in as a worker who can apply and send the apply form with a message
@@ -97,12 +96,8 @@ def test_applying_is_logged_with_ids_and_without_the_message(client, employer, c
     """
     job = make_job(confirmed(employer))  # only a confirmed address gets the email (#27)
     worker = make_worker()
-    client.force_login(worker)
 
-    client.post(
-        reverse("job_apply", args=[job.pk]),
-        {"workers_offered": 2, "message": "Call me on 0176 1234567"},
-    )
+    Visitor(worker).apply(job, workers=2, message="Call me on 0176 1234567")
 
     application = Application.objects.get()
     created = (
@@ -117,15 +112,14 @@ def test_applying_is_logged_with_ids_and_without_the_message(client, employer, c
 
 
 @pytest.mark.story(22)
-def test_refused_application_is_not_logged(client, employer, caplog):
+def test_refused_application_is_not_logged(employer, caplog):
     """A form with errors saves nothing, so nothing is logged as created (#22).
 
     1. Log in as a crew of 3 and send the apply form with 3 workers to a job for 2
     2. Expect: no record from the jobs app
     """
     job = make_job(employer)
-    client.force_login(make_worker())
 
-    client.post(reverse("job_apply", args=[job.pk]), {"workers_offered": 3})
+    Visitor(make_worker()).apply(job, workers=3)
 
     assert app_records(caplog) == []

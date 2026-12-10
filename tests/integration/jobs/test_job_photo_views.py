@@ -16,6 +16,7 @@ from pytest_django.asserts import assertContains, assertNotContains, assertRedir
 from apps.jobs.models import Job, JobPhoto
 from tests.support.factories import form_data, make_employer, make_job
 from tests.support.photos import camera_exif, make_upload
+from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(64)]
 
@@ -29,10 +30,9 @@ def employer():
 
 
 @pytest.fixture
-def employer_client(client, employer):
+def as_employer(employer):
     """A browser logged in as the employer."""
-    client.force_login(employer)
-    return client
+    return Visitor(employer)
 
 
 @pytest.fixture
@@ -69,14 +69,14 @@ def delete_url(photo):
 # After "Publish job" (R12, R13, AC12, AC13)
 
 
-def test_publish_opens_the_edit_page(employer_client):
+def test_publish_opens_the_edit_page(as_employer):
     """Publishing a job opens its edit page at the photos, with a hint to add photos.
 
     1. As an employer, send a correctly filled "Post a job" form
     2. Expect: a redirect to the new job's edit page at #photos (R21) with "Job posted. You
        can add photos below." and the photo block
     """
-    response = employer_client.post(reverse("job_create"), form_data(), follow=True)
+    response = as_employer.post("job_create", data=form_data(), follow=True)
 
     job = Job.objects.get()
     assertRedirects(response, edit_url(job) + "#photos")
@@ -84,7 +84,7 @@ def test_publish_opens_the_edit_page(employer_client):
     assertContains(response, "Photos (0 of 5)")
 
 
-def test_create_page_says_photos_come_later(employer_client, job):
+def test_create_page_says_photos_come_later(as_employer, job):
     """The "Post a job" page tells that photos are added after publishing; edit does not.
 
     1. Open "Post a job", then the edit page of a job
@@ -92,14 +92,14 @@ def test_create_page_says_photos_come_later(employer_client, job):
     """
     hint = "You can add photos after you publish the job."
 
-    assertContains(employer_client.get(reverse("job_create")), hint)
-    assertNotContains(employer_client.get(edit_url(job)), hint)
+    assertContains(as_employer.get("job_create"), hint)
+    assertNotContains(as_employer.get("job_edit", job.pk), hint)
 
 
 # The photo block on the edit page (R14, R15, R18, AC14, AC15, AC24)
 
 
-def test_edit_page_shows_the_photos(employer_client, job):
+def test_edit_page_shows_the_photos(as_employer, job):
     """The edit page lists the job's photos with a delete button each.
 
     1. Give the job 2 photos
@@ -108,7 +108,7 @@ def test_edit_page_shows_the_photos(employer_client, job):
     """
     photos = add_photos(job, 2)
 
-    response = employer_client.get(edit_url(job))
+    response = as_employer.get("job_edit", job.pk)
 
     assertContains(response, "Photos (2 of 5)")
     for photo in photos:
@@ -116,26 +116,26 @@ def test_edit_page_shows_the_photos(employer_client, job):
         assertContains(response, f'action="{delete_url(photo)}"')
 
 
-def test_edit_page_without_photos(employer_client, job):
+def test_edit_page_without_photos(as_employer, job):
     """A job without photos says so.
 
     1. Open the edit page of a job without photos
     2. Expect: "Photos (0 of 5)" and "No photos yet."
     """
-    response = employer_client.get(edit_url(job))
+    response = as_employer.get("job_edit", job.pk)
 
     assertContains(response, "Photos (0 of 5)")
     assertContains(response, "No photos yet.")
 
 
-def test_edit_page_has_the_upload_form(employer_client, job):
+def test_edit_page_has_the_upload_form(as_employer, job):
     """The upload form posts files to the add URL and takes several of them.
 
     1. Open the edit page of a job without photos
     2. Expect: a form posting to job_photo_add with multipart/form-data, a "multiple" file
        field, the "Add photos" button and the location hint
     """
-    response = employer_client.get(edit_url(job))
+    response = as_employer.get("job_edit", job.pk)
 
     assertContains(response, f'action="{add_url(job)}"')
     assertContains(response, 'enctype="multipart/form-data"')
@@ -144,7 +144,7 @@ def test_edit_page_has_the_upload_form(employer_client, job):
     assertContains(response, "Location data is removed from photos.")
 
 
-def test_full_job_has_no_upload_form(employer_client, job):
+def test_full_job_has_no_upload_form(as_employer, job):
     """With 5 photos the upload form is gone and a line says why.
 
     1. Give the job 5 photos
@@ -153,32 +153,32 @@ def test_full_job_has_no_upload_form(employer_client, job):
     """
     add_photos(job, 5)
 
-    response = employer_client.get(edit_url(job))
+    response = as_employer.get("job_edit", job.pk)
 
     assertNotContains(response, f'action="{add_url(job)}"')
     assertContains(response, "That is the maximum of 5 photos.")
 
 
-def test_photo_block_is_the_photos_anchor(employer_client, job):
+def test_photo_block_is_the_photos_anchor(as_employer, job):
     """The photo block is the target of the #photos jump after publishing (R21, AC25).
 
     1. Open the edit page
     2. Expect: an element with id="photos"
     """
-    response = employer_client.get(edit_url(job))
+    response = as_employer.get("job_edit", job.pk)
 
     assertContains(response, 'id="photos"')
 
 
-def test_edit_page_names_its_two_parts(employer_client, job):
+def test_edit_page_names_its_two_parts(as_employer, job):
     """The edit page has "Job details" with "Save changes", the create page does not.
 
     1. Open the edit page, then "Post a job"
     2. Expect: edit has "Job details" as its heading, "Save changes", no "Edit job" heading
        and no "Save job"; create has "Publish job", not "Job details" (R20, AC26)
     """
-    edit = employer_client.get(edit_url(job))
-    create = employer_client.get(reverse("job_create"))
+    edit = as_employer.get("job_edit", job.pk)
+    create = as_employer.get("job_create")
 
     assertContains(edit, "Job details</h1>")
     assertNotContains(edit, "Edit job</h1>")
@@ -188,7 +188,7 @@ def test_edit_page_names_its_two_parts(employer_client, job):
     assertNotContains(create, "Job details")
 
 
-def test_script_knows_the_edit_page(employer_client, job):
+def test_script_knows_the_edit_page(as_employer, job):
     """The job form tells the script whether it is the edit page (R22, AC27).
 
     The script turns "Save changes" off until a field changes; only on the edit page, and
@@ -198,9 +198,9 @@ def test_script_knows_the_edit_page(employer_client, job):
     2. Expect: data-edit="true" on the edit page; data-unsaved="true" on the page with
        errors; no data-edit on the create page
     """
-    edit = employer_client.get(edit_url(job))
-    with_errors = employer_client.post(edit_url(job), form_data(address=""))
-    create = employer_client.get(reverse("job_create"))
+    edit = as_employer.get("job_edit", job.pk)
+    with_errors = as_employer.post("job_edit", job.pk, data=form_data(address=""))
+    create = as_employer.get("job_create")
 
     assertContains(edit, 'data-edit="true"')
     assertNotContains(edit, 'data-unsaved="true"')
@@ -208,19 +208,19 @@ def test_script_knows_the_edit_page(employer_client, job):
     assertNotContains(create, 'data-edit="true"')
 
 
-def test_both_buttons_have_the_same_colour(employer_client, job):
+def test_both_buttons_have_the_same_colour(as_employer, job):
     """ "Save changes" and "Add photos" are both primary buttons (R23, AC28).
 
     1. Open the edit page of a job without photos
     2. Expect: two buttons with btn-primary (save and add), none with btn-secondary
     """
-    response = employer_client.get(edit_url(job))
+    response = as_employer.get("job_edit", job.pk)
 
     assertContains(response, "btn btn-primary", count=2)
     assertNotContains(response, "btn-secondary")
 
 
-def test_edit_page_warns_about_unsaved_changes(employer_client, job):
+def test_edit_page_warns_about_unsaved_changes(as_employer, job):
     """The job form page carries the script that warns before leaving with unsaved changes.
 
     Only the script is checked here; what it does is checked by the E2E tests of #21.
@@ -228,7 +228,7 @@ def test_edit_page_warns_about_unsaved_changes(employer_client, job):
     1. Open the edit page
     2. Expect: a "beforeunload" handler in the page
     """
-    response = employer_client.get(edit_url(job))
+    response = as_employer.get("job_edit", job.pk)
 
     assertContains(response, "beforeunload")
 
@@ -236,7 +236,7 @@ def test_edit_page_warns_about_unsaved_changes(employer_client, job):
 # Adding photos (R16, AC16-AC19)
 
 
-def test_owner_adds_three_photos(employer_client, job):
+def test_owner_adds_three_photos(as_employer, job):
     """Three valid photos are stored without EXIF, and the page says so.
 
     1. As the owner, post a JPEG with GPS EXIF, a PNG and a WebP to the add URL
@@ -249,7 +249,9 @@ def test_owner_adds_three_photos(employer_client, job):
         make_upload("WEBP", name="c.webp"),
     ]
 
-    response = employer_client.post(add_url(job), {"photos": uploads}, follow=True)
+    response = as_employer.post(
+        "job_photo_add", job.pk, data={"photos": uploads}, follow=True
+    )
 
     assertRedirects(response, edit_url(job))
     assertContains(response, "3 photos added.")
@@ -261,20 +263,20 @@ def test_owner_adds_three_photos(employer_client, job):
             assert dict(image.getexif()) == {}
 
 
-def test_one_photo_added_in_singular(employer_client, job):
+def test_one_photo_added_in_singular(as_employer, job):
     """One photo is reported in the singular.
 
     1. As the owner, post one photo
     2. Expect: "1 photo added."
     """
-    response = employer_client.post(
-        add_url(job), {"photos": [make_upload()]}, follow=True
+    response = as_employer.post(
+        "job_photo_add", job.pk, data={"photos": [make_upload()]}, follow=True
     )
 
     assertContains(response, "1 photo added.")
 
 
-def test_one_bad_file_saves_none(employer_client, job):
+def test_one_bad_file_saves_none(as_employer, job):
     """A batch with one bad file saves nothing and names the file (D17, D18).
 
     1. As the owner, post two JPEGs and a GIF named plan.gif
@@ -283,14 +285,16 @@ def test_one_bad_file_saves_none(employer_client, job):
     """
     uploads = [make_upload(), make_upload("GIF", name="plan.gif"), make_upload()]
 
-    response = employer_client.post(add_url(job), {"photos": uploads}, follow=True)
+    response = as_employer.post(
+        "job_photo_add", job.pk, data={"photos": uploads}, follow=True
+    )
 
     assertRedirects(response, edit_url(job))
     assertContains(response, "plan.gif: Upload a photo in JPEG, PNG or WebP format.")
     assert not job.photos.exists()
 
 
-def test_too_many_photos_saves_none(employer_client, job):
+def test_too_many_photos_saves_none(as_employer, job):
     """More photos than fit are refused with how many more fit.
 
     1. Give the job 4 photos
@@ -299,9 +303,10 @@ def test_too_many_photos_saves_none(employer_client, job):
     """
     add_photos(job, 4)
 
-    response = employer_client.post(
-        add_url(job),
-        {"photos": [make_upload(), make_upload(name="b.jpg")]},
+    response = as_employer.post(
+        "job_photo_add",
+        job.pk,
+        data={"photos": [make_upload(), make_upload(name="b.jpg")]},
         follow=True,
     )
 
@@ -309,13 +314,13 @@ def test_too_many_photos_saves_none(employer_client, job):
     assert job.photos.count() == 4
 
 
-def test_no_file_chosen(employer_client, job):
+def test_no_file_chosen(as_employer, job):
     """Pressing "Add photos" without a file gives a message, nothing else.
 
     1. As the owner, post the add form without files
     2. Expect: back on the edit page with "Choose at least one photo."; no photo
     """
-    response = employer_client.post(add_url(job), {}, follow=True)
+    response = as_employer.post("job_photo_add", job.pk, data={}, follow=True)
 
     assertRedirects(response, edit_url(job))
     assertContains(response, "Choose at least one photo.")
@@ -325,9 +330,7 @@ def test_no_file_chosen(employer_client, job):
 # Deleting a photo (R17, AC21)
 
 
-def test_owner_deletes_a_photo(
-    employer_client, job, django_capture_on_commit_callbacks
-):
+def test_owner_deletes_a_photo(as_employer, job, django_capture_on_commit_callbacks):
     """The "×" button deletes the photo and its file at once.
 
     1. Give the job 2 photos
@@ -338,7 +341,7 @@ def test_owner_deletes_a_photo(
     first, second = add_photos(job, 2)
 
     with django_capture_on_commit_callbacks(execute=True):
-        response = employer_client.post(delete_url(first), follow=True)
+        response = as_employer.post("job_photo_delete", first.pk, follow=True)
 
     assertRedirects(response, edit_url(job))
     assertContains(response, "Photo deleted.")
@@ -349,7 +352,7 @@ def test_owner_deletes_a_photo(
 # Who may add and delete (R16, R17, AC20, AC22)
 
 
-def test_other_employer_gets_404(client, job):
+def test_other_employer_gets_404(job):
     """Another employer can neither add photos to the job nor delete its photos.
 
     1. Give the job a photo
@@ -357,14 +360,19 @@ def test_other_employer_gets_404(client, job):
     3. Expect: 404 both times; the job still has exactly its one photo
     """
     (photo,) = add_photos(job, 1)
-    client.force_login(make_employer("boris@example.com"))
+    as_other_employer = Visitor(make_employer("boris@example.com"))
 
-    assert client.post(add_url(job), {"photos": [make_upload()]}).status_code == 404
-    assert client.post(delete_url(photo)).status_code == 404
+    assert (
+        as_other_employer.post(
+            "job_photo_add", job.pk, data={"photos": [make_upload()]}
+        ).status_code
+        == 404
+    )
+    assert as_other_employer.post("job_photo_delete", photo.pk).status_code == 404
     assert list(job.photos.all()) == [photo]
 
 
-def test_cancelled_job_gets_404(employer_client, job):
+def test_cancelled_job_gets_404(as_employer, job):
     """The photos of a job that is not open cannot be changed.
 
     1. Give the job a photo, then cancel the job
@@ -375,13 +383,15 @@ def test_cancelled_job_gets_404(employer_client, job):
     job.status = Job.Status.CANCELLED
     job.save()
 
-    response = employer_client.post(add_url(job), {"photos": [make_upload()]})
+    response = as_employer.post(
+        "job_photo_add", job.pk, data={"photos": [make_upload()]}
+    )
     assert response.status_code == 404
-    assert employer_client.post(delete_url(photo)).status_code == 404
+    assert as_employer.post("job_photo_delete", photo.pk).status_code == 404
     assert list(job.photos.all()) == [photo]
 
 
-def test_guest_is_sent_to_login(client, job):
+def test_guest_is_sent_to_login(job):
     """A guest posting to the photo URLs is sent to login.
 
     1. Give the job a photo
@@ -391,7 +401,7 @@ def test_guest_is_sent_to_login(client, job):
     (photo,) = add_photos(job, 1)
 
     for url in (add_url(job), delete_url(photo)):
-        response = client.post(url)
+        response = Visitor().client.post(url)
 
         assertRedirects(response, f"{reverse('login')}?next={url}")
 
@@ -404,15 +414,15 @@ def test_worker_gets_403(client, job):
     3. Expect: 403 both times
     """
     (photo,) = add_photos(job, 1)
-    client.force_login(
+    as_worker = Visitor(
         User.objects.create_user(email="ivan@example.com", password="x", role="worker")
     )
 
     for url in (add_url(job), delete_url(photo)):
-        assert client.post(url).status_code == 403, url
+        assert as_worker.client.post(url).status_code == 403, url
 
 
-def test_get_is_not_allowed(employer_client, job):
+def test_get_is_not_allowed(as_employer, job):
     """Adding and deleting work only with POST; a link cannot do them.
 
     1. Give the job a photo
@@ -421,8 +431,8 @@ def test_get_is_not_allowed(employer_client, job):
     """
     (photo,) = add_photos(job, 1)
 
-    assert employer_client.get(add_url(job)).status_code == 405
-    assert employer_client.get(delete_url(photo)).status_code == 405
+    assert as_employer.get("job_photo_add", job.pk).status_code == 405
+    assert as_employer.get("job_photo_delete", photo.pk).status_code == 405
     assert job.photos.count() == 1
 
 
