@@ -14,6 +14,7 @@ from pytest_django.asserts import assertContains, assertNotContains
 
 from apps.jobs.models import Application, Job
 from tests.support.factories import confirmed, make_employer, make_job, make_worker
+from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(37)]
 
@@ -28,10 +29,9 @@ def employer():
 
 
 @pytest.fixture
-def employer_client(client, employer):
+def as_employer(employer):
     """A browser logged in as Anna."""
-    client.force_login(employer)
-    return client
+    return Visitor(employer)
 
 
 @pytest.fixture
@@ -58,7 +58,7 @@ def cancel_url(job):
 # Cancelling a filled job (R10, R11, D10; AC9)
 
 
-def test_owner_cancels_a_filled_job(employer_client, job):
+def test_owner_cancels_a_filled_job(as_employer, job):
     """The cancel page asks; POST cancels the job and its workers (R10, R11).
 
     1. Save a filled job with an accepted worker
@@ -67,8 +67,8 @@ def test_owner_cancels_a_filled_job(employer_client, job):
     """
     application = accept(job, "ivan@example.com")
 
-    page = employer_client.get(cancel_url(job))
-    response = employer_client.post(cancel_url(job))
+    page = as_employer.get("job_cancel", job.pk)
+    response = as_employer.post("job_cancel", job.pk)
 
     job.refresh_from_db()
     application.refresh_from_db()
@@ -78,20 +78,20 @@ def test_owner_cancels_a_filled_job(employer_client, job):
     assert application.status == Application.Status.CANCELLED
 
 
-def test_filled_card_has_cancel_but_not_edit(employer_client, job):
+def test_filled_card_has_cancel_but_not_edit(as_employer, job):
     """A filled job can be cancelled, not edited: its workers were taken for it (R11).
 
     1. Save a filled job next week
     2. Open "My jobs"
     3. Expect: its cancel link; no edit link
     """
-    response = employer_client.get(reverse("my_jobs"))
+    response = as_employer.get("my_jobs")
 
     assertContains(response, f'href="{cancel_url(job)}"')
     assertNotContains(response, reverse("job_edit", args=[job.pk]))
 
 
-def test_filled_job_that_is_over_cannot_be_cancelled(employer_client, employer):
+def test_filled_job_that_is_over_cannot_be_cancelled(as_employer, employer):
     """Over is over (D9): no link, and the page gives 404.
 
     1. Save a filled job that ended yesterday
@@ -100,16 +100,16 @@ def test_filled_job_that_is_over_cannot_be_cancelled(employer_client, employer):
     """
     job = make_job(employer, date=timezone.localdate() - DAY, status=Job.Status.FILLED)
 
-    response = employer_client.get(reverse("my_jobs"))
+    response = as_employer.get("my_jobs")
 
     assertNotContains(response, cancel_url(job))
-    assert employer_client.get(cancel_url(job)).status_code == 404
+    assert as_employer.get("job_cancel", job.pk).status_code == 404
 
 
 # The emails (R13, D10, D12; AC11)
 
 
-def test_cancelling_a_job_emails_each_accepted_worker(employer_client, job, mailoutbox):
+def test_cancelling_a_job_emails_each_accepted_worker(as_employer, job, mailoutbox):
     """One email per worker who loses their place, each in their language (R13).
 
     1. Accept Ivan (English) and Olga (Polish); a "Job filled" application of Petr
@@ -122,7 +122,7 @@ def test_cancelling_a_job_emails_each_accepted_worker(employer_client, job, mail
         job=job, worker=confirmed(make_worker("petr@example.com")), status="closed"
     )
 
-    employer_client.post(cancel_url(job))
+    as_employer.post("job_cancel", job.pk)
 
     emails = {email.to[0]: email for email in mailoutbox}
     assert sorted(emails) == ["ivan@example.com", "olga@example.com"]
@@ -130,7 +130,7 @@ def test_cancelling_a_job_emails_each_accepted_worker(employer_client, job, mail
     assert not emails["olga@example.com"].subject.startswith("Cancelled: ")
 
 
-def test_cancelling_one_worker_emails_that_worker(employer_client, job, mailoutbox):
+def test_cancelling_one_worker_emails_that_worker(as_employer, job, mailoutbox):
     """Taking one worker off sends them the email too (D12; changes notifications D6).
 
     1. Accept Ivan and Olga
@@ -140,14 +140,14 @@ def test_cancelling_one_worker_emails_that_worker(employer_client, job, mailoutb
     ivan = accept(job, "ivan@example.com")
     accept(job, "olga@example.com")
 
-    employer_client.post(reverse("application_cancel", args=[ivan.pk]))
+    as_employer.post("application_cancel", ivan.pk)
 
     [email] = mailoutbox
     assert email.to == ["ivan@example.com"]
     assert "cancelled your place" in email.body
 
 
-def test_worker_who_turned_them_off_gets_no_email(employer_client, job, mailoutbox):
+def test_worker_who_turned_them_off_gets_no_email(as_employer, job, mailoutbox):
     """The checkbox of #27 counts (R13).
 
     1. Accept Ivan with emails off, and Olga
@@ -159,13 +159,13 @@ def test_worker_who_turned_them_off_gets_no_email(employer_client, job, mailoutb
     ivan.worker.save()
     accept(job, "olga@example.com")
 
-    employer_client.post(cancel_url(job))
+    as_employer.post("job_cancel", job.pk)
 
     assert [email.to for email in mailoutbox] == [["olga@example.com"]]
 
 
 @pytest.mark.parametrize("what", ["job", "place"])
-def test_failed_email_still_cancels(employer_client, job, settings, caplog, what):
+def test_failed_email_still_cancels(as_employer, job, settings, caplog, what):
     """A provider that is down never undoes the cancel (R13).
 
     1. Use an email backend that raises; accept Ivan
@@ -181,7 +181,7 @@ def test_failed_email_still_cancels(employer_client, job, settings, caplog, what
         else reverse("application_cancel", args=[ivan.pk])
     )
 
-    employer_client.post(url)
+    as_employer.client.post(url)
 
     ivan.refresh_from_db()
     assert ivan.status == Application.Status.CANCELLED

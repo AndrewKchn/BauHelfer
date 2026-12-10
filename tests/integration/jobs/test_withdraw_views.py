@@ -14,6 +14,7 @@ from pytest_django.asserts import assertContains, assertNotContains, assertRedir
 
 from apps.jobs.models import Application, Job
 from tests.support.factories import make_employer, make_job, make_worker
+from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(26)]
 
@@ -46,10 +47,9 @@ def ivan():
 
 
 @pytest.fixture
-def ivan_client(client, ivan):
+def as_worker(ivan):
     """A browser logged in as Ivan."""
-    client.force_login(ivan)
-    return client
+    return Visitor(ivan)
 
 
 def apply(job, worker, status="pending"):
@@ -73,7 +73,7 @@ def messages_of(response):
 # The view (#26, docs/specs/my-applications.md R18; AC15)
 
 
-def test_worker_withdraws_and_comes_back_to_my_applications(ivan_client, ivan, job):
+def test_worker_withdraws_and_comes_back_to_my_applications(as_worker, ivan, job):
     """A POST withdraws the worker's own application (R18).
 
     1. Save Ivan's pending application
@@ -82,7 +82,7 @@ def test_worker_withdraws_and_comes_back_to_my_applications(ivan_client, ivan, j
     """
     application = apply(job, ivan)
 
-    response = ivan_client.post(withdraw_url(application), follow=True)
+    response = as_worker.post("application_withdraw", application.pk, follow=True)
 
     assertRedirects(response, MY_APPLICATIONS)
     assert messages_of(response) == ["Application withdrawn."]
@@ -90,7 +90,7 @@ def test_worker_withdraws_and_comes_back_to_my_applications(ivan_client, ivan, j
     assert application.status == Application.Status.WITHDRAWN
 
 
-def test_withdrawing_from_a_filled_job_opens_it(ivan_client, ivan, job):
+def test_withdrawing_from_a_filled_job_opens_it(as_worker, ivan, job):
     """Through the view too, the job opens again (R17, D18).
 
     1. Save Ivan's accepted application; set the job filled
@@ -100,13 +100,13 @@ def test_withdrawing_from_a_filled_job_opens_it(ivan_client, ivan, job):
     application = apply(job, ivan, "accepted")
     Job.objects.filter(pk=job.pk).update(status=Job.Status.FILLED)
 
-    ivan_client.post(withdraw_url(application))
+    as_worker.post("application_withdraw", application.pk)
 
     job.refresh_from_db()
     assert job.status == Job.Status.OPEN
 
 
-def test_application_that_cannot_be_withdrawn_says_so(ivan_client, ivan, job):
+def test_application_that_cannot_be_withdrawn_says_so(as_worker, ivan, job):
     """A rejected application stays; the worker is told (R18).
 
     1. Save Ivan's rejected application
@@ -116,7 +116,7 @@ def test_application_that_cannot_be_withdrawn_says_so(ivan_client, ivan, job):
     """
     application = apply(job, ivan, "rejected")
 
-    response = ivan_client.post(withdraw_url(application), follow=True)
+    response = as_worker.post("application_withdraw", application.pk, follow=True)
 
     assertRedirects(response, MY_APPLICATIONS)
     assert messages_of(response) == ["This application can no longer be withdrawn."]
@@ -124,7 +124,7 @@ def test_application_that_cannot_be_withdrawn_says_so(ivan_client, ivan, job):
     assert application.status == Application.Status.REJECTED
 
 
-def test_other_workers_application_gets_404(client, job, ivan):
+def test_other_workers_application_gets_404(job, ivan):
     """Only one's own application; another one is not even shown to exist (R18).
 
     1. Save Ivan's pending application
@@ -132,16 +132,17 @@ def test_other_workers_application_gets_404(client, job, ivan):
     3. Expect: 404; it is still pending
     """
     application = apply(job, ivan)
-    client.force_login(make_worker("olga@example.com"))
 
-    response = client.post(withdraw_url(application))
+    response = Visitor(make_worker("olga@example.com")).post(
+        "application_withdraw", application.pk
+    )
 
     assert response.status_code == 404
     application.refresh_from_db()
     assert application.status == Application.Status.PENDING
 
 
-def test_guest_is_sent_to_login(client, job, ivan):
+def test_guest_is_sent_to_login(job, ivan):
     """A guest is asked to log in first.
 
     1. Save Ivan's pending application
@@ -150,7 +151,7 @@ def test_guest_is_sent_to_login(client, job, ivan):
     """
     application = apply(job, ivan)
 
-    response = client.post(withdraw_url(application))
+    response = Visitor().post("application_withdraw", application.pk)
 
     assert response.status_code == 302
     assert response.url.startswith(reverse("login"))
@@ -158,7 +159,7 @@ def test_guest_is_sent_to_login(client, job, ivan):
     assert application.status == Application.Status.PENDING
 
 
-def test_employer_gets_403(client, employer, job, ivan):
+def test_employer_gets_403(employer, job, ivan):
     """Withdrawing is for workers only; the employer cancels instead.
 
     1. Save Ivan's accepted application
@@ -166,12 +167,14 @@ def test_employer_gets_403(client, employer, job, ivan):
     3. Expect: 403
     """
     application = apply(job, ivan, "accepted")
-    client.force_login(employer)
 
-    assert client.post(withdraw_url(application)).status_code == 403
+    assert (
+        Visitor(employer).post("application_withdraw", application.pk).status_code
+        == 403
+    )
 
 
-def test_get_is_not_allowed(ivan_client, ivan, job):
+def test_get_is_not_allowed(as_worker, ivan, job):
     """A link must not withdraw: only POST (R18).
 
     1. Save Ivan's pending application
@@ -180,7 +183,7 @@ def test_get_is_not_allowed(ivan_client, ivan, job):
     """
     application = apply(job, ivan)
 
-    assert ivan_client.get(withdraw_url(application)).status_code == 405
+    assert as_worker.get("application_withdraw", application.pk).status_code == 405
     application.refresh_from_db()
     assert application.status == Application.Status.PENDING
 
@@ -189,7 +192,7 @@ def test_get_is_not_allowed(ivan_client, ivan, job):
 
 
 @pytest.mark.parametrize("status", ["pending", "accepted", "closed"])
-def test_application_in_play_has_a_withdraw_button(ivan_client, ivan, job, status):
+def test_application_in_play_has_a_withdraw_button(as_worker, ivan, job, status):
     """While can_withdraw, the card has a "Withdraw" form (R19).
 
     1. Save Ivan's application in this status
@@ -198,13 +201,13 @@ def test_application_in_play_has_a_withdraw_button(ivan_client, ivan, job, statu
     """
     application = apply(job, ivan, status)
 
-    response = ivan_client.get(MY_APPLICATIONS)
+    response = as_worker.get("my_applications")
 
     assertContains(response, f'action="{withdraw_url(application)}"')
     assertContains(response, ">Withdraw</button>")
 
 
-def test_withdraw_asks_the_browser_first(ivan_client, ivan, job):
+def test_withdraw_asks_the_browser_first(as_worker, ivan, job):
     """A tap by mistake is caught by the browser's own dialog (R19).
 
     1. Save Ivan's pending application
@@ -214,7 +217,7 @@ def test_withdraw_asks_the_browser_first(ivan_client, ivan, job):
     """
     apply(job, ivan)
 
-    response = ivan_client.get(MY_APPLICATIONS)
+    response = as_worker.get("my_applications")
 
     assertContains(
         response,
@@ -224,7 +227,7 @@ def test_withdraw_asks_the_browser_first(ivan_client, ivan, job):
 
 
 @pytest.mark.parametrize("status", ["rejected", "cancelled", "withdrawn"])
-def test_closed_application_has_no_withdraw_button(ivan_client, ivan, job, status):
+def test_closed_application_has_no_withdraw_button(as_worker, ivan, job, status):
     """Nothing to withdraw: no button (R19).
 
     1. Save Ivan's application in this status
@@ -233,12 +236,12 @@ def test_closed_application_has_no_withdraw_button(ivan_client, ivan, job, statu
     """
     application = apply(job, ivan, status)
 
-    response = ivan_client.get(MY_APPLICATIONS)
+    response = as_worker.get("my_applications")
 
     assertNotContains(response, withdraw_url(application))
 
 
-def test_started_job_has_no_withdraw_button(ivan_client, ivan, employer):
+def test_started_job_has_no_withdraw_button(as_worker, ivan, employer):
     """After the start the button is gone (D17).
 
     1. Save Ivan's accepted application to a job that started yesterday
@@ -247,12 +250,12 @@ def test_started_job_has_no_withdraw_button(ivan_client, ivan, employer):
     """
     application = apply(make_job(employer, date=TODAY - DAY), ivan, "accepted")
 
-    response = ivan_client.get(MY_APPLICATIONS)
+    response = as_worker.get("my_applications")
 
     assertNotContains(response, withdraw_url(application))
 
 
-def test_job_page_has_no_withdraw_button(ivan_client, ivan, job):
+def test_job_page_has_no_withdraw_button(as_worker, ivan, job):
     """The button is only on "My applications" (D19).
 
     1. Save Ivan's pending application
@@ -261,7 +264,7 @@ def test_job_page_has_no_withdraw_button(ivan_client, ivan, job):
     """
     application = apply(job, ivan)
 
-    response = ivan_client.get(reverse("job_detail", args=[job.pk]))
+    response = as_worker.get("job_detail", job.pk)
 
     assertNotContains(response, withdraw_url(application))
 
@@ -269,7 +272,7 @@ def test_job_page_has_no_withdraw_button(ivan_client, ivan, job):
 # After withdrawing (R20, R21, D4, D20; AC17, AC18)
 
 
-def test_employer_sees_withdrawn_without_buttons_or_phone(client, employer, job, ivan):
+def test_employer_sees_withdrawn_without_buttons_or_phone(employer, job, ivan):
     """The employer sees that Ivan left, and can do nothing more with it (R20, D4).
 
     1. Save Ivan's withdrawn application to the job
@@ -278,9 +281,8 @@ def test_employer_sees_withdrawn_without_buttons_or_phone(client, employer, job,
        it; no phone
     """
     application = apply(job, ivan, "withdrawn")
-    client.force_login(employer)
 
-    response = client.get(reverse("job_detail", args=[job.pk]))
+    response = Visitor(employer).get("job_detail", job.pk)
 
     assertContains(response, "Ivan Petrenko")
     assertContains(response, 'bg-base-300">Withdrawn</span>')
@@ -289,7 +291,7 @@ def test_employer_sees_withdrawn_without_buttons_or_phone(client, employer, job,
     assertNotContains(response, WORKER_PHONE)
 
 
-def test_worker_cannot_apply_again_after_withdrawing(ivan_client, ivan, job):
+def test_worker_cannot_apply_again_after_withdrawing(as_worker, ivan, job):
     """Withdrawn is final: the job page shows it, not the form (R21, D4).
 
     1. Save Ivan's withdrawn application
@@ -298,16 +300,14 @@ def test_worker_cannot_apply_again_after_withdrawing(ivan_client, ivan, job):
     """
     apply(job, ivan, "withdrawn")
 
-    response = ivan_client.get(reverse("job_detail", args=[job.pk]))
+    response = as_worker.get("job_detail", job.pk)
 
     assertContains(response, "You applied")
     assertContains(response, ">Withdrawn</span>")
     assertNotContains(response, "Send application")
 
 
-def test_withdrawn_tab_comes_after_cancelled_and_before_past(
-    ivan_client, ivan, employer
-):
+def test_withdrawn_tab_comes_after_cancelled_and_before_past(as_worker, ivan, employer):
     """The worker's tabs: … Cancelled, Withdrawn, Past (R21), grey (D20).
 
     1. Save Ivan's applications: past, withdrawn, cancelled (in this order)
@@ -318,7 +318,7 @@ def test_withdrawn_tab_comes_after_cancelled_and_before_past(
     apply(make_job(employer), ivan, "withdrawn")
     apply(make_job(employer), ivan, "cancelled")
 
-    response = ivan_client.get(MY_APPLICATIONS)
+    response = as_worker.get("my_applications")
 
     statuses = [group["status"] for group in response.context["groups"]]
     assert statuses == ["cancelled", "withdrawn", "past"]
@@ -326,7 +326,7 @@ def test_withdrawn_tab_comes_after_cancelled_and_before_past(
     assertContains(response, ">Withdrawn 1</a>")
 
 
-def test_withdrawn_card_says_so(ivan_client, ivan, job):
+def test_withdrawn_card_says_so(as_worker, ivan, job):
     """The card says who ended it (R9, D16).
 
     1. Save Ivan's withdrawn application
@@ -335,7 +335,7 @@ def test_withdrawn_card_says_so(ivan_client, ivan, job):
     """
     apply(job, ivan, "withdrawn")
 
-    response = ivan_client.get(MY_APPLICATIONS)
+    response = as_worker.get("my_applications")
 
     assertContains(response, "You withdrew this application.")
 
@@ -349,7 +349,7 @@ def jobs_records(caplog):
 
 
 def test_withdrawing_and_reopening_are_logged_with_ids_only(
-    ivan_client, ivan, job, caplog
+    as_worker, ivan, job, caplog
 ):
     """Withdraw and the reopened job each write one INFO line with ids.
 
@@ -362,7 +362,7 @@ def test_withdrawing_and_reopening_are_logged_with_ids_only(
     Job.objects.filter(pk=job.pk).update(status=Job.Status.FILLED)
 
     with caplog.at_level("INFO"):
-        ivan_client.post(withdraw_url(application))
+        as_worker.post("application_withdraw", application.pk)
 
     records = jobs_records(caplog)
     assert (

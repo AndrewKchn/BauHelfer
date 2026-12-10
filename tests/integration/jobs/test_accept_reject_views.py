@@ -23,11 +23,11 @@ ACTIONS = ["application_accept", "application_reject"]
 @pytest.fixture
 def employer():
     """The employer who posted the job."""
-    return make_employer("anna@example.com")
+    return make_employer("as_employer@example.com")
 
 
 @pytest.fixture
-def anna(employer):
+def as_employer(employer):
     """The job's employer on the site, logged in."""
     return Visitor(employer)
 
@@ -66,7 +66,7 @@ def back_url(application):
 # Accept and reject (R5, R6, D8; AC6)
 
 
-def test_owner_accepts_a_crew_and_comes_back_to_it(anna, job):
+def test_owner_accepts_a_crew_and_comes_back_to_it(as_employer, job):
     """Accept saves the decision and goes back to the same application with a message.
 
     1. Save a pending crew of Ivan offering 2 workers to a job for 3
@@ -77,18 +77,18 @@ def test_owner_accepts_a_crew_and_comes_back_to_it(anna, job):
     """
     application = apply(job, "ivan@example.com", "Ivan Petrenko", 2)
 
-    response = anna.accept(application)
+    response = as_employer.post("application_accept", application.pk)
 
     application.refresh_from_db()
     assert application.status == Application.Status.ACCEPTED
     assert application.workers_accepted == 2
     assert response.status_code == 302
     assert response.url == back_url(application)
-    page = anna.get("job_detail", job.pk)
+    page = as_employer.get("job_detail", job.pk)
     assertContains(page, "Accepted: 2 workers from Ivan Petrenko.")
 
 
-def test_accepting_the_last_places_says_the_job_is_filled(anna, job):
+def test_accepting_the_last_places_says_the_job_is_filled(as_employer, job):
     """When the job fills, the employer is told that the others were closed (spec R6).
 
     1. On a job for 3, save an accepted crew of 2, a pending Ivan and a pending Olga
@@ -101,20 +101,20 @@ def test_accepting_the_last_places_says_the_job_is_filled(anna, job):
     ivan = apply(job, "ivan@example.com", "Ivan Petrenko")
     olga = apply(job, "olga@example.com", "Olga Popescu")
 
-    anna.accept(ivan)
+    as_employer.post("application_accept", ivan.pk)
 
     job.refresh_from_db()
     olga.refresh_from_db()
     assert job.status == Job.Status.FILLED
     assert olga.status == Application.Status.CLOSED
-    page = anna.get("job_detail", job.pk)
+    page = as_employer.get("job_detail", job.pk)
     assertContains(page, "Accepted: 1 worker from Ivan Petrenko.")
     assertContains(
         page, "The job is filled. The other pending applications were closed."
     )
 
 
-def test_owner_rejects_an_application_and_comes_back_to_it(anna, job):
+def test_owner_rejects_an_application_and_comes_back_to_it(as_employer, job):
     """Reject saves the decision and goes back to the same application with a message.
 
     1. Save a pending application of Ivan
@@ -124,19 +124,21 @@ def test_owner_rejects_an_application_and_comes_back_to_it(anna, job):
     """
     application = apply(job, "ivan@example.com", "Ivan Petrenko")
 
-    response = anna.reject(application)
+    response = as_employer.post("application_reject", application.pk)
 
     application.refresh_from_db()
     assert application.status == Application.Status.REJECTED
     assert response.url == back_url(application)
-    page = anna.get("job_detail", job.pk)
+    page = as_employer.get("job_detail", job.pk)
     assertContains(page, "Rejected: Ivan Petrenko.")
 
 
 @pytest.mark.parametrize(
     ("name", "method"), [(ACTIONS[0], "accept"), (ACTIONS[1], "reject")]
 )
-def test_decision_made_meanwhile_is_reported(anna, job, monkeypatch, name, method):
+def test_decision_made_meanwhile_is_reported(
+    as_employer, job, monkeypatch, name, method
+):
     """A decision that lost the race says so instead of failing (spec R6, D6).
 
     1. Save a pending application; make its accept() / reject() raise
@@ -152,10 +154,10 @@ def test_decision_made_meanwhile_is_reported(anna, job, monkeypatch, name, metho
 
     monkeypatch.setattr(Application, method, decided_meanwhile)
 
-    response = anna.post(name, application.pk)
+    response = as_employer.post(name, application.pk)
 
     assert response.url == back_url(application)
-    page = anna.get("job_detail", job.pk)
+    page = as_employer.get("job_detail", job.pk)
     assertContains(page, "This application was already decided.")
 
 
@@ -213,20 +215,20 @@ def test_other_employer_gets_404(job, name):
 
 
 @pytest.mark.parametrize("name", ACTIONS)
-def test_unknown_application_gets_404(anna, name):
+def test_unknown_application_gets_404(as_employer, name):
     """An id that does not exist gives 404.
 
     1. POST to the accept / reject URL of application 999999 as an employer
     2. Expect: 404
     """
-    response = anna.post(name, 999999)
+    response = as_employer.post(name, 999999)
 
     assert response.status_code == 404
 
 
 @pytest.mark.parametrize("name", ACTIONS)
 @pytest.mark.parametrize("status", ["accepted", "rejected", "closed"])
-def test_decided_application_gets_404(anna, job, name, status):
+def test_decided_application_gets_404(as_employer, job, name, status):
     """Only a pending application can be decided (spec R5).
 
     1. Save an application that is already accepted, rejected or closed
@@ -238,7 +240,7 @@ def test_decided_application_gets_404(anna, job, name, status):
         job, "ivan@example.com", "Ivan Petrenko", status=status, workers_accepted=taken
     )
 
-    response = anna.post(name, application.pk)
+    response = as_employer.post(name, application.pk)
 
     assert response.status_code == 404
     application.refresh_from_db()
@@ -247,7 +249,7 @@ def test_decided_application_gets_404(anna, job, name, status):
 
 @pytest.mark.parametrize("name", ACTIONS)
 @pytest.mark.parametrize("status", ["filled", "done", "cancelled"])
-def test_job_that_is_not_open_gets_404(anna, job, name, status):
+def test_job_that_is_not_open_gets_404(as_employer, job, name, status):
     """Decisions only on an open job (spec D5).
 
     1. Save a pending application, then set the job filled, done or cancelled
@@ -257,7 +259,7 @@ def test_job_that_is_not_open_gets_404(anna, job, name, status):
     application = apply(job, "ivan@example.com", "Ivan Petrenko")
     Job.objects.filter(pk=job.pk).update(status=status)
 
-    response = anna.post(name, application.pk)
+    response = as_employer.post(name, application.pk)
 
     assert response.status_code == 404
     application.refresh_from_db()
@@ -265,7 +267,7 @@ def test_job_that_is_not_open_gets_404(anna, job, name, status):
 
 
 @pytest.mark.parametrize("name", ACTIONS)
-def test_get_is_not_allowed(anna, job, name):
+def test_get_is_not_allowed(as_employer, job, name):
     """A link or a prefetching browser must not decide: only POST (spec R5).
 
     1. Save a pending application
@@ -274,7 +276,7 @@ def test_get_is_not_allowed(anna, job, name):
     """
     application = apply(job, "ivan@example.com", "Ivan Petrenko")
 
-    response = anna.get(name, application.pk)
+    response = as_employer.get(name, application.pk)
 
     assert response.status_code == 405
     application.refresh_from_db()
@@ -284,7 +286,7 @@ def test_get_is_not_allowed(anna, job, name):
 # The buttons on the job page (R7-R9, D1, D9; AC8)
 
 
-def test_pending_application_has_accept_and_reject_buttons(anna, job):
+def test_pending_application_has_accept_and_reject_buttons(as_employer, job):
     """A pending application of an open job gets both forms (spec R7).
 
     1. Save a pending crew of Ivan offering 2 workers to a job for 3
@@ -294,7 +296,7 @@ def test_pending_application_has_accept_and_reject_buttons(anna, job):
     """
     application = apply(job, "ivan@example.com", "Ivan Petrenko", 2)
 
-    response = anna.get("job_detail", job.pk)
+    response = as_employer.get("job_detail", job.pk)
 
     assertContains(response, f'id="application-{application.pk}"')
     assertContains(
@@ -307,7 +309,7 @@ def test_pending_application_has_accept_and_reject_buttons(anna, job):
     assertContains(response, "Reject")
 
 
-def test_reject_asks_the_browser_first(anna, job):
+def test_reject_asks_the_browser_first(as_employer, job):
     """A Reject tap by mistake is caught by the browser's own dialog (spec D27).
 
     1. Save a pending application of Ivan O'Brien
@@ -318,7 +320,7 @@ def test_reject_asks_the_browser_first(anna, job):
     """
     application = apply(job, "ivan@example.com", "Ivan O'Brien")
 
-    response = anna.get("job_detail", job.pk)
+    response = as_employer.get("job_detail", job.pk)
 
     reject = action_url("application_reject", application)
     assertContains(
@@ -330,7 +332,7 @@ def test_reject_asks_the_browser_first(anna, job):
     assertContains(response, f'action="{accept}">')
 
 
-def test_crew_bigger_than_the_places_left_gets_accept_part(anna, job):
+def test_crew_bigger_than_the_places_left_gets_accept_part(as_employer, job):
     """The button says how many of the crew are taken (spec R7, D1).
 
     1. On a job for 3, save an accepted crew of 2 and a pending crew of Ivan offering 2
@@ -340,12 +342,12 @@ def test_crew_bigger_than_the_places_left_gets_accept_part(anna, job):
     apply(job, "a@example.com", "Crew", 2, status="accepted", workers_accepted=2)
     apply(job, "ivan@example.com", "Ivan Petrenko", 2)
 
-    response = anna.get("job_detail", job.pk)
+    response = as_employer.get("job_detail", job.pk)
 
     assertContains(response, "Accept 1 of 2")
 
 
-def test_warning_shown_only_when_accepting_fills_the_job(anna, job):
+def test_warning_shown_only_when_accepting_fills_the_job(as_employer, job):
     """The employer is told before the tap that the others will be closed (spec R8, D9).
 
     1. On a job for 3, save a pending crew of Ivan offering 2: the page has no warning
@@ -356,15 +358,15 @@ def test_warning_shown_only_when_accepting_fills_the_job(anna, job):
     apply(job, "ivan@example.com", "Ivan Petrenko", 2)
     warning = "Accepting fills the job: the other pending applications will be closed."
 
-    assertNotContains(anna.get("job_detail", job.pk), warning)
+    assertNotContains(as_employer.get("job_detail", job.pk), warning)
 
     apply(job, "a@example.com", "Solo", 1, status="accepted", workers_accepted=1)
 
-    assertContains(anna.get("job_detail", job.pk), warning)
+    assertContains(as_employer.get("job_detail", job.pk), warning)
 
 
 @pytest.mark.parametrize("status", ["accepted", "rejected", "closed"])
-def test_decided_application_has_no_buttons(anna, job, status):
+def test_decided_application_has_no_buttons(as_employer, job, status):
     """Buttons only on pending applications (spec R7).
 
     1. Save an accepted, rejected or closed application
@@ -376,13 +378,13 @@ def test_decided_application_has_no_buttons(anna, job, status):
         job, "ivan@example.com", "Ivan Petrenko", status=status, workers_accepted=taken
     )
 
-    response = anna.get("job_detail", job.pk)
+    response = as_employer.get("job_detail", job.pk)
 
     assertNotContains(response, action_url("application_accept", application))
     assertNotContains(response, action_url("application_reject", application))
 
 
-def test_job_that_is_not_open_has_no_buttons(anna, job):
+def test_job_that_is_not_open_has_no_buttons(as_employer, job):
     """A cancelled job's applications are history (spec D5).
 
     1. Save a pending application, then cancel the job
@@ -392,13 +394,13 @@ def test_job_that_is_not_open_has_no_buttons(anna, job):
     application = apply(job, "ivan@example.com", "Ivan Petrenko")
     Job.objects.filter(pk=job.pk).update(status=Job.Status.CANCELLED)
 
-    response = anna.get("job_detail", job.pk)
+    response = as_employer.get("job_detail", job.pk)
 
     assertNotContains(response, action_url("application_accept", application))
     assertNotContains(response, action_url("application_reject", application))
 
 
-def test_part_of_a_crew_accepted_is_shown(anna, job):
+def test_part_of_a_crew_accepted_is_shown(as_employer, job):
     """The employer sees that only part of the crew was taken (spec R9).
 
     1. Save an accepted crew of Ivan offering 2 with 1 taken
@@ -414,7 +416,7 @@ def test_part_of_a_crew_accepted_is_shown(anna, job):
         workers_accepted=1,
     )
 
-    response = anna.get("job_detail", job.pk)
+    response = as_employer.get("job_detail", job.pk)
 
     assertContains(response, "Accepted")
     assertContains(response, "1 of 2 workers")
@@ -422,7 +424,7 @@ def test_part_of_a_crew_accepted_is_shown(anna, job):
     assert not re.search(r">\s*2 workers", response.content.decode())
 
 
-def test_closed_application_says_job_filled(anna, job):
+def test_closed_application_says_job_filled(as_employer, job):
     """An application closed when the job filled shows why (spec D15).
 
     1. Save a closed application
@@ -431,7 +433,7 @@ def test_closed_application_says_job_filled(anna, job):
     """
     apply(job, "ivan@example.com", "Ivan Petrenko", status="closed")
 
-    response = anna.get("job_detail", job.pk)
+    response = as_employer.get("job_detail", job.pk)
 
     assertContains(response, "Job filled")
 
@@ -444,7 +446,9 @@ def jobs_records(caplog):
     return [r.getMessage() for r in caplog.records if r.name.startswith("apps.jobs")]
 
 
-def test_accepting_and_filling_are_logged_with_ids_only(anna, employer, job, caplog):
+def test_accepting_and_filling_are_logged_with_ids_only(
+    as_employer, employer, job, caplog
+):
     """Accept and the filled job each write one INFO line with ids (#124).
 
     1. On a job for 3, save an accepted crew of 2 and a pending Ivan
@@ -457,7 +461,7 @@ def test_accepting_and_filling_are_logged_with_ids_only(anna, employer, job, cap
     ivan = apply(job, "ivan@example.com", "Ivan Petrenko")
 
     with caplog.at_level("INFO"):
-        anna.accept(ivan)
+        as_employer.post("application_accept", ivan.pk)
 
     records = jobs_records(caplog)
     assert (
@@ -468,7 +472,7 @@ def test_accepting_and_filling_are_logged_with_ids_only(anna, employer, job, cap
     assert not any("ivan@example.com" in r for r in records)
 
 
-def test_rejecting_is_logged_with_ids_only(anna, employer, job, caplog):
+def test_rejecting_is_logged_with_ids_only(as_employer, employer, job, caplog):
     """Reject writes one INFO line with ids (#124).
 
     1. Save a pending application of Ivan
@@ -478,7 +482,7 @@ def test_rejecting_is_logged_with_ids_only(anna, employer, job, caplog):
     ivan = apply(job, "ivan@example.com", "Ivan Petrenko")
 
     with caplog.at_level("INFO"):
-        anna.reject(ivan)
+        as_employer.post("application_reject", ivan.pk)
 
     assert (
         f"Application rejected: application_id={ivan.pk} job_id={job.pk} "
@@ -498,7 +502,7 @@ def test_rejecting_is_logged_with_ids_only(anna, employer, job, caplog):
         ("rejected", "badge-error"),
     ],
 )
-def test_status_badge_has_the_colour_of_its_status(anna, job, status, colour):
+def test_status_badge_has_the_colour_of_its_status(as_employer, job, status, colour):
     """Each status has its own colour, as the job statuses on "My jobs" (spec D21).
 
     1. Save an application in the given status
@@ -510,7 +514,7 @@ def test_status_badge_has_the_colour_of_its_status(anna, job, status, colour):
         job, "ivan@example.com", "Ivan Petrenko", status=status, workers_accepted=taken
     )
 
-    response = anna.get("job_detail", job.pk)
+    response = as_employer.get("job_detail", job.pk)
 
     badge = f'{colour}">{application.get_status_display()}</span>'
     assertContains(response, badge)
@@ -552,7 +556,7 @@ def test_closed_job_status_has_its_colour(job, status, colour):
     assertContains(response, f'{colour}">{job.get_status_display()}</span>')
 
 
-def test_application_shows_neither_crew_size_nor_confirmed_permit(anna, job):
+def test_application_shows_neither_crew_size_nor_confirmed_permit(as_employer, job):
     """Only what tells applications apart: no crew size, no "permit confirmed" (D22, D23).
 
     1. Save an application of Ivan, a crew of 3 with a confirmed permit, bringing 2
@@ -561,7 +565,7 @@ def test_application_shows_neither_crew_size_nor_confirmed_permit(anna, job):
     """
     apply(job, "ivan@example.com", "Ivan Petrenko", 2)
 
-    response = anna.get("job_detail", job.pk)
+    response = as_employer.get("job_detail", job.pk)
 
     assertContains(response, "2 workers")
     assertNotContains(response, "rew of 3")

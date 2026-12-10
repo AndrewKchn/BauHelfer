@@ -19,6 +19,7 @@ from apps.jobs.models import Job
 
 # The same helpers as the employer job pages: an employer with a profile, a job next week.
 from tests.support.factories import NEXT_WEEK, make_employer, make_job
+from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(18)]
 
@@ -39,7 +40,7 @@ def jobs_on_page(response):
 # Which jobs are shown (#18, docs/specs/job-list.md R2, R3, R4; AC3, AC4, AC7)
 
 
-def test_home_page_shows_an_open_upcoming_job(client, employer):
+def test_home_page_shows_an_open_upcoming_job(employer):
     """The home page lists an open job that has not started yet.
 
     1. Save an open job next week
@@ -48,7 +49,7 @@ def test_home_page_shows_an_open_upcoming_job(client, employer):
     """
     job = make_job(employer)
 
-    response = client.get(reverse("home"))
+    response = Visitor().get("home")
 
     assert response.status_code == 200
     assert jobs_on_page(response) == [job]
@@ -56,7 +57,7 @@ def test_home_page_shows_an_open_upcoming_job(client, employer):
 
 
 @pytest.mark.parametrize("status", ["filled", "done", "cancelled"])
-def test_home_page_hides_jobs_that_are_not_open(client, employer, status):
+def test_home_page_hides_jobs_that_are_not_open(employer, status):
     """Filled, done and cancelled jobs are not on the list.
 
     1. Save a job with status filled / done / cancelled, next week
@@ -65,12 +66,12 @@ def test_home_page_hides_jobs_that_are_not_open(client, employer, status):
     """
     make_job(employer, status=status)
 
-    response = client.get(reverse("home"))
+    response = Visitor().get("home")
 
     assert jobs_on_page(response) == []
 
 
-def test_home_page_hides_a_job_that_was_yesterday(client, employer):
+def test_home_page_hides_a_job_that_was_yesterday(employer):
     """A job whose day has passed is not on the list, though its status is still open.
 
     1. Save an open job yesterday
@@ -79,14 +80,14 @@ def test_home_page_hides_a_job_that_was_yesterday(client, employer):
     """
     job = make_job(employer, date=timezone.localdate() - datetime.timedelta(days=1))
 
-    response = client.get(reverse("home"))
+    response = Visitor().get("home")
 
     assert jobs_on_page(response) == []
     job.refresh_from_db()
     assert job.status == Job.Status.OPEN
 
 
-def test_jobs_are_listed_soonest_first(client, employer):
+def test_jobs_are_listed_soonest_first(employer):
     """The list is ordered by date, then start time, not by when the job was posted.
 
     1. Post a job in two weeks, then one next week at 10:00, then one next week at 07:00
@@ -97,7 +98,7 @@ def test_jobs_are_listed_soonest_first(client, employer):
     ten = make_job(employer, start_time=datetime.time(10, 0))
     seven = make_job(employer, start_time=datetime.time(7, 0))
 
-    response = client.get(reverse("home"))
+    response = Visitor().get("home")
 
     assert jobs_on_page(response) == [seven, ten, later]
 
@@ -105,7 +106,7 @@ def test_jobs_are_listed_soonest_first(client, employer):
 @pytest.mark.parametrize(
     "role", [None, "worker", "employer"], ids=["guest", "worker", "employer"]
 )
-def test_everyone_sees_the_list(client, employer, role):
+def test_everyone_sees_the_list(employer, role):
     """Guests, workers and employers all see the same list (spec D1).
 
     1. Save an open job next week
@@ -113,13 +114,13 @@ def test_everyone_sees_the_list(client, employer, role):
     3. Expect: status 200 and the job is in the list
     """
     job = make_job(employer)
+    user = None
     if role:
         user = User.objects.create_user(
             email="ivan@example.com", password="x", role=role
         )
-        client.force_login(user)
 
-    response = client.get(reverse("home"))
+    response = Visitor(user).get("home")
 
     assert response.status_code == 200
     assert jobs_on_page(response) == [job]
@@ -128,7 +129,7 @@ def test_everyone_sees_the_list(client, employer, role):
 # Pages (#18, docs/specs/job-list.md R5, R6; AC5, AC6)
 
 
-def test_21_jobs_make_two_pages(client, employer):
+def test_21_jobs_make_two_pages(employer):
     """20 jobs per page; the count shows all jobs found, on every page.
 
     1. Save 21 open jobs next week
@@ -139,8 +140,8 @@ def test_21_jobs_make_two_pages(client, employer):
     for _ in range(21):
         make_job(employer)
 
-    first = client.get(reverse("home"))
-    second = client.get(reverse("home"), {"page": 2})
+    first = Visitor().get("home")
+    second = Visitor().get("home", data={"page": 2})
 
     assert len(jobs_on_page(first)) == 20
     assert len(jobs_on_page(second)) == 1
@@ -155,7 +156,7 @@ def test_21_jobs_make_two_pages(client, employer):
     assertNotContains(second, "Next →")
 
 
-def test_one_page_has_no_page_links(client, employer):
+def test_one_page_has_no_page_links(employer):
     """With all jobs on one page there is no page navigation.
 
     1. Save one open job
@@ -164,14 +165,14 @@ def test_one_page_has_no_page_links(client, employer):
     """
     make_job(employer)
 
-    response = client.get(reverse("home"))
+    response = Visitor().get("home")
 
     assertContains(response, "1 open")
     assertNotContains(response, "Page 1 of")
     assertNotContains(response, 'aria-label="Pages"')
 
 
-def test_a_page_that_does_not_exist_gives_404(client, employer):
+def test_a_page_that_does_not_exist_gives_404(employer):
     """A page number past the last page is "not found".
 
     1. Save one open job (one page)
@@ -180,7 +181,7 @@ def test_a_page_that_does_not_exist_gives_404(client, employer):
     """
     make_job(employer)
 
-    response = client.get(reverse("home"), {"page": 99})
+    response = Visitor().get("home", data={"page": 99})
 
     assert response.status_code == 404
 
@@ -188,7 +189,7 @@ def test_a_page_that_does_not_exist_gives_404(client, employer):
 # The card (#18, docs/specs/job-list.md R7, R8; AC8)
 
 
-def test_card_shows_what_a_worker_needs_and_no_address(client, employer):
+def test_card_shows_what_a_worker_needs_and_no_address(employer):
     """The card shows type, rate, district, date, start-end time and the workers needed.
 
     1. Save a demolition job in Sendling next week, 08:00 for 6 hours, 2 workers, 20.00 €/h
@@ -198,7 +199,7 @@ def test_card_shows_what_a_worker_needs_and_no_address(client, employer):
     """
     make_job(employer)
 
-    response = client.get(reverse("home"))
+    response = Visitor().get("home")
 
     assertContains(response, "Demolition")
     assertContains(response, "20.00 €/h")
@@ -210,7 +211,7 @@ def test_card_shows_what_a_worker_needs_and_no_address(client, employer):
     assertNotContains(response, "Tear down a garden shed.")
 
 
-def test_card_says_one_worker_in_the_singular(client, employer):
+def test_card_says_one_worker_in_the_singular(employer):
     """One worker is "Needs 1 worker", not "workers".
 
     1. Save a job for one worker
@@ -219,7 +220,7 @@ def test_card_says_one_worker_in_the_singular(client, employer):
     """
     make_job(employer, workers_needed=1)
 
-    response = client.get(reverse("home"))
+    response = Visitor().get("home")
 
     assertContains(response, "Needs 1 worker<")
 
@@ -227,20 +228,20 @@ def test_card_says_one_worker_in_the_singular(client, employer):
 # Guests and the empty list (#18, docs/specs/job-list.md R9, R10; AC9, AC10)
 
 
-def test_guest_sees_the_post_a_job_line(client):
+def test_guest_sees_the_post_a_job_line():
     """A guest sees "Need workers? Post a job", and the link goes to signup.
 
     1. Open the home page as a guest
     2. Expect: "Need workers?" and a link to the signup page
     """
-    response = client.get(reverse("home"))
+    response = Visitor().get("home")
 
     assertContains(response, "Need workers?")
     assertContains(response, f'href="{reverse("register")}" class="link font-semibold"')
 
 
 @pytest.mark.parametrize("role", ["worker", "employer"])
-def test_logged_in_users_do_not_see_the_post_a_job_line(client, role):
+def test_logged_in_users_do_not_see_the_post_a_job_line(role):
     """Logged-in users do not see the line for guests.
 
     1. Log in as a worker or an employer
@@ -248,20 +249,19 @@ def test_logged_in_users_do_not_see_the_post_a_job_line(client, role):
     3. Expect: no "Need workers?"
     """
     user = User.objects.create_user(email="ivan@example.com", password="x", role=role)
-    client.force_login(user)
 
-    response = client.get(reverse("home"))
+    response = Visitor(user).get("home")
 
     assertNotContains(response, "Need workers?")
 
 
-def test_empty_list_says_there_are_no_jobs(client):
+def test_empty_list_says_there_are_no_jobs():
     """Without any open upcoming job the page says so.
 
     1. Open the home page with no jobs in the database
     2. Expect: "No open jobs right now." and "0 open"
     """
-    response = client.get(reverse("home"))
+    response = Visitor().get("home")
 
     assertContains(response, "No open jobs right now.")
     assertContains(response, "0 open")
@@ -270,7 +270,7 @@ def test_empty_list_says_there_are_no_jobs(client):
 # Filters, iteration 2 (#18, docs/specs/job-list.md R12-R21; AC15-AC19)
 
 
-def test_district_filter_shows_only_that_district(client, employer):
+def test_district_filter_shows_only_that_district(employer):
     """?district=sendling keeps Sendling jobs, the drop-down shows it, the count follows.
 
     1. Save a job in Sendling and a job in Laim
@@ -281,7 +281,7 @@ def test_district_filter_shows_only_that_district(client, employer):
     sendling = make_job(employer, district="sendling")
     make_job(employer, district="laim")
 
-    response = client.get(reverse("home"), {"district": "sendling"})
+    response = Visitor().get("home", data={"district": "sendling"})
 
     assert jobs_on_page(response) == [sendling]
     assertContains(response, "1 open")
@@ -291,7 +291,7 @@ def test_district_filter_shows_only_that_district(client, employer):
     )
 
 
-def test_job_type_and_date_filters_work_together(client, employer):
+def test_job_type_and_date_filters_work_together(employer):
     """Job type and "Next 7 days" both apply.
 
     1. Save a carrying job in 3 days, a demolition job in 3 days, a carrying job in 10 days
@@ -307,12 +307,12 @@ def test_job_type_and_date_filters_work_together(client, employer):
         date=timezone.localdate() + datetime.timedelta(days=10),
     )
 
-    response = client.get(reverse("home"), {"job_type": "carrying", "date": "7"})
+    response = Visitor().get("home", data={"job_type": "carrying", "date": "7"})
 
     assert jobs_on_page(response) == [carrying_soon]
 
 
-def test_empty_values_from_the_form_mean_all(client, employer):
+def test_empty_values_from_the_form_mean_all(employer):
     """What the browser sends with every drop-down on "all" filters nothing.
 
     1. Save two jobs
@@ -322,13 +322,13 @@ def test_empty_values_from_the_form_mean_all(client, employer):
     make_job(employer, district="sendling")
     make_job(employer, district="laim")
 
-    response = client.get(reverse("home"), {"date": "", "job_type": "", "district": ""})
+    response = Visitor().get("home", data={"date": "", "job_type": "", "district": ""})
 
     assert len(jobs_on_page(response)) == 2
     assertNotContains(response, "Reset filters")
 
 
-def test_a_value_that_is_not_listed_is_ignored_without_an_error(client, employer):
+def test_a_value_that_is_not_listed_is_ignored_without_an_error(employer):
     """?district=moon shows the whole list and no error (R16).
 
     1. Save two jobs in different districts
@@ -338,7 +338,7 @@ def test_a_value_that_is_not_listed_is_ignored_without_an_error(client, employer
     make_job(employer, district="sendling")
     make_job(employer, district="laim")
 
-    response = client.get(reverse("home"), {"district": "moon"})
+    response = Visitor().get("home", data={"district": "moon"})
 
     assert len(jobs_on_page(response)) == 2
     assertNotContains(response, "valid choice")
@@ -346,7 +346,7 @@ def test_a_value_that_is_not_listed_is_ignored_without_an_error(client, employer
     assertNotContains(response, "Reset filters")
 
 
-def test_page_links_keep_the_filter(client, employer):
+def test_page_links_keep_the_filter(employer):
     """With a filter on, "Next" keeps it, so page 2 shows the same district.
 
     1. Save 21 jobs in Sendling and 1 in Laim
@@ -358,8 +358,8 @@ def test_page_links_keep_the_filter(client, employer):
         make_job(employer, district="sendling")
     make_job(employer, district="laim")
 
-    first = client.get(reverse("home"), {"district": "sendling"})
-    second = client.get(reverse("home"), {"district": "sendling", "page": 2})
+    first = Visitor().get("home", data={"district": "sendling"})
+    second = Visitor().get("home", data={"district": "sendling", "page": 2})
 
     assert len(jobs_on_page(first)) == 20
     assertContains(first, "21 open")
@@ -369,7 +369,7 @@ def test_page_links_keep_the_filter(client, employer):
     assert jobs_on_page(second)[0].district == "sendling"
 
 
-def test_no_match_says_so_and_offers_a_reset(client, employer):
+def test_no_match_says_so_and_offers_a_reset(employer):
     """A filter that finds nothing has its own text and a way back (R18, R19).
 
     1. Save a job in Sendling
@@ -379,14 +379,14 @@ def test_no_match_says_so_and_offers_a_reset(client, employer):
     """
     make_job(employer, district="sendling")
 
-    response = client.get(reverse("home"), {"district": "laim"})
+    response = Visitor().get("home", data={"district": "laim"})
 
     assertContains(response, "No jobs match these filters.")
     assertNotContains(response, "No open jobs right now.")
     assertContains(response, "Reset filters")
 
 
-def test_no_filter_has_no_reset_link(client, employer):
+def test_no_filter_has_no_reset_link(employer):
     """Without a filter there is nothing to reset.
 
     1. Save a job
@@ -395,12 +395,12 @@ def test_no_filter_has_no_reset_link(client, employer):
     """
     make_job(employer)
 
-    response = client.get(reverse("home"))
+    response = Visitor().get("home")
 
     assertNotContains(response, "Reset filters")
 
 
-def test_filter_form_is_a_get_form_with_a_show_button(client):
+def test_filter_form_is_a_get_form_with_a_show_button():
     """The filters are a GET form: no CSRF token, the address can be shared (AC19, D9).
 
     1. Open the home page as a guest
@@ -408,7 +408,7 @@ def test_filter_form_is_a_get_form_with_a_show_button(client):
        CSRF token in that form (the header's language switcher is a POST form with its
        own token since #29)
     """
-    response = client.get(reverse("home"))
+    response = Visitor().get("home")
 
     filters = re.search(r'<form method="get".*?</form>', response.text, re.DOTALL)
     assert filters, "no GET form on the page"
@@ -418,14 +418,14 @@ def test_filter_form_is_a_get_form_with_a_show_button(client):
     assert "csrfmiddlewaretoken" not in filters.group(0)
 
 
-def test_home_page_is_wider_than_other_pages(client):
+def test_home_page_is_wider_than_other_pages():
     """The job list is wider for its left filter column; other pages keep their width (D13).
 
     1. Open the home page and the login page
     2. Expect: max-w-6xl on the home page's <main>, max-w-3xl on the login page's
     """
-    home = client.get(reverse("home"))
-    login = client.get(reverse("login"))
+    home = Visitor().get("home")
+    login = Visitor().get("login")
 
     assertContains(home, '<main class="mx-auto w-full max-w-6xl')
     assertContains(login, '<main class="mx-auto w-full max-w-3xl')

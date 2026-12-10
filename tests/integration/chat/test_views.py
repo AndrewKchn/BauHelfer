@@ -59,10 +59,10 @@ def test_stranger_gets_404(application, role):
         stranger = make_worker("olga@example.com")
     else:
         stranger = make_employer("bob@example.com")
-    visitor = Visitor(stranger)
+    as_stranger = Visitor(stranger)
 
-    get = visitor.get("chat", application.pk)
-    post = visitor.send(application, "Hi")
+    get = as_stranger.get("chat", application.pk)
+    post = as_stranger.send(application, "Hi")
 
     assert (get.status_code, post.status_code) == (404, 404)
     assert not Message.objects.exists()
@@ -89,10 +89,10 @@ def test_pending_application_has_no_chat(employer, worker):
     """
     pending = apply(employer, worker, "pending")
 
-    as_worker = Visitor(worker).get("chat", pending.pk).status_code
-    as_employer = Visitor(employer).get("chat", pending.pk).status_code
+    worker_status = Visitor(worker).get("chat", pending.pk).status_code
+    employer_status = Visitor(employer).get("chat", pending.pk).status_code
 
-    assert (as_worker, as_employer) == (404, 404)
+    assert (worker_status, employer_status) == (404, 404)
 
 
 # Sending (R6; AC4)
@@ -306,12 +306,12 @@ def test_queries_do_not_grow_with_the_messages(application, employer, worker):
     3. Expect: the same number
     """
     write(application, worker, "1")
-    ivan = Visitor(worker)
-    with_one = ivan.count_queries("chat", application.pk)
+    as_worker = Visitor(worker)
+    with_one = as_worker.count_queries("chat", application.pk)
 
     for text in "2345":
         write(application, employer if text in "24" else worker, text)
-    with_five = ivan.count_queries("chat", application.pk)
+    with_five = as_worker.count_queries("chat", application.pk)
 
     assert with_five == with_one
 
@@ -389,11 +389,11 @@ def test_chat_links_cost_no_query_per_application(employer, worker):
     job = first.job
     write(first, worker, "Hi")
 
-    ivan, anna = Visitor(worker), Visitor(employer)
+    as_worker, as_employer = Visitor(worker), Visitor(employer)
 
     def counts():
         """Queries of "My applications" as Ivan and of the job page as Anna."""
-        return ivan.count_queries("my_applications"), anna.count_queries(
+        return as_worker.count_queries("my_applications"), as_employer.count_queries(
             "job_detail", job.pk
         )
 

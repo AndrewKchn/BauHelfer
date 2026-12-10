@@ -15,6 +15,7 @@ from pytest_django.asserts import assertContains, assertNotContains
 
 from apps.jobs.models import Job
 from tests.support.factories import make_employer, make_job
+from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(26)]
 
@@ -29,10 +30,9 @@ def employer():
 
 
 @pytest.fixture
-def employer_client(client, employer):
+def as_employer(employer):
     """A browser logged in as the employer."""
-    client.force_login(employer)
-    return client
+    return Visitor(employer)
 
 
 def groups(response):
@@ -43,7 +43,7 @@ def groups(response):
 # Which jobs are past (#26, docs/specs/my-applications.md R22, D3; AC19)
 
 
-def test_open_job_that_is_over_is_past(employer_client, employer):
+def test_open_job_that_is_over_is_past(as_employer, employer):
     """An open job whose day is over did not happen: it goes to "Past" (R22, D3).
 
     1. Save an open job that ended yesterday and one today
@@ -53,7 +53,7 @@ def test_open_job_that_is_over_is_past(employer_client, employer):
     over = make_job(employer, date=TODAY - DAY)
     today = make_job(employer, date=TODAY)
 
-    response = employer_client.get(reverse("my_jobs"))
+    response = as_employer.get("my_jobs")
 
     assert groups(response) == [("open", [today]), ("past", [over])]
 
@@ -61,7 +61,7 @@ def test_open_job_that_is_over_is_past(employer_client, employer):
 @pytest.mark.parametrize(
     "status", [Job.Status.FILLED, Job.Status.DONE, Job.Status.CANCELLED]
 )
-def test_other_jobs_that_are_over_keep_their_tab(employer_client, employer, status):
+def test_other_jobs_that_are_over_keep_their_tab(as_employer, employer, status):
     """A filled job probably happened; done and cancelled stay what they are (D3).
 
     1. Save a filled / done / cancelled job that ended yesterday
@@ -70,12 +70,12 @@ def test_other_jobs_that_are_over_keep_their_tab(employer_client, employer, stat
     """
     job = make_job(employer, date=TODAY - DAY, status=status)
 
-    response = employer_client.get(reverse("my_jobs"))
+    response = as_employer.get("my_jobs")
 
     assert groups(response) == [(status, [job])]
 
 
-def test_past_tab_comes_last_in_grey(employer_client, employer):
+def test_past_tab_comes_last_in_grey(as_employer, employer):
     """After "Cancelled", labelled "Past", in the quiet grey (R22, D20).
 
     1. Save a cancelled job next week and an open job that ended yesterday
@@ -85,14 +85,14 @@ def test_past_tab_comes_last_in_grey(employer_client, employer):
     make_job(employer, status=Job.Status.CANCELLED)
     make_job(employer, date=TODAY - DAY)
 
-    response = employer_client.get(reverse("my_jobs"))
+    response = as_employer.get("my_jobs")
 
     assert [status for status, _ in groups(response)] == ["cancelled", "past"]
     assertContains(response, ">Past 1</a>")
     assertContains(response, 'data-colour="bg-base-300"')
 
 
-def test_jobs_that_are_over_go_last_in_their_tab(employer_client, employer):
+def test_jobs_that_are_over_go_last_in_their_tab(as_employer, employer):
     """Tomorrow's filled job comes before yesterday's, as on "My applications" (D21).
 
     1. Save a filled job that ended yesterday, then a filled job tomorrow
@@ -102,7 +102,7 @@ def test_jobs_that_are_over_go_last_in_their_tab(employer_client, employer):
     over = make_job(employer, date=TODAY - DAY, status=Job.Status.FILLED)
     coming = make_job(employer, date=TODAY + DAY, status=Job.Status.FILLED)
 
-    response = employer_client.get(reverse("my_jobs"))
+    response = as_employer.get("my_jobs")
 
     assert groups(response) == [("filled", [coming, over])]
 
@@ -110,7 +110,7 @@ def test_jobs_that_are_over_go_last_in_their_tab(employer_client, employer):
 # No changes to a past job (R23, D6; AC20)
 
 
-def test_past_job_has_no_edit_or_cancel_link(employer_client, employer):
+def test_past_job_has_no_edit_or_cancel_link(as_employer, employer):
     """There is nothing to edit or cancel any more; the applications stay (R23).
 
     1. Save an open job that ended yesterday
@@ -119,13 +119,13 @@ def test_past_job_has_no_edit_or_cancel_link(employer_client, employer):
     """
     job = make_job(employer, date=TODAY - DAY)
 
-    response = employer_client.get(reverse("my_jobs"))
+    response = as_employer.get("my_jobs")
 
     assertNotContains(response, reverse("job_edit", args=[job.pk]))
     assertNotContains(response, reverse("job_cancel", args=[job.pk]))
 
 
-def test_open_job_today_keeps_its_links(employer_client, employer):
+def test_open_job_today_keeps_its_links(as_employer, employer):
     """On the day of the job it is still open, with its links (R22).
 
     1. Save an open job today
@@ -134,7 +134,7 @@ def test_open_job_today_keeps_its_links(employer_client, employer):
     """
     job = make_job(employer, date=TODAY)
 
-    response = employer_client.get(reverse("my_jobs"))
+    response = as_employer.get("my_jobs")
 
     assertContains(response, reverse("job_edit", args=[job.pk]))
     assertContains(response, reverse("job_cancel", args=[job.pk]))

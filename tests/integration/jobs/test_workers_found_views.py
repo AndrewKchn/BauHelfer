@@ -6,13 +6,11 @@ AC10-AC14. The numbers themselves are in test_workers_found.py.
 """
 
 import pytest
-from django.db import connection
-from django.test.utils import CaptureQueriesContext
-from django.urls import reverse
 from pytest_django.asserts import assertContains, assertNotContains
 
 from apps.jobs.models import Application
 from tests.support.factories import make_employer, make_job, make_worker
+from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(24)]
 
@@ -40,15 +38,10 @@ def accept(job, email, taken):
     )
 
 
-def detail_url(job):
-    """The job's page."""
-    return reverse("job_detail", args=[job.pk])
-
-
 # The job page (R12, R13, D10, D11; AC10, AC11)
 
 
-def test_job_page_shows_the_workers_found(client, job):
+def test_job_page_shows_the_workers_found(job):
     """Once someone is accepted, everyone sees how many are found (spec R12).
 
     1. Accept a crew of 2 on a job for 3
@@ -57,25 +50,25 @@ def test_job_page_shows_the_workers_found(client, job):
     """
     accept(job, "a@example.com", 2)
 
-    response = client.get(detail_url(job))
+    response = Visitor().get("job_detail", job.pk)
 
     assertContains(response, "2 of 3 workers found")
     assertNotContains(response, "Needs 3 workers")
 
 
-def test_job_page_says_needs_while_nobody_is_found(client, job):
+def test_job_page_says_needs_while_nobody_is_found(job):
     """A fresh job keeps "Needs 3 workers", not "0 of 3 found" (spec D10).
 
     1. Open the page of a job for 3 without accepted workers as a guest
     2. Expect: "Needs 3 workers", no "workers found"
     """
-    response = client.get(detail_url(job))
+    response = Visitor().get("job_detail", job.pk)
 
     assertContains(response, "Needs 3 workers")
     assertNotContains(response, "workers found")
 
 
-def test_owner_sees_the_workers_found_bar(client, employer, job):
+def test_owner_sees_the_workers_found_bar(employer, job):
     """The owner gets "Workers found 2 / 3" with a bar above the list (spec R13, D11).
 
     1. Accept a crew of 2 on a job for 3
@@ -83,16 +76,15 @@ def test_owner_sees_the_workers_found_bar(client, employer, job):
     3. Expect: "Workers found", "2 / 3" and a <progress> with value 2 and max 3
     """
     accept(job, "a@example.com", 2)
-    client.force_login(employer)
 
-    response = client.get(detail_url(job))
+    response = Visitor(employer).get("job_detail", job.pk)
 
     assertContains(response, "Workers found")
     assertContains(response, "2 / 3")
     assertContains(response, 'value="2" max="3"')
 
 
-def test_guest_sees_no_workers_found_bar(client, job):
+def test_guest_sees_no_workers_found_bar(job):
     """The bar is the owner's (spec D11).
 
     1. Accept a crew of 2 on a job for 3
@@ -101,7 +93,7 @@ def test_guest_sees_no_workers_found_bar(client, job):
     """
     accept(job, "a@example.com", 2)
 
-    response = client.get(detail_url(job))
+    response = Visitor().get("job_detail", job.pk)
 
     assertNotContains(response, "<progress")
 
@@ -109,7 +101,7 @@ def test_guest_sees_no_workers_found_bar(client, job):
 # The job list (R14, R16; AC12, AC14)
 
 
-def test_job_list_card_says_how_many_are_still_needed(client, job):
+def test_job_list_card_says_how_many_are_still_needed(job):
     """The card counts only the free places (spec R14).
 
     1. Accept a crew of 2 on a job for 3
@@ -118,21 +110,13 @@ def test_job_list_card_says_how_many_are_still_needed(client, job):
     """
     accept(job, "a@example.com", 2)
 
-    response = client.get(reverse("home"))
+    response = Visitor().get("home")
 
     assertContains(response, "Needs 1 worker")
     assertNotContains(response, "Needs 3 workers")
 
 
-def count_home_queries(client):
-    """How many database queries the home page makes."""
-    with CaptureQueriesContext(connection) as queries:
-        response = client.get(reverse("home"))
-    assert response.status_code == 200
-    return len(queries)
-
-
-def test_job_list_queries_do_not_grow_with_accepted_workers(client, employer, job):
+def test_job_list_queries_do_not_grow_with_accepted_workers(employer, job):
     """The workers found come with the jobs, not one query per card (spec R16, D12).
 
     1. One job with an accepted worker; count the home page's queries
@@ -140,18 +124,18 @@ def test_job_list_queries_do_not_grow_with_accepted_workers(client, employer, jo
     3. Expect: the same number
     """
     accept(job, "a@example.com", 1)
-    one = count_home_queries(client)
+    one = Visitor().count_queries("home")
 
     for number in range(3):
         accept(make_job(employer, workers_needed=3), f"w{number}@example.com", 1)
 
-    assert count_home_queries(client) == one
+    assert Visitor().count_queries("home") == one
 
 
 # The apply view (R15; AC13)
 
 
-def test_apply_with_more_than_the_places_left_is_refused(client, employer):
+def test_apply_with_more_than_the_places_left_is_refused(employer):
     """A POST with more workers than places left saves nothing (spec R15).
 
     1. A job for 4 with 2 workers found; log in as a crew of 3
@@ -161,9 +145,8 @@ def test_apply_with_more_than_the_places_left_is_refused(client, employer):
     job = make_job(employer, workers_needed=4)
     accept(job, "a@example.com", 2)
     worker = make_worker("ivan@example.com", team_size=3)
-    client.force_login(worker)
 
-    response = client.post(reverse("job_apply", args=[job.pk]), {"workers_offered": 3})
+    response = Visitor(worker).apply(job, workers=3)
 
     assert response.status_code == 200
     assert "workers_offered" in response.context["apply_form"].errors

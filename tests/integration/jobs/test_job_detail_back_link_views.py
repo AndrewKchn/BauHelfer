@@ -11,6 +11,7 @@ from pytest_django.asserts import assertContains, assertNotContains
 
 from apps.jobs.models import Application
 from tests.support.factories import make_employer, make_job, make_worker
+from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(38)]
 
@@ -27,12 +28,7 @@ def job():
     return make_job(make_employer("anna@example.com"))
 
 
-def job_page(client, job):
-    """GET the job page."""
-    return client.get(reverse("job_detail", args=[job.pk]))
-
-
-def test_worker_who_applied_goes_back_to_my_applications(client, job):
+def test_worker_who_applied_goes_back_to_my_applications(job):
     """The job is on their own page, so the arrow leads there (R16, D17).
 
     1. Save Ivan's application to the job
@@ -41,43 +37,39 @@ def test_worker_who_applied_goes_back_to_my_applications(client, job):
     """
     ivan = make_worker("ivan@example.com")
     Application.objects.create(job=job, worker=ivan)
-    client.force_login(ivan)
-
-    response = job_page(client, job)
+    response = Visitor(ivan).get("job_detail", job.pk)
 
     assertContains(response, TO_APPLICATIONS + "← My applications")
     assertNotContains(response, TO_JOBS)
 
 
-def test_worker_without_an_application_goes_back_to_the_jobs(client, job):
+def test_worker_without_an_application_goes_back_to_the_jobs(job):
     """Nothing of theirs here: back to the job list, as before (R16).
 
     1. Open the job page as a worker who did not apply
     2. Expect: "← Jobs"; no link back to "My applications"
     """
-    client.force_login(make_worker("olga@example.com"))
-
-    response = job_page(client, job)
+    response = Visitor(make_worker("olga@example.com")).get("job_detail", job.pk)
 
     assertContains(response, TO_JOBS + "← Jobs")
     assertNotContains(response, TO_APPLICATIONS)
 
 
-def test_guest_goes_back_to_the_jobs(client, job):
+def test_guest_goes_back_to_the_jobs(job):
     """A guest has no page of their own (R16).
 
     1. Open the job page without logging in
     2. Expect: "← Jobs"
     """
-    assertContains(job_page(client, job), TO_JOBS + "← Jobs")
+    assertContains(Visitor().get("job_detail", job.pk), TO_JOBS + "← Jobs")
 
 
-def test_owner_still_goes_back_to_my_jobs(client, job):
+def test_owner_still_goes_back_to_my_jobs(job):
     """Unchanged for the employer (applications-list.md D17).
 
     1. Open the job page as Anna, its owner
     2. Expect: "← My jobs"
     """
-    client.force_login(job.employer)
+    as_employer = Visitor(job.employer)
 
-    assertContains(job_page(client, job), TO_MY_JOBS + "← My jobs")
+    assertContains(as_employer.get("job_detail", job.pk), TO_MY_JOBS + "← My jobs")

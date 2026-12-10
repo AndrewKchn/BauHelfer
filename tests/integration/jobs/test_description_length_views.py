@@ -7,11 +7,11 @@ test_description_length.py.
 """
 
 import pytest
-from django.urls import reverse
 from pytest_django.asserts import assertContains
 
 from apps.jobs.models import Job
 from tests.support.factories import form_data, make_employer, make_job
+from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(34)]
 
@@ -26,26 +26,25 @@ def employer():
 
 
 @pytest.fixture
-def employer_client(client, employer):
-    """The test client, logged in as the employer."""
-    client.force_login(employer)
-    return client
+def as_employer(employer):
+    """A browser logged in as the employer."""
+    return Visitor(employer)
 
 
-def test_post_page_shows_the_limit(employer_client):
+def test_post_page_shows_the_limit(as_employer):
     """The "Post a job" page shows the limit under the description and in the textarea.
 
     1. Log in as an employer
     2. Open "Post a job"
     3. Expect: the help text with "up to 1000 characters" and maxlength="1000"
     """
-    response = employer_client.get(reverse("job_create"))
+    response = as_employer.get("job_create")
 
     assertContains(response, "Write in your language, up to 1000 characters.")
     assertContains(response, 'maxlength="1000"')
 
 
-def test_too_long_job_is_not_posted(employer_client):
+def test_too_long_job_is_not_posted(as_employer):
     """A job with 1001 characters of description is not saved, and the form says why.
 
     1. Log in as an employer
@@ -54,16 +53,14 @@ def test_too_long_job_is_not_posted(employer_client):
     """
     assert len(TOO_LONG) == 1001
 
-    response = employer_client.post(
-        reverse("job_create"), form_data(description=TOO_LONG)
-    )
+    response = as_employer.post("job_create", data=form_data(description=TOO_LONG))
 
     assert response.status_code == 200
     assert not Job.objects.exists()
     assertContains(response, "at most 1000 characters (it has 1001)")
 
 
-def test_edit_cannot_make_a_description_too_long(employer_client, employer):
+def test_edit_cannot_make_a_description_too_long(as_employer, employer):
     """Editing a job to 1001 characters of description is refused, the old text stays.
 
     1. Log in as the employer of an open job
@@ -74,8 +71,8 @@ def test_edit_cannot_make_a_description_too_long(employer_client, employer):
     job = make_job(employer)
     before = job.description
 
-    response = employer_client.post(
-        reverse("job_edit", args=[job.pk]), form_data(description=TOO_LONG)
+    response = as_employer.post(
+        "job_edit", job.pk, data=form_data(description=TOO_LONG)
     )
 
     assertContains(response, "at most 1000 characters (it has 1001)")

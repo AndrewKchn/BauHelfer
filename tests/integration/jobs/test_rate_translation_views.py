@@ -6,11 +6,10 @@ German is the example; the number is localized too (20,00).
 """
 
 import pytest
-from django.conf import settings
-from django.urls import reverse
 from pytest_django.asserts import assertContains, assertNotContains
 
 from tests.support.factories import make_employer, make_job
+from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(30)]
 
@@ -25,45 +24,43 @@ def job():
 
 
 @pytest.fixture
-def german_guest(client):
+def as_german_guest():
     """A guest browser that chose German in the switcher (the language cookie)."""
-    client.cookies[settings.LANGUAGE_COOKIE_NAME] = "de"
-    return client
+    return Visitor(language="de")
 
 
-def test_job_card_shows_the_rate_in_german(german_guest, job):
+def test_job_card_shows_the_rate_in_german(as_german_guest, job):
     """The job list shows the rate with the German unit.
 
     1. As a guest with the German cookie, open the job list
     2. Expect: "20,00 €/Std." on the card, no "€/h"
     """
-    response = german_guest.get(reverse("home"))
+    response = as_german_guest.get("home")
 
     assertContains(response, GERMAN_RATE)
     assertNotContains(response, "€/h")
 
 
-def test_job_detail_shows_the_rate_in_german(german_guest, job):
+def test_job_detail_shows_the_rate_in_german(as_german_guest, job):
     """The job page shows the rate with the German unit.
 
     1. As a guest with the German cookie, open the job page
     2. Expect: "20,00 €/Std." on it, no "€/h"
     """
-    response = german_guest.get(reverse("job_detail", args=[job.pk]))
+    response = as_german_guest.get("job_detail", job.pk)
 
     assertContains(response, GERMAN_RATE)
     assertNotContains(response, "€/h")
 
 
-def test_job_summary_shows_the_rate_in_german(client, job):
+def test_job_summary_shows_the_rate_in_german(job):
     """The job summary on "My jobs" shows the rate with the German unit.
 
     1. Log in as the employer whose profile language is German, open "My jobs"
     2. Expect: "20,00 €/Std." in the job's summary, no "€/h"
     """
-    client.force_login(job.employer)
 
-    response = client.get(reverse("my_jobs"))
+    response = Visitor(job.employer).get("my_jobs")
 
     assertContains(response, GERMAN_RATE)
     assertNotContains(response, "€/h")
