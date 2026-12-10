@@ -75,7 +75,8 @@ D2. **`date` + `start_time` + `hours`.** This is how employers describe a day of
     not know when to come).
 D3. **Coordinates as two decimal fields, not PostGIS** (proposed by AI, not discussed). Six
     decimal places are about 10 cm. A map needs only a point; PostGIS would add a database
-    extension and a system library for no feature we have.
+    extension and a system library for no feature we have. Changed by #41 (job-places.md D1, D7):
+    the fields are removed; the map uses the centre of the job's place.
 D4. **Deleting an employer deletes their jobs** (`on_delete=CASCADE`, proposed by AI, not
     discussed). The jobs are the employer's data (GDPR). Applications to those jobs (#22) will
     be deleted with them.
