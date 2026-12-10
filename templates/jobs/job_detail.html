@@ -69,7 +69,7 @@
   {# The district may wrap: the longest name has 52 characters. The time and the hours #}
   {# stay together, so "(8 h)" never starts a line of its own. #}
   <p class="mt-1 text-base-content/70">
-    {{ job.get_district_display }} · {{ job.date|date:"D j M" }} ·
+    {{ job.get_place_display }} · {{ job.date|date:"D j M" }} ·
     <span class="whitespace-nowrap">{{ job.start_time|time:"H:i" }}–{{ job.end_time|time:"H:i" }} {% blocktranslate with hours=job.hours %}({{ hours }} h){% endblocktranslate %}</span>
   </p>
 

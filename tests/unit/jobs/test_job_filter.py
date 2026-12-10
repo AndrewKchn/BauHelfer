@@ -13,7 +13,7 @@ from django.utils import timezone
 
 from apps.accounts.models import Skill
 from apps.jobs.forms import JobFilterForm
-from apps.jobs.models import District, Job
+from apps.jobs.models import Job, Place
 from tests.support.factories import make_employer, make_job
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(18)]
@@ -69,34 +69,34 @@ def test_choices_start_with_all():
         "",
         *Skill.values,
     ]
-    assert [value for value, _ in form.fields["district"].choices] == [
+    assert [value for value, _ in form.fields["place"].choices] == [
         "",
-        *District.values,
+        *Place.values,
     ]
 
 
 def test_a_value_that_is_not_listed_makes_only_that_field_invalid():
-    """?district=moon is rejected, the other filters still count.
+    """?place=moon is rejected, the other filters still count.
 
     1. Make the form with district "moon" and job type "demolition"
     2. Expect: the form is invalid only because of district; has_filters is True
        (the job type is chosen)
     """
-    form = JobFilterForm({"district": "moon", "job_type": "demolition"})
+    form = JobFilterForm({"place": "moon", "job_type": "demolition"})
 
     assert not form.is_valid()
-    assert list(form.errors) == ["district"]
+    assert list(form.errors) == ["place"]
     assert form.has_filters is True
 
 
-@pytest.mark.parametrize("field", ["date", "job_type", "district"])
+@pytest.mark.parametrize("field", ["date", "job_type", "place"])
 def test_any_one_filter_counts_as_filtered(field):
     """Choosing one filter is enough for has_filters ("Reset filters" is shown, R19).
 
     1. Make the form with one valid value in date / job type / district
     2. Expect: has_filters is True
     """
-    value = {"date": "7", "job_type": "demolition", "district": "sendling"}[field]
+    value = {"date": "7", "job_type": "demolition", "place": "sendling"}[field]
 
     assert JobFilterForm({field: value}).has_filters is True
 
@@ -112,19 +112,19 @@ def test_job_type_and_district_keep_only_matching_jobs(employer):
     3. Expect: demolition -> the two demolition jobs; Sendling -> the two Sendling jobs;
        both -> only the demolition job in Sendling
     """
-    demolition_sendling = make_job(employer, job_type="demolition", district="sendling")
-    demolition_laim = make_job(employer, job_type="demolition", district="laim")
-    carrying_sendling = make_job(employer, job_type="carrying", district="sendling")
+    demolition_sendling = make_job(employer, job_type="demolition", place="sendling")
+    demolition_laim = make_job(employer, job_type="demolition", place="laim")
+    carrying_sendling = make_job(employer, job_type="carrying", place="sendling")
 
     assert filtered({"job_type": "demolition"}) == {
         demolition_sendling,
         demolition_laim,
     }
-    assert filtered({"district": "sendling"}) == {
+    assert filtered({"place": "sendling"}) == {
         demolition_sendling,
         carrying_sendling,
     }
-    assert filtered({"job_type": "demolition", "district": "sendling"}) == {
+    assert filtered({"job_type": "demolition", "place": "sendling"}) == {
         demolition_sendling
     }
 
@@ -152,7 +152,7 @@ def test_next_7_and_30_days_count_from_today(employer, frozen_now):
 
 
 def test_a_value_that_is_not_listed_is_ignored(employer):
-    """?district=moon filters nothing; a valid filter next to it still works.
+    """?place=moon filters nothing; a valid filter next to it still works.
 
     1. Save a demolition job and a carrying job
     2. Filter by district "moon", then by district "moon" and job type "demolition"
@@ -161,8 +161,8 @@ def test_a_value_that_is_not_listed_is_ignored(employer):
     demolition = make_job(employer, job_type="demolition")
     carrying = make_job(employer, job_type="carrying")
 
-    assert filtered({"district": "moon"}) == {demolition, carrying}
-    assert filtered({"district": "moon", "job_type": "demolition"}) == {demolition}
+    assert filtered({"place": "moon"}) == {demolition, carrying}
+    assert filtered({"place": "moon", "job_type": "demolition"}) == {demolition}
 
 
 def test_filter_keeps_the_order_and_only_narrows(employer):
@@ -173,13 +173,13 @@ def test_filter_keeps_the_order_and_only_narrows(employer):
     3. Expect: the two Sendling jobs, sooner first
     """
     later = make_job(
-        employer, district="sendling", date=TODAY + datetime.timedelta(days=9)
+        employer, place="sendling", date=TODAY + datetime.timedelta(days=9)
     )
     sooner = make_job(
-        employer, district="sendling", date=TODAY + datetime.timedelta(days=8)
+        employer, place="sendling", date=TODAY + datetime.timedelta(days=8)
     )
-    make_job(employer, district="laim")
+    make_job(employer, place="laim")
 
-    jobs = JobFilterForm({"district": "sendling"}).filter(Job.objects.order_by("date"))
+    jobs = JobFilterForm({"place": "sendling"}).filter(Job.objects.order_by("date"))
 
     assert list(jobs) == [sooner, later]

@@ -39,10 +39,10 @@ def minimum_wage_on(day):
     return wages[min(wages)]
 
 
-class District(models.TextChoices):
+class Place(models.TextChoices):
     """The 25 Munich Stadtbezirke in official order, plus one entry outside the city (#11)."""
 
-    # District names are proper names: the same in every language, so not translated.
+    # Place names are proper names: the same in every language, so not translated.
     ALTSTADT_LEHEL = "altstadt_lehel", "Altstadt-Lehel"
     LUDWIGSVORSTADT_ISARVORSTADT = (
         "ludwigsvorstadt_isarvorstadt",
@@ -142,7 +142,7 @@ class Job(models.Model):
         blank=True,
     )
     address = models.CharField(_("address"), max_length=200)
-    district = models.CharField(_("district"), max_length=60, choices=District.choices)
+    place = models.CharField(_("district"), max_length=60, choices=Place.choices)
     date = models.DateField(_("date"))
     start_time = models.TimeField(_("start time"))
     # The validators check forms; the constraints in Meta check the database itself.
@@ -204,10 +204,10 @@ class Job(models.Model):
         Read from the district alone, never stored (job-places.md R3, D1): the same point for
         every job of a place, so a corrected centre moves them all.
         """
-        # Imported here: places.py imports District from this module.
+        # Imported here: places.py imports Place from this module.
         from apps.jobs.places import CENTRES
 
-        return CENTRES.get(self.district)
+        return CENTRES.get(self.place)
 
     @property
     def end_time(self):

@@ -16,7 +16,7 @@
     {# The district has a line of its own and is cut with "…" if it does not fit (the longest #}
     {# name has 52 characters), so every card has the same two lines; the full name is on the #}
     {# job page (#19), linked from the job type (job-detail.md D6). Spec D8. #}
-    <p class="truncate text-sm text-base-content/70">{{ job.get_district_display }}</p>
+    <p class="truncate text-sm text-base-content/70">{{ job.get_place_display }}</p>
     <p class="text-sm text-base-content/70">{{ job.date|date:"D j M" }} · {{ job.start_time|time:"H:i" }}–{{ job.end_time|time:"H:i" }}</p>
     <div>
       {# The whole phrase is translated: word order and form change with the number. #}

@@ -5,7 +5,7 @@ Spec: docs/specs/job-places.md (R1-R4, AC1-AC5, decisions D1, D5-D8).
 
 import pytest
 
-from apps.jobs.models import District, Job
+from apps.jobs.models import Job, Place
 from apps.jobs.places import CENTRES
 from tests.support.factories import make_employer, make_job
 
@@ -23,9 +23,9 @@ def test_every_city_district_has_a_centre():
     """Each of the 25 Munich districts has a centre, and nothing else has one.
 
     1. Read the keys of CENTRES
-    2. Expect: exactly the districts of District without "outside the city"
+    2. Expect: exactly the districts of Place without "outside the city"
     """
-    city = set(District) - {District.OUTSIDE_MUNICH}
+    city = set(Place) - {Place.OUTSIDE_MUNICH}
 
     assert set(CENTRES) == city
 
@@ -36,7 +36,7 @@ def test_outside_the_city_has_no_centre():
     1. Look up "outside the city" in CENTRES
     2. Expect: not there
     """
-    assert District.OUTSIDE_MUNICH not in CENTRES
+    assert Place.OUTSIDE_MUNICH not in CENTRES
 
 
 def test_centres_lie_inside_munich():
@@ -68,7 +68,7 @@ def test_map_point_is_the_district_centre():
     1. Make an unsaved job in Sendling
     2. Expect: map_point is 48.115 / 11.547, Sendling's centroid in OpenStreetMap
     """
-    job = Job(district=District.SENDLING)
+    job = Job(place=Place.SENDLING)
 
     assert job.map_point == (48.115, 11.547)
 
@@ -79,7 +79,7 @@ def test_map_point_outside_the_city_is_none():
     1. Make an unsaved job "outside the city"
     2. Expect: map_point is None
     """
-    job = Job(district=District.OUTSIDE_MUNICH)
+    job = Job(place=Place.OUTSIDE_MUNICH)
 
     assert job.map_point is None
 
@@ -92,14 +92,12 @@ def test_map_point_asks_no_query(django_assert_num_queries):
     2. Read map_point
     3. Expect: no query, Laim's centre
     """
-    job = Job.objects.get(
-        pk=make_job(make_employer("e@example.com"), district="laim").pk
-    )
+    job = Job.objects.get(pk=make_job(make_employer("e@example.com"), place="laim").pk)
 
     with django_assert_num_queries(0):
         point = job.map_point
 
-    assert point == CENTRES[District.LAIM]
+    assert point == CENTRES[Place.LAIM]
 
 
 # Fields (R4, AC5)

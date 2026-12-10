@@ -188,7 +188,7 @@ def test_worker_filters_the_jobs_and_opens_one_on_a_phone(page):
     job = make_job(
         employer,
         job_type="carrying",
-        district="sendling",
+        place="sendling",
         address="Lindwurmstraße 1",
         date=IN_3_DAYS,
     )
@@ -199,10 +199,10 @@ def test_worker_filters_the_jobs_and_opens_one_on_a_phone(page):
     make_job(
         employer,
         job_type="demolition",
-        district="sendling",
+        place="sendling",
         date=timezone.localdate() + datetime.timedelta(days=20),
     )
-    make_job(employer, job_type="carrying", district="schwabing_west", date=IN_3_DAYS)
+    make_job(employer, job_type="carrying", place="schwabing_west", date=IN_3_DAYS)
     worker = User.objects.create_user(
         email="ana@example.com",
         password=PASSWORD,
@@ -223,7 +223,7 @@ def test_worker_filters_the_jobs_and_opens_one_on_a_phone(page):
     page.get_by_label("District").select_option("sendling")
     page.get_by_role("button", name="Show").click()
 
-    expect(page).to_have_url(re.compile(r"[?&]district=sendling"))
+    expect(page).to_have_url(re.compile(r"[?&]place=sendling"))
     expect(main.get_by_text("1 open")).to_be_visible()
     cards = main.get_by_role("listitem")
     expect(cards).to_have_count(1)
@@ -260,6 +260,6 @@ def test_worker_filters_the_jobs_and_opens_one_on_a_phone(page):
     expect(main.get_by_text("You applied")).to_be_visible()
     assert_fits_the_screen(page)
 
-    page.goto("/?date=7&district=sendling")
+    page.goto("/?date=7&place=sendling")
     page.get_by_role("link", name="Reset filters").click()
     expect(main.get_by_text("3 open")).to_be_visible()

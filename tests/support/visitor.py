@@ -26,7 +26,7 @@ class Visitor:
 
     def get(self, name, *args, data=None, **extra):
         """GET the page of URL name `name`, e.g. get("job_detail", job.pk); `data` is the
-        query string, e.g. data={"district": "sendling"}."""
+        query string, e.g. data={"place": "sendling"}."""
         return self.client.get(reverse(name, args=args), data, **extra)
 
     def post(self, name, *args, data=None, **extra):

@@ -15,7 +15,7 @@ from django.forms import modelform_factory
 from django.utils import timezone
 
 from apps.accounts.models import Skill
-from apps.jobs.models import MINIMUM_WAGE, District, Job
+from apps.jobs.models import MINIMUM_WAGE, Job, Place
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(15)]
 
@@ -37,7 +37,7 @@ def make_job(employer, **fields):
         "description": "Tear down a garden shed.",
         "original_language": "de",
         "address": "Lindwurmstraße 1",
-        "district": "sendling",
+        "place": "sendling",
         "date": datetime.date(2026, 11, 3),
         "start_time": datetime.time(8, 0),
         "hours": 6,
@@ -54,10 +54,10 @@ def make_job(employer, **fields):
 def test_district_list():
     """The districts are the 25 Munich Stadtbezirke plus one entry outside the city.
 
-    1. Read the values of District
+    1. Read the values of Place
     2. Expect: the 25 Stadtbezirke in official order, then "outside_munich"
     """
-    assert District.values == [
+    assert Place.values == [
         "altstadt_lehel",
         "ludwigsvorstadt_isarvorstadt",
         "maxvorstadt",
@@ -169,9 +169,7 @@ def test_rate_equal_to_minimum_wage_is_accepted(employer):
     make_job(employer, hourly_rate=Decimal("13.90")).full_clean()
 
 
-@pytest.mark.parametrize(
-    "field", ["job_type", "district", "status", "original_language"]
-)
+@pytest.mark.parametrize("field", ["job_type", "place", "status", "original_language"])
 def test_unknown_choice_is_rejected(employer, field):
     """A value that is not in the field's list is rejected.
 

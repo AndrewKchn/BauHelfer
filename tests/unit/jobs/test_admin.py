@@ -33,7 +33,7 @@ def test_job_admin_list_columns():
 
     assert job_admin.list_display == (
         "__str__",
-        "district",
+        "place",
         "workers_needed",
         "hourly_rate",
         "status",
@@ -48,7 +48,7 @@ def test_job_admin_filters():
     """
     job_admin = admin.site.get_model_admin(Job)
 
-    assert job_admin.list_filter == ("status", "district", "job_type")
+    assert job_admin.list_filter == ("status", "place", "job_type")
 
 
 def photo_inline():

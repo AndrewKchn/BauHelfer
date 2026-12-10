@@ -271,17 +271,17 @@ def test_empty_list_says_there_are_no_jobs():
 
 
 def test_district_filter_shows_only_that_district(employer):
-    """?district=sendling keeps Sendling jobs, the drop-down shows it, the count follows.
+    """?place=sendling keeps Sendling jobs, the drop-down shows it, the count follows.
 
     1. Save a job in Sendling and a job in Laim
-    2. Open the home page with ?district=sendling
+    2. Open the home page with ?place=sendling
     3. Expect: only the Sendling job, "1 open", "Sendling" selected in the drop-down,
        a "Reset filters" link to the home page
     """
-    sendling = make_job(employer, district="sendling")
-    make_job(employer, district="laim")
+    sendling = make_job(employer, place="sendling")
+    make_job(employer, place="laim")
 
-    response = Visitor().get("home", data={"district": "sendling"})
+    response = Visitor().get("home", data={"place": "sendling"})
 
     assert jobs_on_page(response) == [sendling]
     assertContains(response, "1 open")
@@ -316,29 +316,29 @@ def test_empty_values_from_the_form_mean_all(employer):
     """What the browser sends with every drop-down on "all" filters nothing.
 
     1. Save two jobs
-    2. Open the home page with ?date=&job_type=&district= (the form sent unchanged)
+    2. Open the home page with ?date=&job_type=&place= (the form sent unchanged)
     3. Expect: both jobs, no "Reset filters"
     """
-    make_job(employer, district="sendling")
-    make_job(employer, district="laim")
+    make_job(employer, place="sendling")
+    make_job(employer, place="laim")
 
-    response = Visitor().get("home", data={"date": "", "job_type": "", "district": ""})
+    response = Visitor().get("home", data={"date": "", "job_type": "", "place": ""})
 
     assert len(jobs_on_page(response)) == 2
     assertNotContains(response, "Reset filters")
 
 
 def test_a_value_that_is_not_listed_is_ignored_without_an_error(employer):
-    """?district=moon shows the whole list and no error (R16).
+    """?place=moon shows the whole list and no error (R16).
 
     1. Save two jobs in different districts
-    2. Open the home page with ?district=moon
+    2. Open the home page with ?place=moon
     3. Expect: both jobs, no "Select a valid choice", no red border, no "Reset filters"
     """
-    make_job(employer, district="sendling")
-    make_job(employer, district="laim")
+    make_job(employer, place="sendling")
+    make_job(employer, place="laim")
 
-    response = Visitor().get("home", data={"district": "moon"})
+    response = Visitor().get("home", data={"place": "moon"})
 
     assert len(jobs_on_page(response)) == 2
     assertNotContains(response, "valid choice")
@@ -350,36 +350,36 @@ def test_page_links_keep_the_filter(employer):
     """With a filter on, "Next" keeps it, so page 2 shows the same district.
 
     1. Save 21 jobs in Sendling and 1 in Laim
-    2. Open the home page with ?district=sendling, then follow to page 2 with the same filter
-    3. Expect: 20 jobs on page 1, "21 open", the "Next" link has district=sendling and
+    2. Open the home page with ?place=sendling, then follow to page 2 with the same filter
+    3. Expect: 20 jobs on page 1, "21 open", the "Next" link has place=sendling and
        page=2; page 2 has the one remaining Sendling job
     """
     for _ in range(21):
-        make_job(employer, district="sendling")
-    make_job(employer, district="laim")
+        make_job(employer, place="sendling")
+    make_job(employer, place="laim")
 
-    first = Visitor().get("home", data={"district": "sendling"})
-    second = Visitor().get("home", data={"district": "sendling", "page": 2})
+    first = Visitor().get("home", data={"place": "sendling"})
+    second = Visitor().get("home", data={"place": "sendling", "page": 2})
 
     assert len(jobs_on_page(first)) == 20
     assertContains(first, "21 open")
     # {% querystring %} keeps the address's order and adds page=; & is escaped in HTML.
-    assertContains(first, 'href="?district=sendling&amp;page=2"')
+    assertContains(first, 'href="?place=sendling&amp;page=2"')
     assert len(jobs_on_page(second)) == 1
-    assert jobs_on_page(second)[0].district == "sendling"
+    assert jobs_on_page(second)[0].place == "sendling"
 
 
 def test_no_match_says_so_and_offers_a_reset(employer):
     """A filter that finds nothing has its own text and a way back (R18, R19).
 
     1. Save a job in Sendling
-    2. Open the home page with ?district=laim
+    2. Open the home page with ?place=laim
     3. Expect: "No jobs match these filters.", not "No open jobs right now.",
        and "Reset filters"
     """
-    make_job(employer, district="sendling")
+    make_job(employer, place="sendling")
 
-    response = Visitor().get("home", data={"district": "laim"})
+    response = Visitor().get("home", data={"place": "laim"})
 
     assertContains(response, "No jobs match these filters.")
     assertNotContains(response, "No open jobs right now.")
@@ -412,7 +412,7 @@ def test_filter_form_is_a_get_form_with_a_show_button():
 
     filters = re.search(r'<form method="get".*?</form>', response.text, re.DOTALL)
     assert filters, "no GET form on the page"
-    for name in ("date", "job_type", "district"):
+    for name in ("date", "job_type", "place"):
         assert f'<select name="{name}"' in filters.group(0)
     assert ">Show</button>" in filters.group(0)
     assert "csrfmiddlewaretoken" not in filters.group(0)

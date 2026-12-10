@@ -83,7 +83,7 @@ def test_save_built_screenshots(page):
         job_type="carrying",
         description="Carry 200 tiles to the third floor, no lift. Gloves provided.",
         address="Lindwurmstraße 125",
-        district="sendling",
+        place="sendling",
         date=today + 2 * DAY,
         workers_needed=3,
         hourly_rate="18.50",
@@ -96,14 +96,14 @@ def test_save_built_screenshots(page):
         employer,
         job_type="demolition",
         address="Belgradstraße 9",
-        district="schwabing_west",
+        place="schwabing_west",
         date=today + 3 * DAY,
     )
     make_job(
         employer,
         job_type="site_cleaning",
         address="Fürstenrieder Straße 50",
-        district="laim",
+        place="laim",
         date=today + 5 * DAY,
         hours=4,
     )
@@ -112,7 +112,7 @@ def test_save_built_screenshots(page):
     make_job(
         employer,
         job_type="painting",
-        district="laim",
+        place="laim",
         date=today + 6 * DAY,
         status="cancelled",
     )
@@ -196,7 +196,7 @@ def test_save_built_screenshots(page):
         employer,
         job_type="demolition",
         address="Kurfürstenstraße 12",
-        district="maxvorstadt",
+        place="maxvorstadt",
         date=today + 4 * DAY,
         status="filled",
     )
@@ -211,7 +211,7 @@ def test_save_built_screenshots(page):
         job=job, worker=ivan, workers_offered=2, message="We are a crew of two."
     )
     over = make_job(
-        employer, job_type="site_cleaning", district="laim", date=today - 2 * DAY
+        employer, job_type="site_cleaning", place="laim", date=today - 2 * DAY
     )
     Application.objects.create(job=over, worker=ivan)
 
