@@ -264,7 +264,8 @@ def test_job_form_groups_the_places():
 
     1. Read the choices of the job form's place field
     2. Expect: the empty choice; "Munich" with the 25 districts; "Around Munich" with the
-       44 towns; "Munich area (outside the city)" last, outside any group; label "Location"
+       44 towns; "Another place outside the city" last, outside any group (not "Munich
+       area", which reads like the towns' group, D11); label "Location"
     """
     field = JobForm().fields["place"]
     empty, (munich, districts), (around, towns), outside = field.choices
@@ -276,7 +277,7 @@ def test_job_form_groups_the_places():
     assert [value for value, _ in towns] == TOWN_VALUES
     assert (outside[0], str(outside[1])) == (
         "outside_munich",
-        "Munich area (outside the city)",
+        "Another place outside the city",
     )
     assert str(field.label) == "Location"
 

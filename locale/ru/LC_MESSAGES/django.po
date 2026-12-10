@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 00:21+0100\n"
+"POT-Creation-Date: 2026-12-11 00:34+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -459,6 +459,10 @@ msgstr "Мюнхен"
 #: apps/jobs/forms.py
 msgid "Around Munich"
 msgstr "Пригороды Мюнхена"
+
+#: apps/jobs/forms.py
+msgid "Another place outside the city"
+msgstr "Другое место за городом"
 
 #: apps/jobs/forms.py
 msgid "The date cannot be in the past."

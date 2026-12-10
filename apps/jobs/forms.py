@@ -93,7 +93,9 @@ class JobForm(forms.ModelForm):
                 _("Around Munich"),
                 [(place.value, place.label) for place in Place if place in TOWNS],
             ),
-            (OUTSIDE.value, OUTSIDE.label),
+            # Not "Munich area (outside the city)" here: next to "Around Munich" it reads like
+            # the towns' group. The job card keeps that label (D11).
+            (OUTSIDE.value, _("Another place outside the city")),
         ]
 
     def clean_date(self):
