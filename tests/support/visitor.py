@@ -55,3 +55,13 @@ class Visitor:
         if message is not None:
             data["message"] = message
         return self.post("job_apply", job.pk, data=data, **extra)
+
+    # reviews
+    def review(self, application, *, rating=None, tags=None, **extra):
+        """Send the review form: stars and tags, each only if given."""
+        data = {}
+        if rating is not None:
+            data["rating"] = rating
+        if tags is not None:
+            data["tags"] = tags
+        return self.post("review_create", application.pk, data=data, **extra)
