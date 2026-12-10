@@ -13,7 +13,7 @@ from django.utils import timezone
 
 from apps.accounts.models import Skill
 from apps.jobs.forms import JobFilterForm
-from apps.jobs.models import Job, Place
+from apps.jobs.models import Job
 from tests.support.factories import make_employer, make_job
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(18)]
@@ -60,7 +60,8 @@ def test_choices_start_with_all():
     """Each drop-down starts with "all" (an empty value), then the real values.
 
     1. Read the choices of the three fields
-    2. Expect: date "", "7", "30"; job type "" + every job type; district "" + every district
+    2. Expect: date "", "7", "30"; job type "" + every job type (the places: #41,
+       test_places.py)
     """
     form = JobFilterForm()
 
@@ -68,10 +69,6 @@ def test_choices_start_with_all():
     assert [value for value, _ in form.fields["job_type"].choices] == [
         "",
         *Skill.values,
-    ]
-    assert [value for value, _ in form.fields["place"].choices] == [
-        "",
-        *Place.values,
     ]
 
 

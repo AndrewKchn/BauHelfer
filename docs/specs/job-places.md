@@ -72,7 +72,7 @@ R6. `Place` gets 44 towns (D10) between the 25 districts and "Munich area (outsi
     the 29 municipalities of Landkreis München and 15 towns of the other Landkreise of the
     Munich region, in alphabetical order. A town's value is its name in lower case with
     umlauts and ß spelled out (`ottobrunn`, `graefelfing`, `unterschleissheim`), its label
-    the official name, not translated (like the districts).
+    its name in OpenStreetMap, not translated (like the districts).
 R7. `places.py`: `CENTRES` gets the 44 towns' centres, computed as in R2 from their
     OpenStreetMap boundaries (`admin_level=8`); `TOWNS` is the set of the 44 town values.
 R8. The job form's location list has three groups: "Munich" (the 25 districts, official

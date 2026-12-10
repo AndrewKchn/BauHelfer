@@ -15,7 +15,7 @@ from django.forms import modelform_factory
 from django.utils import timezone
 
 from apps.accounts.models import Skill
-from apps.jobs.models import MINIMUM_WAGE, Job, Place
+from apps.jobs.models import MINIMUM_WAGE, Job
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(15)]
 
@@ -49,42 +49,6 @@ def make_job(employer, **fields):
 
 
 # Choice lists and constants (R2, R3, D1)
-
-
-def test_district_list():
-    """The districts are the 25 Munich Stadtbezirke plus one entry outside the city.
-
-    1. Read the values of Place
-    2. Expect: the 25 Stadtbezirke in official order, then "outside_munich"
-    """
-    assert Place.values == [
-        "altstadt_lehel",
-        "ludwigsvorstadt_isarvorstadt",
-        "maxvorstadt",
-        "schwabing_west",
-        "au_haidhausen",
-        "sendling",
-        "sendling_westpark",
-        "schwanthalerhoehe",
-        "neuhausen_nymphenburg",
-        "moosach",
-        "milbertshofen_am_hart",
-        "schwabing_freimann",
-        "bogenhausen",
-        "berg_am_laim",
-        "trudering_riem",
-        "ramersdorf_perlach",
-        "obergiesing_fasangarten",
-        "untergiesing_harlaching",
-        "thalkirchen_obersendling_forstenried_fuerstenried_solln",
-        "hadern",
-        "pasing_obermenzing",
-        "aubing_lochhausen_langwied",
-        "allach_untermenzing",
-        "feldmoching_hasenbergl",
-        "laim",
-        "outside_munich",
-    ]
 
 
 def test_status_list():

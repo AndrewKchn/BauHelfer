@@ -90,7 +90,7 @@ def test_employer_posts_edits_and_cancels_a_job_on_a_phone(page):
     page.get_by_label("Job type").select_option(label="Carrying materials")
     page.get_by_label("Description").fill("Carry tiles to the third floor.")
     page.get_by_label("Address").fill("Leopoldstraße 50")
-    page.get_by_label("District").select_option(label="Schwabing-West")
+    page.get_by_label("Location").select_option(label="Schwabing-West")
     page.get_by_label("Date").fill(NEXT_WEEK.isoformat())
     page.get_by_label("Start time").fill("07:30")
     page.get_by_label("Hours").fill("4")
@@ -220,7 +220,7 @@ def test_worker_filters_the_jobs_and_opens_one_on_a_phone(page):
     assert_fits_the_screen(page)
 
     page.get_by_label("Date").select_option(label="Next 7 days")
-    page.get_by_label("District").select_option("sendling")
+    page.get_by_label("Location").select_option("sendling")
     page.get_by_role("button", name="Show").click()
 
     expect(page).to_have_url(re.compile(r"[?&]place=sendling"))
