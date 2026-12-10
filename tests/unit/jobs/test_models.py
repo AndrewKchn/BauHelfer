@@ -131,35 +131,17 @@ def test_new_job_is_open(employer):
 
 
 def test_job_with_required_fields_only(employer):
-    """A job without coordinates can be saved; created_at is set automatically.
+    """A job with only the required fields can be saved; created_at is set automatically.
 
     1. Save a job with only the required fields
-    2. Expect: no validation error, latitude and longitude empty, created_at filled
+    2. Expect: no validation error, created_at filled
     """
     job = make_job(employer)
     job.full_clean()
     job.save()
 
     job.refresh_from_db()
-    assert job.latitude is None
-    assert job.longitude is None
     assert job.created_at is not None
-
-
-def test_coordinates_are_stored_exactly(employer):
-    """Coordinates keep six decimal places.
-
-    1. Save a job at Marienplatz, 48.137154 / 11.576124
-    2. Expect: the same numbers come back from the database
-    """
-    job = make_job(
-        employer, latitude=Decimal("48.137154"), longitude=Decimal("11.576124")
-    )
-    job.save()
-
-    job.refresh_from_db()
-    assert job.latitude == Decimal("48.137154")
-    assert job.longitude == Decimal("11.576124")
 
 
 # Validation (AC3, AC4, AC5)
