@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 23:38+0100\n"
+"POT-Creation-Date: 2026-12-11 00:21+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -451,6 +451,14 @@ msgid ""
 msgstr ""
 "Kendi dilinizde yazın, en fazla 1000 karakter. İşçiler kendi dillerinde okur."
 
+#: apps/jobs/forms.py templates/base.html
+msgid "Munich"
+msgstr "Münih"
+
+#: apps/jobs/forms.py
+msgid "Around Munich"
+msgstr "Münih çevresindeki yerleşim yerleri"
+
 #: apps/jobs/forms.py
 msgid "The date cannot be in the past."
 msgstr "Tarih geçmişte olamaz."
@@ -485,12 +493,16 @@ msgid "Job type"
 msgstr "İş türü"
 
 #: apps/jobs/forms.py
-msgid "All districts"
-msgstr "Tüm semtler"
+msgid "All locations"
+msgstr "Tüm konumlar"
 
 #: apps/jobs/forms.py
-msgid "District"
-msgstr "Semt"
+msgid "Outside the city"
+msgstr "Şehir dışı"
+
+#: apps/jobs/forms.py
+msgid "Location"
+msgstr "Konum"
 
 #: apps/jobs/forms.py
 msgid "Photos"
@@ -557,8 +569,8 @@ msgid "address"
 msgstr "adres"
 
 #: apps/jobs/models.py
-msgid "district"
-msgstr "semt"
+msgid "location"
+msgstr "konum"
 
 #: apps/jobs/models.py
 msgid "date"
@@ -1013,10 +1025,6 @@ msgstr "Giriş yap"
 #: templates/registration/register.html
 msgid "Register"
 msgstr "Kayıt ol"
-
-#: templates/base.html
-msgid "Munich"
-msgstr "Münih"
 
 #: templates/base.html
 msgid ""
@@ -1831,6 +1839,15 @@ msgstr ""
 #: templates/reviews/review_form.html
 msgid "Publish review"
 msgstr "Değerlendirmeyi yayınla"
+
+#~ msgid "All districts"
+#~ msgstr "Tüm semtler"
+
+#~ msgid "District"
+#~ msgstr "Semt"
+
+#~ msgid "district"
+#~ msgstr "semt"
 
 #~ msgid "latitude"
 #~ msgstr "enlem"

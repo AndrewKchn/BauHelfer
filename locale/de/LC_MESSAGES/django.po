@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 23:38+0100\n"
+"POT-Creation-Date: 2026-12-11 00:21+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -454,6 +454,14 @@ msgstr ""
 "Schreiben Sie in Ihrer Sprache, bis zu 1000 Zeichen. Helfer lesen es in "
 "ihrer."
 
+#: apps/jobs/forms.py templates/base.html
+msgid "Munich"
+msgstr "München"
+
+#: apps/jobs/forms.py
+msgid "Around Munich"
+msgstr "Orte rund um München"
+
 #: apps/jobs/forms.py
 msgid "The date cannot be in the past."
 msgstr "Das Datum darf nicht in der Vergangenheit liegen."
@@ -488,12 +496,16 @@ msgid "Job type"
 msgstr "Art der Arbeit"
 
 #: apps/jobs/forms.py
-msgid "All districts"
-msgstr "Alle Stadtteile"
+msgid "All locations"
+msgstr "Alle Orte"
 
 #: apps/jobs/forms.py
-msgid "District"
-msgstr "Stadtteil"
+msgid "Outside the city"
+msgstr "Außerhalb der Stadt"
+
+#: apps/jobs/forms.py
+msgid "Location"
+msgstr "Ort"
 
 #: apps/jobs/forms.py
 msgid "Photos"
@@ -560,8 +572,8 @@ msgid "address"
 msgstr "Adresse"
 
 #: apps/jobs/models.py
-msgid "district"
-msgstr "Stadtteil"
+msgid "location"
+msgstr "Ort"
 
 #: apps/jobs/models.py
 msgid "date"
@@ -1018,10 +1030,6 @@ msgstr "Anmelden"
 #: templates/registration/register.html
 msgid "Register"
 msgstr "Registrieren"
-
-#: templates/base.html
-msgid "Munich"
-msgstr "München"
 
 #: templates/base.html
 msgid ""
@@ -1853,6 +1861,15 @@ msgstr ""
 #: templates/reviews/review_form.html
 msgid "Publish review"
 msgstr "Bewertung veröffentlichen"
+
+#~ msgid "All districts"
+#~ msgstr "Alle Stadtteile"
+
+#~ msgid "District"
+#~ msgstr "Stadtteil"
+
+#~ msgid "district"
+#~ msgstr "Stadtteil"
 
 #~ msgid "latitude"
 #~ msgstr "Breitengrad"

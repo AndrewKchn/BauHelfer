@@ -40,7 +40,11 @@ def minimum_wage_on(day):
 
 
 class Place(models.TextChoices):
-    """The 25 Munich Stadtbezirke in official order, plus one entry outside the city (#11)."""
+    """Where a job is: a Munich district, a town around Munich, or "outside the city".
+
+    The 25 Stadtbezirke in official order (#11), then 44 towns of the Munich region in
+    alphabetical order (#41, job-places.md R6, D10), then the entry for any other place.
+    """
 
     # Place names are proper names: the same in every language, so not translated.
     ALTSTADT_LEHEL = "altstadt_lehel", "Altstadt-Lehel"
@@ -77,6 +81,54 @@ class Place(models.TextChoices):
     ALLACH_UNTERMENZING = "allach_untermenzing", "Allach-Untermenzing"
     FELDMOCHING_HASENBERGL = "feldmoching_hasenbergl", "Feldmoching-Hasenbergl"
     LAIM = "laim", "Laim"
+    # Towns around Munich (#41): umlauts and ß spelled out in the value.
+    ASCHHEIM = "aschheim", "Aschheim"
+    AYING = "aying", "Aying"
+    BAIERBRUNN = "baierbrunn", "Baierbrunn"
+    BRUNNTHAL = "brunnthal", "Brunnthal"
+    DACHAU = "dachau", "Dachau"
+    EBERSBERG = "ebersberg", "Ebersberg"
+    ERDING = "erding", "Erding"
+    FELDKIRCHEN = "feldkirchen", "Feldkirchen"
+    FREISING = "freising", "Freising"
+    FUERSTENFELDBRUCK = "fuerstenfeldbruck", "Fürstenfeldbruck"
+    GARCHING_BEI_MUENCHEN = "garching_bei_muenchen", "Garching bei München"
+    GAUTING = "gauting", "Gauting"
+    GERMERING = "germering", "Germering"
+    GRAEFELFING = "graefelfing", "Gräfelfing"
+    GRASBRUNN = "grasbrunn", "Grasbrunn"
+    GRUENWALD = "gruenwald", "Grünwald"
+    HAAR = "haar", "Haar"
+    HOHENBRUNN = "hohenbrunn", "Hohenbrunn"
+    HOEHENKIRCHEN_SIEGERTSBRUNN = (
+        "hoehenkirchen_siegertsbrunn",
+        "Höhenkirchen-Siegertsbrunn",
+    )
+    ISMANING = "ismaning", "Ismaning"
+    KARLSFELD = "karlsfeld", "Karlsfeld"
+    KIRCHHEIM_BEI_MUENCHEN = "kirchheim_bei_muenchen", "Kirchheim bei München"
+    LANDSBERG_AM_LECH = "landsberg_am_lech", "Landsberg am Lech"
+    MOOSBURG = "moosburg", "Moosburg"
+    NEUBIBERG = "neubiberg", "Neubiberg"
+    NEUFAHRN_BEI_FREISING = "neufahrn_bei_freising", "Neufahrn bei Freising"
+    NEURIED = "neuried", "Neuried"
+    OBERHACHING = "oberhaching", "Oberhaching"
+    OBERSCHLEISSHEIM = "oberschleissheim", "Oberschleißheim"
+    OLCHING = "olching", "Olching"
+    OTTOBRUNN = "ottobrunn", "Ottobrunn"
+    PLANEGG = "planegg", "Planegg"
+    PUCHHEIM = "puchheim", "Puchheim"
+    PULLACH_IM_ISARTAL = "pullach_im_isartal", "Pullach im Isartal"
+    PUTZBRUNN = "putzbrunn", "Putzbrunn"
+    SAUERLACH = "sauerlach", "Sauerlach"
+    SCHAEFTLARN = "schaeftlarn", "Schäftlarn"
+    STARNBERG = "starnberg", "Starnberg"
+    STRASSLACH_DINGHARTING = "strasslach_dingharting", "Straßlach-Dingharting"
+    TAUFKIRCHEN = "taufkirchen", "Taufkirchen"
+    UNTERFOEHRING = "unterfoehring", "Unterföhring"
+    UNTERHACHING = "unterhaching", "Unterhaching"
+    UNTERSCHLEISSHEIM = "unterschleissheim", "Unterschleißheim"
+    VATERSTETTEN = "vaterstetten", "Vaterstetten"
     OUTSIDE_MUNICH = "outside_munich", _("Munich area (outside the city)")
 
 
@@ -142,7 +194,7 @@ class Job(models.Model):
         blank=True,
     )
     address = models.CharField(_("address"), max_length=200)
-    place = models.CharField(_("district"), max_length=60, choices=Place.choices)
+    place = models.CharField(_("location"), max_length=60, choices=Place.choices)
     date = models.DateField(_("date"))
     start_time = models.TimeField(_("start time"))
     # The validators check forms; the constraints in Meta check the database itself.
