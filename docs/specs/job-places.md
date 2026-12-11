@@ -1,6 +1,6 @@
 # Spec: Job places (#41)
 
-Status: iterations 1 and 2 **agreed** and built; iteration 3 **agreed**. I decided the questions below
+Status: **agreed**, all three iterations built. I decided the questions below
 on 2026-12-10 and 2026-12-11, before the tests of each iteration.
 
 ## Goal
@@ -270,6 +270,15 @@ D17. **The search runs on the server, through HTMX** (mine, 2026-12-11). I found
      combobox in JavaScript (~100 lines, folding in two languages, only E2E can test it);
      suggestions as buttons built in JavaScript (~50 lines). Costs: a request to the server
      per pause in typing; a new view and URL. Revisit when the search must work offline.
-D18. **`place_search` is for employers only** (Claude's default): only the job form uses it,
-     so it has the same mixins as the form. Its data are public; this only keeps the URL
-     from being one more open endpoint.
+D18. **`place_search` is for employers only** (Claude's default): only the job form uses it.
+     It has the form's role check, not its profile check: that one redirects with a
+     message, which makes no sense for a fragment HTMX puts under a field, and an employer
+     without a profile never reaches the form. Its data are public; the check only keeps
+     the URL from being one more open endpoint.
+D19. **A postcode leads to every place it lies in** (mine, 2026-12-11). 34 of about 160
+     postcodes cross a border (81369: Sendling-Westpark 69 %, Sendling 28 %; 80689: Laim,
+     Hadern, Pasing). I asked whether one postcode could give one place. Rejected: giving
+     each postcode only to the place with most of its area: an employer in the Hadern part
+     of 80689 would see only Laim, choose it, and the job would stand in the wrong district
+     without anyone noticing. Costs: two or three suggestions for such a postcode; the
+     employer chooses. Revisit when employers complain about too many suggestions.
