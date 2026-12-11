@@ -63,13 +63,14 @@ def test_a_postcode_shared_by_two_places_leads_to_both():
 # find_places (R13, AC15, AC16)
 
 
-def test_postcode_finds_its_places():
-    """The start of a postcode finds the places that have it.
+@pytest.mark.parametrize("query", ["8136", " 8136 "])
+def test_postcode_finds_its_places(query):
+    """The start of a postcode finds the places that have it, spaces around it ignored.
 
-    1. Search "8136"
+    1. Search "8136", then " 8136 " (a phone keyboard may add a space after a word)
     2. Expect: Sendling and Sendling-Westpark, in official order
     """
-    assert find_places("8136") == [Place.SENDLING, Place.SENDLING_WESTPARK]
+    assert find_places(query) == [Place.SENDLING, Place.SENDLING_WESTPARK]
 
 
 @pytest.mark.parametrize("query", ["Gräfelfing", "graefelfing", "GRAFELFING", "gräf"])

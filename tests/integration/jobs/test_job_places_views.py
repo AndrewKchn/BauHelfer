@@ -1,13 +1,17 @@
-"""Integration tests: jobs in towns around Munich, through the Django test client (#41).
+"""Integration tests: jobs in towns around Munich and the place search, through the
+Django test client (#41).
 
-Spec: docs/specs/job-places.md (R6-R10, AC11, AC12).
+Spec: docs/specs/job-places.md (R6-R10, R14-R17, AC11, AC12, AC17, AC18).
 """
 
+import re
+
 import pytest
+from django.urls import reverse
 from pytest_django.asserts import assertContains, assertNotContains
 
 from apps.jobs.models import Job
-from tests.support.factories import form_data, make_employer, make_job
+from tests.support.factories import form_data, make_employer, make_job, make_worker
 from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(41)]
@@ -60,3 +64,79 @@ def test_outside_filter_shows_towns_and_outside_not_districts(employer):
     assertContains(response, "Munich area (outside the city)")
     assertNotContains(response, ">Sendling</p>", html=False)
     assertContains(response, "2 open")
+
+
+# The place search (R14-R17, AC17, AC18)
+
+
+def suggestions(response):
+    """The values of the suggestion buttons, in their order."""
+    return re.findall(r'data-place="([^"]+)"', response.content.decode())
+
+
+def test_search_by_postcode_suggests_its_places_then_outside(employer):
+    """?q=8136 suggests Sendling and Sendling-Westpark, then "Another place outside the city".
+
+    1. As an employer, open place_search with q=8136
+    2. Expect: 200; the buttons Sendling, Sendling-Westpark, outside_munich in this order;
+       their postcodes next to the names; no "Nothing found"
+    """
+    response = Visitor(employer).get("place_search", data={"q": "8136"})
+
+    assert response.status_code == 200
+    assert suggestions(response) == ["sendling", "sendling_westpark", "outside_munich"]
+    assertContains(response, "81369 81371 81373")
+    assertContains(response, "Another place outside the city")
+    assertNotContains(response, "Nothing found")
+
+
+def test_search_without_result_says_so_and_offers_outside(employer):
+    """?q=xyz says "Nothing found" and still offers "Another place outside the city".
+
+    1. As an employer, open place_search with q=xyz
+    2. Expect: "Nothing found"; one button, outside_munich
+    """
+    response = Visitor(employer).get("place_search", data={"q": "xyz"})
+
+    assertContains(response, "Nothing found")
+    assert suggestions(response) == ["outside_munich"]
+
+
+def test_search_is_for_employers_only():
+    """A guest is sent to log in, a worker is refused (D18).
+
+    1. Open place_search as a guest, then as a worker
+    2. Expect: a redirect to the login page; 403
+    """
+    guest = Visitor().get("place_search", data={"q": "8136"})
+    worker = Visitor(make_worker()).get("place_search", data={"q": "8136"})
+
+    assert guest.status_code == 302
+    assert guest["Location"].startswith(reverse("login"))
+    assert worker.status_code == 403
+
+
+def test_job_form_has_the_search_field_and_the_plain_list(employer):
+    """The job form asks place_search through HTMX and keeps the plain list for no-JS.
+
+    1. As an employer, open the job form
+    2. Expect: a search field with hx-get to place_search; the plain <select name="place">
+    """
+    response = Visitor(employer).get("job_create")
+
+    assertContains(response, f'hx-get="{reverse("place_search")}"')
+    assertContains(response, 'placeholder="Postcode or place"')
+    assertContains(response, '<select name="place"')
+
+
+def test_edit_form_search_field_shows_the_jobs_place(employer):
+    """On the edit page the search field shows the job's place (R17).
+
+    1. Save a job in Ottobrunn, open its edit page
+    2. Expect: the search field holds "Ottobrunn"
+    """
+    job = make_job(employer, place="ottobrunn")
+
+    response = Visitor(employer).get("job_edit", job.pk)
+
+    assertContains(response, 'value="Ottobrunn"')
