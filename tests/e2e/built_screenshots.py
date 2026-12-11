@@ -19,6 +19,7 @@ from django.contrib.auth import get_user_model
 from django.core.files.base import ContentFile
 from django.utils import timezone
 from PIL import Image, ImageDraw
+from playwright.sync_api import expect
 
 from apps.accounts.models import EmployerProfile, WorkerProfile
 from apps.chat.models import Message
@@ -83,7 +84,7 @@ def test_save_built_screenshots(page):
         job_type="carrying",
         description="Carry 200 tiles to the third floor, no lift. Gloves provided.",
         address="Lindwurmstraße 125",
-        district="sendling",
+        place="sendling",
         date=today + 2 * DAY,
         workers_needed=3,
         hourly_rate="18.50",
@@ -96,14 +97,14 @@ def test_save_built_screenshots(page):
         employer,
         job_type="demolition",
         address="Belgradstraße 9",
-        district="schwabing_west",
+        place="schwabing_west",
         date=today + 3 * DAY,
     )
     make_job(
         employer,
         job_type="site_cleaning",
         address="Fürstenrieder Straße 50",
-        district="laim",
+        place="laim",
         date=today + 5 * DAY,
         hours=4,
     )
@@ -112,7 +113,7 @@ def test_save_built_screenshots(page):
     make_job(
         employer,
         job_type="painting",
-        district="laim",
+        place="laim",
         date=today + 6 * DAY,
         status="cancelled",
     )
@@ -196,7 +197,7 @@ def test_save_built_screenshots(page):
         employer,
         job_type="demolition",
         address="Kurfürstenstraße 12",
-        district="maxvorstadt",
+        place="maxvorstadt",
         date=today + 4 * DAY,
         status="filled",
     )
@@ -211,7 +212,7 @@ def test_save_built_screenshots(page):
         job=job, worker=ivan, workers_offered=2, message="We are a crew of two."
     )
     over = make_job(
-        employer, job_type="site_cleaning", district="laim", date=today - 2 * DAY
+        employer, job_type="site_cleaning", place="laim", date=today - 2 * DAY
     )
     Application.objects.create(job=over, worker=ivan)
 
@@ -298,7 +299,14 @@ def test_save_built_screenshots(page):
     page.context.clear_cookies()
     log_in(page, "max@example.com")
     shoot(page, f"/chat/{mehmet_application.pk}/", "chat")
-    shoot(page, "/jobs/new/", "post-a-job")
+    # With suggestions open: the place search of #41 is what replaced the mockup's "Found on
+    # the map" line.
+    page.goto("/jobs/new/")
+    page.get_by_label("Location").fill("8136")
+    # Three suggestions: Sendling, Sendling-Westpark, the outside entry (not the districts
+    # of the focus request).
+    expect(page.locator("#place-suggestions [data-place]")).to_have_count(3)
+    page.screenshot(path=str(OUT / "post-a-job.png"), full_page=True)
     shoot(page, "/jobs/mine/", "my-jobs")
     shoot(page, f"/jobs/{demolition.pk}/", "job-applications")
     shoot(page, f"/accounts/workers/{andrii.pk}/", "worker-profile")

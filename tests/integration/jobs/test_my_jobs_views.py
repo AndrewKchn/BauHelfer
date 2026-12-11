@@ -223,7 +223,7 @@ def test_card_shows_the_address_and_the_district(as_employer, employer):
     2. Open "My jobs"
     3. Expect: the address before the district
     """
-    make_job(employer, address="Belgradstraße 9", district="schwabing_west")
+    make_job(employer, address="Belgradstraße 9", place="schwabing_west")
 
     response = as_employer.get("my_jobs")
 

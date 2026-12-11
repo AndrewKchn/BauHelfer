@@ -22,7 +22,24 @@
     {% include "_form_field.html" with field=form.job_type %}
     {% include "_form_field.html" with field=form.description %}
     {% include "_form_field.html" with field=form.address %}
-    {% include "_form_field.html" with field=form.district %}
+    {# The location (#41, job-places.md R15-R17): the plain list works without JavaScript; #}
+    {# the script at the bottom swaps it for the search field, whose suggestions come from #}
+    {# place_search through HTMX and write the choice back into the list. #}
+    {# hx-sync replace: a new request cancels the one in flight, so the latest typing wins #}
+    {# (the focus request with an empty field could otherwise answer last, or block it). #}
+    <fieldset class="fieldset">
+      <label class="fieldset-legend" for="{{ form.place.id_for_label }}">{{ form.place.label }}</label>
+      <label class="select w-full{% if form.place.errors %} select-error{% endif %}">{{ form.place }}</label>
+      <div id="place-search" class="hidden">
+        <label class="input w-full{% if form.place.errors %} input-error{% endif %}">
+          <input type="search" id="place-search-input" name="q" autocomplete="off" placeholder="{% translate 'Postcode or place' %}" value="{{ form.place_label }}" aria-controls="place-suggestions" hx-get="{% url 'place_search' %}" hx-trigger="input changed delay:200ms, focus" hx-sync="this:replace" hx-target="#place-suggestions">
+        </label>
+        <div id="place-suggestions" aria-live="polite" class="mt-1 max-h-72 overflow-y-auto rounded-box border border-base-300 bg-base-100 empty:hidden"></div>
+      </div>
+      {% for error in form.place.errors %}
+        <p class="text-sm text-error">{{ error }}</p>
+      {% endfor %}
+    </fieldset>
     {# On a phone a third of the width is too narrow for a date and the browser's calendar #}
     {# icon, so the date takes the whole row there; from sm (640 px) all three share one. #}
     <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -45,6 +62,37 @@
   {% endif %}
   <a href="{% url 'my_jobs' %}" class="btn btn-ghost mt-2 w-full">{% translate "Back to my jobs" %}</a>
   <script>
+    // The place search (#41, job-places.md R15): show the search field instead of the plain
+    // list, and write a tapped suggestion back into the list, which the form sends.
+    (() => {
+      const select = document.getElementById("{{ form.place.id_for_label }}");
+      const search = document.getElementById("place-search");
+      const input = document.getElementById("place-search-input");
+      const list = document.getElementById("place-suggestions");
+      // Swapped here, not in the HTML: without JavaScript the plain list stays.
+      select.closest("label").classList.add("hidden");
+      search.classList.remove("hidden");
+      document.querySelector(`label[for="${select.id}"]`).htmlFor = input.id;
+      const choose = (button) => {
+        select.value = button.dataset.place;
+        input.value = button.dataset.label;
+        list.replaceChildren();
+        select.dispatchEvent(new Event("input", { bubbles: true }));  // "unsaved changes"
+      };
+      list.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-place]");
+        if (button) choose(button);
+      });
+      // Typed but not chosen: no silent old place; the form then asks for one.
+      input.addEventListener("input", () => { select.value = ""; });
+      input.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter") return;
+        event.preventDefault();  // Enter chooses the first suggestion, it does not send
+        const first = list.querySelector("[data-place]");
+        if (first) choose(first);
+      });
+    })();
+
     // Ask before leaving with unsaved changes in the job form (job-photos.md D11): on the
     // edit page, adding or deleting a photo reloads the page and would lose them silently.
     // On the edit page "Save changes" is off until a field changes (D22).

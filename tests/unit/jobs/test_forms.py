@@ -28,7 +28,7 @@ def form_data(**fields):
         "job_type": "demolition",
         "description": "Tear down a garden shed.",
         "address": "Lindwurmstraße 1",
-        "district": "sendling",
+        "place": "sendling",
         "date": days_from_today(7).isoformat(),
         "start_time": "08:00",
         "hours": "6",
@@ -62,19 +62,18 @@ def test_valid_form():
 
 
 def test_form_fields():
-    """The form asks for the job details only, not for owner, status, language or coordinates.
+    """The form asks for the job details only, not for owner, status or language.
 
     1. Open an empty job form
     2. Expect: the nine job fields in the order of the UI mockup; no employer, status,
-       original language, latitude, longitude
+       original language
     """
-    # The view sets the employer and the language, the model the status; geocoding (#41)
-    # the coordinates.
+    # The view sets the employer and the language, the model the status.
     assert list(JobForm().fields) == [
         "job_type",
         "description",
         "address",
-        "district",
+        "place",
         "date",
         "start_time",
         "hours",

@@ -39,7 +39,7 @@ def job(employer):
         description="Tear down a garden shed.",
         original_language="de",
         address="Lindwurmstraße 1",
-        district="sendling",
+        place="sendling",
         date=datetime.date(2026, 11, 3),
         start_time=datetime.time(8, 0),
         hours=6,

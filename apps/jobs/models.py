@@ -39,10 +39,14 @@ def minimum_wage_on(day):
     return wages[min(wages)]
 
 
-class District(models.TextChoices):
-    """The 25 Munich Stadtbezirke in official order, plus one entry outside the city (#11)."""
+class Place(models.TextChoices):
+    """Where a job is: a Munich district, a town around Munich, or "outside the city".
 
-    # District names are proper names: the same in every language, so not translated.
+    The 25 Stadtbezirke in official order (#11), then 44 towns of the Munich region in
+    alphabetical order (#41, job-places.md R6, D10), then the entry for any other place.
+    """
+
+    # Place names are proper names: the same in every language, so not translated.
     ALTSTADT_LEHEL = "altstadt_lehel", "Altstadt-Lehel"
     LUDWIGSVORSTADT_ISARVORSTADT = (
         "ludwigsvorstadt_isarvorstadt",
@@ -77,6 +81,54 @@ class District(models.TextChoices):
     ALLACH_UNTERMENZING = "allach_untermenzing", "Allach-Untermenzing"
     FELDMOCHING_HASENBERGL = "feldmoching_hasenbergl", "Feldmoching-Hasenbergl"
     LAIM = "laim", "Laim"
+    # Towns around Munich (#41): umlauts and ß spelled out in the value.
+    ASCHHEIM = "aschheim", "Aschheim"
+    AYING = "aying", "Aying"
+    BAIERBRUNN = "baierbrunn", "Baierbrunn"
+    BRUNNTHAL = "brunnthal", "Brunnthal"
+    DACHAU = "dachau", "Dachau"
+    EBERSBERG = "ebersberg", "Ebersberg"
+    ERDING = "erding", "Erding"
+    FELDKIRCHEN = "feldkirchen", "Feldkirchen"
+    FREISING = "freising", "Freising"
+    FUERSTENFELDBRUCK = "fuerstenfeldbruck", "Fürstenfeldbruck"
+    GARCHING_BEI_MUENCHEN = "garching_bei_muenchen", "Garching bei München"
+    GAUTING = "gauting", "Gauting"
+    GERMERING = "germering", "Germering"
+    GRAEFELFING = "graefelfing", "Gräfelfing"
+    GRASBRUNN = "grasbrunn", "Grasbrunn"
+    GRUENWALD = "gruenwald", "Grünwald"
+    HAAR = "haar", "Haar"
+    HOHENBRUNN = "hohenbrunn", "Hohenbrunn"
+    HOEHENKIRCHEN_SIEGERTSBRUNN = (
+        "hoehenkirchen_siegertsbrunn",
+        "Höhenkirchen-Siegertsbrunn",
+    )
+    ISMANING = "ismaning", "Ismaning"
+    KARLSFELD = "karlsfeld", "Karlsfeld"
+    KIRCHHEIM_BEI_MUENCHEN = "kirchheim_bei_muenchen", "Kirchheim bei München"
+    LANDSBERG_AM_LECH = "landsberg_am_lech", "Landsberg am Lech"
+    MOOSBURG = "moosburg", "Moosburg"
+    NEUBIBERG = "neubiberg", "Neubiberg"
+    NEUFAHRN_BEI_FREISING = "neufahrn_bei_freising", "Neufahrn bei Freising"
+    NEURIED = "neuried", "Neuried"
+    OBERHACHING = "oberhaching", "Oberhaching"
+    OBERSCHLEISSHEIM = "oberschleissheim", "Oberschleißheim"
+    OLCHING = "olching", "Olching"
+    OTTOBRUNN = "ottobrunn", "Ottobrunn"
+    PLANEGG = "planegg", "Planegg"
+    PUCHHEIM = "puchheim", "Puchheim"
+    PULLACH_IM_ISARTAL = "pullach_im_isartal", "Pullach im Isartal"
+    PUTZBRUNN = "putzbrunn", "Putzbrunn"
+    SAUERLACH = "sauerlach", "Sauerlach"
+    SCHAEFTLARN = "schaeftlarn", "Schäftlarn"
+    STARNBERG = "starnberg", "Starnberg"
+    STRASSLACH_DINGHARTING = "strasslach_dingharting", "Straßlach-Dingharting"
+    TAUFKIRCHEN = "taufkirchen", "Taufkirchen"
+    UNTERFOEHRING = "unterfoehring", "Unterföhring"
+    UNTERHACHING = "unterhaching", "Unterhaching"
+    UNTERSCHLEISSHEIM = "unterschleissheim", "Unterschleißheim"
+    VATERSTETTEN = "vaterstetten", "Vaterstetten"
     OUTSIDE_MUNICH = "outside_munich", _("Munich area (outside the city)")
 
 
@@ -142,14 +194,7 @@ class Job(models.Model):
         blank=True,
     )
     address = models.CharField(_("address"), max_length=200)
-    district = models.CharField(_("district"), max_length=60, choices=District.choices)
-    # 6 decimal places are about 10 cm; empty until geocoding (#41) fills them (spec D3).
-    latitude = models.DecimalField(
-        _("latitude"), max_digits=9, decimal_places=6, null=True, blank=True
-    )
-    longitude = models.DecimalField(
-        _("longitude"), max_digits=9, decimal_places=6, null=True, blank=True
-    )
+    place = models.CharField(_("location"), max_length=60, choices=Place.choices)
     date = models.DateField(_("date"))
     start_time = models.TimeField(_("start time"))
     # The validators check forms; the constraints in Meta check the database itself.
@@ -203,6 +248,18 @@ class Job(models.Model):
         # A time cannot be added to, a date and time can.
         start = datetime.combine(self.date, self.start_time)
         return start + timedelta(hours=self.hours)
+
+    @property
+    def map_point(self):
+        """(latitude, longitude) of the centre of the job's district, or None outside the city.
+
+        Read from the district alone, never stored (job-places.md R3, D1): the same point for
+        every job of a place, so a corrected centre moves them all.
+        """
+        # Imported here: places.py imports Place from this module.
+        from apps.jobs.places import CENTRES
+
+        return CENTRES.get(self.place)
 
     @property
     def end_time(self):

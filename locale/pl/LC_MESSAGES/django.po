@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 00:43+0100\n"
+"POT-Creation-Date: 2026-12-11 01:15+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -445,6 +445,10 @@ msgstr "wiadomość"
 msgid "messages"
 msgstr "wiadomości"
 
+#: apps/jobs/forms.py templates/jobs/_place_suggestions.html
+msgid "Another place outside the city"
+msgstr "Inna miejscowość poza miastem"
+
 #: apps/jobs/forms.py
 msgid "Hourly rate, €"
 msgstr "Stawka godzinowa, €"
@@ -455,6 +459,14 @@ msgid ""
 msgstr ""
 "Proszę pisać we własnym języku, do 1000 znaków. Pracownicy przeczytają to w "
 "swoim."
+
+#: apps/jobs/forms.py templates/base.html
+msgid "Munich"
+msgstr "Monachium"
+
+#: apps/jobs/forms.py
+msgid "Around Munich"
+msgstr "Miejscowości wokół Monachium"
 
 #: apps/jobs/forms.py
 msgid "The date cannot be in the past."
@@ -490,12 +502,16 @@ msgid "Job type"
 msgstr "Rodzaj pracy"
 
 #: apps/jobs/forms.py
-msgid "All districts"
-msgstr "Wszystkie dzielnice"
+msgid "All locations"
+msgstr "Wszystkie lokalizacje"
 
 #: apps/jobs/forms.py
-msgid "District"
-msgstr "Dzielnica"
+msgid "Outside the city"
+msgstr "Poza miastem"
+
+#: apps/jobs/forms.py
+msgid "Location"
+msgstr "Lokalizacja"
 
 #: apps/jobs/forms.py
 msgid "Photos"
@@ -564,16 +580,8 @@ msgid "address"
 msgstr "adres"
 
 #: apps/jobs/models.py
-msgid "district"
-msgstr "dzielnica"
-
-#: apps/jobs/models.py
-msgid "latitude"
-msgstr "szerokość geograficzna"
-
-#: apps/jobs/models.py
-msgid "longitude"
-msgstr "długość geograficzna"
+msgid "location"
+msgstr "lokalizacja"
 
 #: apps/jobs/models.py
 msgid "date"
@@ -1036,10 +1044,6 @@ msgid "Register"
 msgstr "Rejestracja"
 
 #: templates/base.html
-msgid "Munich"
-msgstr "Monachium"
-
-#: templates/base.html
 msgid ""
 "Student project with test data only. Please do not enter real personal data."
 msgstr ""
@@ -1436,6 +1440,10 @@ msgstr "Oceń pracowników"
 msgid "No photo"
 msgstr "Brak zdjęcia"
 
+#: templates/jobs/_place_suggestions.html
+msgid "Nothing found"
+msgstr "Nic nie znaleziono"
+
 #: templates/jobs/_translation_label.html
 msgid "Show original"
 msgstr "Pokaż oryginał"
@@ -1598,6 +1606,10 @@ msgstr "Edytuj zlecenie"
 #: templates/jobs/job_form.html
 msgid "Job details"
 msgstr "Szczegóły zlecenia"
+
+#: templates/jobs/job_form.html
+msgid "Postcode or place"
+msgstr "Kod pocztowy lub nazwa"
 
 #: templates/jobs/job_form.html
 msgid "You can add photos after you publish the job."
@@ -1884,6 +1896,21 @@ msgstr ""
 #: templates/reviews/review_form.html
 msgid "Publish review"
 msgstr "Opublikuj opinię"
+
+#~ msgid "All districts"
+#~ msgstr "Wszystkie dzielnice"
+
+#~ msgid "District"
+#~ msgstr "Dzielnica"
+
+#~ msgid "district"
+#~ msgstr "dzielnica"
+
+#~ msgid "latitude"
+#~ msgstr "szerokość geograficzna"
+
+#~ msgid "longitude"
+#~ msgstr "długość geograficzna"
 
 #~ msgid "Company"
 #~ msgstr "Firma"

@@ -34,6 +34,6 @@ class JobPhotoInline(admin.TabularInline):
 class JobAdmin(admin.ModelAdmin):
     """The job list, add, change and delete pages in /admin/ (#15), with photos (#64)."""
 
-    list_display = ("__str__", "district", "workers_needed", "hourly_rate", "status")
-    list_filter = ("status", "district", "job_type")
+    list_display = ("__str__", "place", "workers_needed", "hourly_rate", "status")
+    list_filter = ("status", "place", "job_type")
     inlines = (JobPhotoInline,)

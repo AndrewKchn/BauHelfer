@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 00:43+0100\n"
+"POT-Creation-Date: 2026-12-11 01:15+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -444,6 +444,10 @@ msgstr "mesaj"
 msgid "messages"
 msgstr "mesaje"
 
+#: apps/jobs/forms.py templates/jobs/_place_suggestions.html
+msgid "Another place outside the city"
+msgstr "Alt loc în afara orașului"
+
 #: apps/jobs/forms.py
 msgid "Hourly rate, €"
 msgstr "Tarif orar, €"
@@ -454,6 +458,14 @@ msgid ""
 msgstr ""
 "Scrieți în limba dumneavoastră, până la 1000 de caractere. Muncitorii citesc "
 "în limba lor."
+
+#: apps/jobs/forms.py templates/base.html
+msgid "Munich"
+msgstr "München"
+
+#: apps/jobs/forms.py
+msgid "Around Munich"
+msgstr "Localități din jurul Münchenului"
 
 #: apps/jobs/forms.py
 msgid "The date cannot be in the past."
@@ -489,12 +501,16 @@ msgid "Job type"
 msgstr "Tipul lucrării"
 
 #: apps/jobs/forms.py
-msgid "All districts"
-msgstr "Toate cartierele"
+msgid "All locations"
+msgstr "Toate locațiile"
 
 #: apps/jobs/forms.py
-msgid "District"
-msgstr "Cartier"
+msgid "Outside the city"
+msgstr "În afara orașului"
+
+#: apps/jobs/forms.py
+msgid "Location"
+msgstr "Locație"
 
 #: apps/jobs/forms.py
 msgid "Photos"
@@ -562,16 +578,8 @@ msgid "address"
 msgstr "adresă"
 
 #: apps/jobs/models.py
-msgid "district"
-msgstr "cartier"
-
-#: apps/jobs/models.py
-msgid "latitude"
-msgstr "latitudine"
-
-#: apps/jobs/models.py
-msgid "longitude"
-msgstr "longitudine"
+msgid "location"
+msgstr "locație"
 
 #: apps/jobs/models.py
 msgid "date"
@@ -1033,10 +1041,6 @@ msgid "Register"
 msgstr "Înregistrare"
 
 #: templates/base.html
-msgid "Munich"
-msgstr "München"
-
-#: templates/base.html
 msgid ""
 "Student project with test data only. Please do not enter real personal data."
 msgstr ""
@@ -1422,6 +1426,10 @@ msgstr "Evaluați muncitorii"
 msgid "No photo"
 msgstr "Fără fotografie"
 
+#: templates/jobs/_place_suggestions.html
+msgid "Nothing found"
+msgstr "Nu s-a găsit nimic"
+
 #: templates/jobs/_translation_label.html
 msgid "Show original"
 msgstr "Arată originalul"
@@ -1583,6 +1591,10 @@ msgstr "Editați lucrarea"
 #: templates/jobs/job_form.html
 msgid "Job details"
 msgstr "Detaliile lucrării"
+
+#: templates/jobs/job_form.html
+msgid "Postcode or place"
+msgstr "Cod poștal sau localitate"
 
 #: templates/jobs/job_form.html
 msgid "You can add photos after you publish the job."
@@ -1867,6 +1879,21 @@ msgstr ""
 #: templates/reviews/review_form.html
 msgid "Publish review"
 msgstr "Publicați recenzia"
+
+#~ msgid "All districts"
+#~ msgstr "Toate cartierele"
+
+#~ msgid "District"
+#~ msgstr "Cartier"
+
+#~ msgid "district"
+#~ msgstr "cartier"
+
+#~ msgid "latitude"
+#~ msgstr "latitudine"
+
+#~ msgid "longitude"
+#~ msgstr "longitudine"
 
 #~ msgid "Company"
 #~ msgstr "Firmă"

@@ -95,7 +95,9 @@ D3. **No district in the worker profile.** I asked what it would be used for: a
     This changes `docs/PLAN.md` (data model) in the M2 docs sync. Rejected: keeping it as an
     optional field. For the job (#15): the 25 Stadtbezirke plus one "outside Munich" entry
     (rejected: free text, postal code, a longer list with the surrounding Landkreise). Maps
-    (#41, #42) use the job's coordinates, not the district.
+    (#41, #42) use the job's coordinates, not the district. Changed by #41
+    (job-places.md D1–D3): the map uses the centre of the job's district or town, and towns
+    around Munich are added to the list.
 D4. **The profile is needed only to apply (#22).** Workers can browse jobs first. Rejected:
     middleware that forces the profile before any page, like the role in #10.
 D5. **Name required, phone optional.** Employers need to know who applied. The phone is

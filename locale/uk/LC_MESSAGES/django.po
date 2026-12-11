@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 00:43+0100\n"
+"POT-Creation-Date: 2026-12-11 01:15+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -444,6 +444,10 @@ msgstr "повідомлення"
 msgid "messages"
 msgstr "повідомлення"
 
+#: apps/jobs/forms.py templates/jobs/_place_suggestions.html
+msgid "Another place outside the city"
+msgstr "Інше місце за містом"
+
 #: apps/jobs/forms.py
 msgid "Hourly rate, €"
 msgstr "Погодинна ставка, €"
@@ -452,6 +456,14 @@ msgstr "Погодинна ставка, €"
 msgid ""
 "Write in your language, up to 1000 characters. Workers read it in theirs."
 msgstr "Пишіть своєю мовою, до 1000 символів. Робітники прочитають своєю."
+
+#: apps/jobs/forms.py templates/base.html
+msgid "Munich"
+msgstr "Мюнхен"
+
+#: apps/jobs/forms.py
+msgid "Around Munich"
+msgstr "Передмістя Мюнхена"
 
 #: apps/jobs/forms.py
 msgid "The date cannot be in the past."
@@ -487,12 +499,16 @@ msgid "Job type"
 msgstr "Вид роботи"
 
 #: apps/jobs/forms.py
-msgid "All districts"
-msgstr "Усі райони"
+msgid "All locations"
+msgstr "Усі райони та міста"
 
 #: apps/jobs/forms.py
-msgid "District"
-msgstr "Район"
+msgid "Outside the city"
+msgstr "За містом"
+
+#: apps/jobs/forms.py
+msgid "Location"
+msgstr "Місце"
 
 #: apps/jobs/forms.py
 msgid "Photos"
@@ -561,16 +577,8 @@ msgid "address"
 msgstr "адреса"
 
 #: apps/jobs/models.py
-msgid "district"
-msgstr "район"
-
-#: apps/jobs/models.py
-msgid "latitude"
-msgstr "широта"
-
-#: apps/jobs/models.py
-msgid "longitude"
-msgstr "довгота"
+msgid "location"
+msgstr "місце"
 
 #: apps/jobs/models.py
 msgid "date"
@@ -1033,10 +1041,6 @@ msgid "Register"
 msgstr "Реєстрація"
 
 #: templates/base.html
-msgid "Munich"
-msgstr "Мюнхен"
-
-#: templates/base.html
 msgid ""
 "Student project with test data only. Please do not enter real personal data."
 msgstr ""
@@ -1432,6 +1436,10 @@ msgstr "Оцінити робітників"
 msgid "No photo"
 msgstr "Немає фото"
 
+#: templates/jobs/_place_suggestions.html
+msgid "Nothing found"
+msgstr "Нічого не знайдено"
+
 #: templates/jobs/_translation_label.html
 msgid "Show original"
 msgstr "Показати оригінал"
@@ -1593,6 +1601,10 @@ msgstr "Змінити вакансію"
 #: templates/jobs/job_form.html
 msgid "Job details"
 msgstr "Деталі вакансії"
+
+#: templates/jobs/job_form.html
+msgid "Postcode or place"
+msgstr "Індекс або назва"
 
 #: templates/jobs/job_form.html
 msgid "You can add photos after you publish the job."
@@ -1880,6 +1892,21 @@ msgstr ""
 #: templates/reviews/review_form.html
 msgid "Publish review"
 msgstr "Опублікувати відгук"
+
+#~ msgid "All districts"
+#~ msgstr "Усі райони"
+
+#~ msgid "District"
+#~ msgstr "Район"
+
+#~ msgid "district"
+#~ msgstr "район"
+
+#~ msgid "latitude"
+#~ msgstr "широта"
+
+#~ msgid "longitude"
+#~ msgstr "довгота"
 
 #~ msgid "Company"
 #~ msgstr "Компанія"

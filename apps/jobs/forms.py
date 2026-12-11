@@ -16,12 +16,22 @@ from apps.accounts.models import Skill
 from .models import (
     MINIMUM_WAGE,
     Application,
-    District,
     Job,
     JobPhoto,
+    Place,
     minimum_wage_on,
 )
 from .photos import prepare_photo
+from .places import DISTRICT_CENTRES, TOWNS
+
+# The districts in official order: those with a district centre, read from Place.
+DISTRICT_CHOICES = [
+    (place.value, place.label) for place in Place if place in DISTRICT_CENTRES
+]
+OUTSIDE = Place.OUTSIDE_MUNICH
+# Not "Munich area (outside the city)" in the job form: next to "Around Munich" it reads like
+# the towns' group. The job card keeps that label (#41, job-places.md D11).
+OUTSIDE_IN_FORM = _("Another place outside the city")
 
 
 class JobForm(forms.ModelForm):
@@ -39,7 +49,7 @@ class JobForm(forms.ModelForm):
             "job_type",
             "description",
             "address",
-            "district",
+            "place",
             "date",
             "start_time",
             "hours",
@@ -77,6 +87,25 @@ class JobForm(forms.ModelForm):
         for name in ("hours", "workers_needed"):
             self.fields[name].widget.attrs.update(min=1, max=10)
         self.fields["hourly_rate"].widget.attrs["min"] = MINIMUM_WAGE
+        # 70 places in one list are hard to scan: two <optgroup> headings (#41, R8, D11).
+        # The first choice stays Django's empty "---------".
+        self.fields["place"].choices = [
+            self.fields["place"].choices[0],
+            (_("Munich"), DISTRICT_CHOICES),
+            (
+                _("Around Munich"),
+                [(place.value, place.label) for place in Place if place in TOWNS],
+            ),
+            (OUTSIDE.value, OUTSIDE_IN_FORM),
+        ]
+
+    @property
+    def place_label(self):
+        """The name the search field shows for the chosen place (R17), empty if none."""
+        value = self["place"].value()
+        if value == OUTSIDE:
+            return OUTSIDE_IN_FORM
+        return Place(value).label if value in Place.values else ""
 
     def clean_date(self):
         """A job cannot be posted for a day that is over (Munich time)."""
@@ -104,10 +133,10 @@ class JobForm(forms.ModelForm):
 
 
 class JobFilterForm(forms.Form):
-    """The filters above the job list: date, job type, district (#18, docs/specs/job-list.md).
+    """The filters above the job list: date, job type, location (#18, docs/specs/job-list.md).
 
     The one place where the filters live (spec D10): the view, and later the map (#42), only
-    call filter(). Read from the address (?district=sendling), so it saves nothing; an empty
+    call filter(). Read from the address (?place=sendling), so it saves nothing; an empty
     value means "all".
     """
 
@@ -128,24 +157,27 @@ class JobFilterForm(forms.Form):
         required=False,
         label=_("Job type"),
     )
-    district = forms.ChoiceField(
+    # The districts and one entry for everything outside the city, towns included: no town of
+    # its own, so a town as the value is not in the list and is ignored (#41, R9, D12).
+    place = forms.ChoiceField(
         choices=[
-            ("", _("All districts")),
-        ]
-        + District.choices,
+            ("", _("All locations")),
+            *DISTRICT_CHOICES,
+            (OUTSIDE.value, _("Outside the city")),
+        ],
         required=False,
-        label=_("District"),
+        label=_("Location"),
     )
 
     def filter(self, queryset):
         """The jobs of `queryset` that match the chosen filters, in the same order."""
-        # Not "if self.is_valid()": with ?district=moon the form is invalid, but
+        # Not "if self.is_valid()": with ?place=moon the form is invalid, but
         # cleaned_data still holds the fields that are valid, and those must still apply.
         # The value that is not in a list is simply missing there (spec R16).
         self.is_valid()
         date_filter = self.cleaned_data.get("date")
         job_type_filter = self.cleaned_data.get("job_type")
-        district_filter = self.cleaned_data.get("district")
+        place_filter = self.cleaned_data.get("place")
 
         # So a date here is "7" or "30", never another value (#21: the old else was dead).
         if date_filter:
@@ -157,8 +189,10 @@ class JobFilterForm(forms.Form):
         if job_type_filter:
             queryset = queryset.filter(job_type=job_type_filter)
 
-        if district_filter:
-            queryset = queryset.filter(district=district_filter)
+        if place_filter == OUTSIDE:
+            queryset = queryset.filter(place__in=[*TOWNS, OUTSIDE])
+        elif place_filter:
+            queryset = queryset.filter(place=place_filter)
 
         return queryset
 
@@ -170,7 +204,7 @@ class JobFilterForm(forms.Form):
             [
                 self.cleaned_data.get("date"),
                 self.cleaned_data.get("job_type"),
-                self.cleaned_data.get("district"),
+                self.cleaned_data.get("place"),
             ]
         )
 

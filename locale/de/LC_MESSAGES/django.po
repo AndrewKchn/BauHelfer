@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 00:43+0100\n"
+"POT-Creation-Date: 2026-12-11 01:15+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -443,6 +443,10 @@ msgstr "Nachricht"
 msgid "messages"
 msgstr "Nachrichten"
 
+#: apps/jobs/forms.py templates/jobs/_place_suggestions.html
+msgid "Another place outside the city"
+msgstr "Anderer Ort außerhalb der Stadt"
+
 #: apps/jobs/forms.py
 msgid "Hourly rate, €"
 msgstr "Stundenlohn, €"
@@ -453,6 +457,14 @@ msgid ""
 msgstr ""
 "Schreiben Sie in Ihrer Sprache, bis zu 1000 Zeichen. Helfer lesen es in "
 "ihrer."
+
+#: apps/jobs/forms.py templates/base.html
+msgid "Munich"
+msgstr "München"
+
+#: apps/jobs/forms.py
+msgid "Around Munich"
+msgstr "Orte rund um München"
 
 #: apps/jobs/forms.py
 msgid "The date cannot be in the past."
@@ -488,12 +500,16 @@ msgid "Job type"
 msgstr "Art der Arbeit"
 
 #: apps/jobs/forms.py
-msgid "All districts"
-msgstr "Alle Stadtteile"
+msgid "All locations"
+msgstr "Alle Orte"
 
 #: apps/jobs/forms.py
-msgid "District"
-msgstr "Stadtteil"
+msgid "Outside the city"
+msgstr "Außerhalb der Stadt"
+
+#: apps/jobs/forms.py
+msgid "Location"
+msgstr "Ort"
 
 #: apps/jobs/forms.py
 msgid "Photos"
@@ -560,16 +576,8 @@ msgid "address"
 msgstr "Adresse"
 
 #: apps/jobs/models.py
-msgid "district"
-msgstr "Stadtteil"
-
-#: apps/jobs/models.py
-msgid "latitude"
-msgstr "Breitengrad"
-
-#: apps/jobs/models.py
-msgid "longitude"
-msgstr "Längengrad"
+msgid "location"
+msgstr "Ort"
 
 #: apps/jobs/models.py
 msgid "date"
@@ -1028,10 +1036,6 @@ msgid "Register"
 msgstr "Registrieren"
 
 #: templates/base.html
-msgid "Munich"
-msgstr "München"
-
-#: templates/base.html
 msgid ""
 "Student project with test data only. Please do not enter real personal data."
 msgstr ""
@@ -1411,6 +1415,10 @@ msgstr "Helfer bewerten"
 msgid "No photo"
 msgstr "Kein Foto"
 
+#: templates/jobs/_place_suggestions.html
+msgid "Nothing found"
+msgstr "Nichts gefunden"
+
 #: templates/jobs/_translation_label.html
 msgid "Show original"
 msgstr "Original anzeigen"
@@ -1572,6 +1580,10 @@ msgstr "Job bearbeiten"
 #: templates/jobs/job_form.html
 msgid "Job details"
 msgstr "Details zum Job"
+
+#: templates/jobs/job_form.html
+msgid "Postcode or place"
+msgstr "PLZ oder Ort"
 
 #: templates/jobs/job_form.html
 msgid "You can add photos after you publish the job."
@@ -1861,6 +1873,21 @@ msgstr ""
 #: templates/reviews/review_form.html
 msgid "Publish review"
 msgstr "Bewertung veröffentlichen"
+
+#~ msgid "All districts"
+#~ msgstr "Alle Stadtteile"
+
+#~ msgid "District"
+#~ msgstr "Stadtteil"
+
+#~ msgid "district"
+#~ msgstr "Stadtteil"
+
+#~ msgid "latitude"
+#~ msgstr "Breitengrad"
+
+#~ msgid "longitude"
+#~ msgstr "Längengrad"
 
 #~ msgid "Company"
 #~ msgstr "Firma"

@@ -15,7 +15,7 @@ from django.forms import modelform_factory
 from django.utils import timezone
 
 from apps.accounts.models import Skill
-from apps.jobs.models import MINIMUM_WAGE, District, Job
+from apps.jobs.models import MINIMUM_WAGE, Job
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(15)]
 
@@ -37,7 +37,7 @@ def make_job(employer, **fields):
         "description": "Tear down a garden shed.",
         "original_language": "de",
         "address": "Lindwurmstraße 1",
-        "district": "sendling",
+        "place": "sendling",
         "date": datetime.date(2026, 11, 3),
         "start_time": datetime.time(8, 0),
         "hours": 6,
@@ -49,42 +49,6 @@ def make_job(employer, **fields):
 
 
 # Choice lists and constants (R2, R3, D1)
-
-
-def test_district_list():
-    """The districts are the 25 Munich Stadtbezirke plus one entry outside the city.
-
-    1. Read the values of District
-    2. Expect: the 25 Stadtbezirke in official order, then "outside_munich"
-    """
-    assert District.values == [
-        "altstadt_lehel",
-        "ludwigsvorstadt_isarvorstadt",
-        "maxvorstadt",
-        "schwabing_west",
-        "au_haidhausen",
-        "sendling",
-        "sendling_westpark",
-        "schwanthalerhoehe",
-        "neuhausen_nymphenburg",
-        "moosach",
-        "milbertshofen_am_hart",
-        "schwabing_freimann",
-        "bogenhausen",
-        "berg_am_laim",
-        "trudering_riem",
-        "ramersdorf_perlach",
-        "obergiesing_fasangarten",
-        "untergiesing_harlaching",
-        "thalkirchen_obersendling_forstenried_fuerstenried_solln",
-        "hadern",
-        "pasing_obermenzing",
-        "aubing_lochhausen_langwied",
-        "allach_untermenzing",
-        "feldmoching_hasenbergl",
-        "laim",
-        "outside_munich",
-    ]
 
 
 def test_status_list():
@@ -131,35 +95,17 @@ def test_new_job_is_open(employer):
 
 
 def test_job_with_required_fields_only(employer):
-    """A job without coordinates can be saved; created_at is set automatically.
+    """A job with only the required fields can be saved; created_at is set automatically.
 
     1. Save a job with only the required fields
-    2. Expect: no validation error, latitude and longitude empty, created_at filled
+    2. Expect: no validation error, created_at filled
     """
     job = make_job(employer)
     job.full_clean()
     job.save()
 
     job.refresh_from_db()
-    assert job.latitude is None
-    assert job.longitude is None
     assert job.created_at is not None
-
-
-def test_coordinates_are_stored_exactly(employer):
-    """Coordinates keep six decimal places.
-
-    1. Save a job at Marienplatz, 48.137154 / 11.576124
-    2. Expect: the same numbers come back from the database
-    """
-    job = make_job(
-        employer, latitude=Decimal("48.137154"), longitude=Decimal("11.576124")
-    )
-    job.save()
-
-    job.refresh_from_db()
-    assert job.latitude == Decimal("48.137154")
-    assert job.longitude == Decimal("11.576124")
 
 
 # Validation (AC3, AC4, AC5)
@@ -187,9 +133,7 @@ def test_rate_equal_to_minimum_wage_is_accepted(employer):
     make_job(employer, hourly_rate=Decimal("13.90")).full_clean()
 
 
-@pytest.mark.parametrize(
-    "field", ["job_type", "district", "status", "original_language"]
-)
+@pytest.mark.parametrize("field", ["job_type", "place", "status", "original_language"])
 def test_unknown_choice_is_rejected(employer, field):
     """A value that is not in the field's list is rejected.
 
