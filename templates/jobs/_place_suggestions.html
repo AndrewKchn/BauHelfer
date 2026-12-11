@@ -1,0 +1,18 @@
+{% load i18n %}
+{% comment %}
+  The answer of place_search (#41, job-places.md R14, R16): the suggestions under the job form's
+  search field. Buttons, so Tab and Enter work without own keyboard code; data-place and
+  data-label are read by the script in job_form.html, which writes the choice into the list.
+{% endcomment %}
+{% if not suggestions %}
+  <p class="px-3 py-2 text-sm text-base-content/70">{% translate "Nothing found" %}</p>
+{% endif %}
+{% for place, postcodes in suggestions %}
+  {# The name on its own line, the postcodes small below it: five postcodes next to a long #}
+  {# name do not fit 360 px. text-base: a <button> does not take the page's font size. #}
+  <button type="button" class="block w-full px-3 py-2 text-left text-base hover:bg-base-200 focus:bg-base-200" data-place="{{ place.value }}" data-label="{{ place.label }}">
+    <span class="block break-words">{{ place.label }}</span>
+    <span class="block text-sm text-base-content/60">{{ postcodes }}</span>
+  </button>
+{% endfor %}
+<button type="button" class="block w-full px-3 py-2 text-left text-base hover:bg-base-200 focus:bg-base-200" data-place="{{ outside.value }}" data-label="{% translate 'Another place outside the city' %}">{% translate "Another place outside the city" %}</button>

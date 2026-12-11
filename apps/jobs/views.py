@@ -15,7 +15,7 @@ from django.contrib import messages
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db.models import Count
 from django.http import Http404
-from django.shortcuts import redirect
+from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
@@ -37,13 +37,21 @@ from apps.reviews.models import NO_RATING, Review
 from apps.translations.services import detect_language, forget, translate
 
 from .forms import ApplicationForm, JobFilterForm, JobForm, JobPhotosForm
-from .models import Application, ApplicationStateError, Job, JobPhoto, JobStateError
+from .models import (
+    Application,
+    ApplicationStateError,
+    Job,
+    JobPhoto,
+    JobStateError,
+    Place,
+)
 from .notifications import (
     notify_cancelled,
     notify_decision,
     notify_new_application,
     notify_review_request,
 )
+from .places import POSTCODES, find_places
 from .shown_text import description_for, messages_for
 
 # "apps.jobs.views". Ids only, never an email or other personal data (#124).
@@ -101,6 +109,25 @@ class EmployerProfileRequiredMixin:
             )
             return redirect("employer_profile_edit")
         return super().dispatch(request, *args, **kwargs)
+
+
+class PlaceSearchView(EmployerRequiredMixin, View):
+    """The suggestions under the job form's search field, asked by HTMX (#41, R14, D17).
+
+    Answers ?q=8136 with an HTML fragment, not a page: one button per place found, then
+    "Another place outside the city". Only the role check of the job form (D18): an
+    employer without a profile never sees the form, so needs no redirect here.
+    """
+
+    def get(self, request):
+        """Render the places that match ?q= with their postcodes."""
+        places = find_places(request.GET.get("q", ""))
+        suggestions = [(place, " ".join(POSTCODES[place])) for place in places]
+        return render(
+            request,
+            "jobs/_place_suggestions.html",
+            {"suggestions": suggestions, "outside": Place.OUTSIDE_MUNICH},
+        )
 
 
 class JobCreateView(EmployerRequiredMixin, EmployerProfileRequiredMixin, CreateView):

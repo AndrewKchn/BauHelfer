@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 00:34+0100\n"
+"POT-Creation-Date: 2026-12-11 01:15+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -441,6 +441,10 @@ msgstr "mesaj"
 msgid "messages"
 msgstr "mesajlar"
 
+#: apps/jobs/forms.py templates/jobs/_place_suggestions.html
+msgid "Another place outside the city"
+msgstr "Şehir dışında başka bir yer"
+
 #: apps/jobs/forms.py
 msgid "Hourly rate, €"
 msgstr "Saatlik ücret, €"
@@ -458,10 +462,6 @@ msgstr "Münih"
 #: apps/jobs/forms.py
 msgid "Around Munich"
 msgstr "Münih çevresindeki yerleşim yerleri"
-
-#: apps/jobs/forms.py
-msgid "Another place outside the city"
-msgstr "Şehir dışında başka bir yer"
 
 #: apps/jobs/forms.py
 msgid "The date cannot be in the past."
@@ -1401,6 +1401,10 @@ msgstr "İşçileri değerlendir"
 msgid "No photo"
 msgstr "Fotoğraf yok"
 
+#: templates/jobs/_place_suggestions.html
+msgid "Nothing found"
+msgstr "Hiçbir şey bulunamadı"
+
 #: templates/jobs/_translation_label.html
 msgid "Show original"
 msgstr "Orijinali göster"
@@ -1559,6 +1563,10 @@ msgstr "İşi düzenle"
 #: templates/jobs/job_form.html
 msgid "Job details"
 msgstr "İş ayrıntıları"
+
+#: templates/jobs/job_form.html
+msgid "Postcode or place"
+msgstr "Posta kodu veya yer adı"
 
 #: templates/jobs/job_form.html
 msgid "You can add photos after you publish the job."

@@ -29,6 +29,9 @@ DISTRICT_CHOICES = [
     (place.value, place.label) for place in Place if place in DISTRICT_CENTRES
 ]
 OUTSIDE = Place.OUTSIDE_MUNICH
+# Not "Munich area (outside the city)" in the job form: next to "Around Munich" it reads like
+# the towns' group. The job card keeps that label (#41, job-places.md D11).
+OUTSIDE_IN_FORM = _("Another place outside the city")
 
 
 class JobForm(forms.ModelForm):
@@ -93,10 +96,16 @@ class JobForm(forms.ModelForm):
                 _("Around Munich"),
                 [(place.value, place.label) for place in Place if place in TOWNS],
             ),
-            # Not "Munich area (outside the city)" here: next to "Around Munich" it reads like
-            # the towns' group. The job card keeps that label (D11).
-            (OUTSIDE.value, _("Another place outside the city")),
+            (OUTSIDE.value, OUTSIDE_IN_FORM),
         ]
+
+    @property
+    def place_label(self):
+        """The name the search field shows for the chosen place (R17), empty if none."""
+        value = self["place"].value()
+        if value == OUTSIDE:
+            return OUTSIDE_IN_FORM
+        return Place(value).label if value in Place.values else ""
 
     def clean_date(self):
         """A job cannot be posted for a day that is over (Munich time)."""

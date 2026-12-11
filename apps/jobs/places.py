@@ -9,6 +9,10 @@ Stadtbezirke (`boundary=administrative`, `admin_level=9` inside München) and th
 centre is the centroid (centre of area) of its boundary, checked to lie inside it, rounded
 to 3 decimal places (about 100 m); computed once on 2026-12-10 (D6). To compute them again:
 fetch the boundaries with Overpass (`out geom;`) and take each polygon's centroid.
+
+The postcodes (iteration 3, R12): the postcode boundaries in OpenStreetMap
+(`boundary=postal_code`); a postcode belongs to a place when at least 10 % of its area lies
+in it, so one postcode can lead to two places. Computed once on 2026-12-11.
 """
 
 from apps.jobs.models import Place
@@ -93,3 +97,266 @@ TOWN_CENTRES = {
 CENTRES = DISTRICT_CENTRES | TOWN_CENTRES
 # The job list filter folds the towns into "outside the city" (R9, D12).
 TOWNS = frozenset(TOWN_CENTRES)
+
+
+# The postcodes of each district and town (R12), in the order of Place.
+POSTCODES = {
+    Place.ALTSTADT_LEHEL: (
+        "80331",
+        "80333",
+        "80538",
+        "80539",
+    ),
+    Place.LUDWIGSVORSTADT_ISARVORSTADT: (
+        "80335",
+        "80336",
+        "80337",
+        "80469",
+    ),
+    Place.MAXVORSTADT: (
+        "80333",
+        "80335",
+        "80539",
+        "80636",
+        "80797",
+        "80798",
+        "80799",
+    ),
+    Place.SCHWABING_WEST: (
+        "80796",
+        "80797",
+        "80798",
+        "80801",
+        "80803",
+        "80804",
+    ),
+    Place.AU_HAIDHAUSEN: (
+        "81541",
+        "81667",
+        "81669",
+        "81675",
+    ),
+    Place.SENDLING: (
+        "81369",
+        "81371",
+        "81373",
+    ),
+    Place.SENDLING_WESTPARK: (
+        "80686",
+        "81369",
+        "81373",
+        "81377",
+        "81379",
+    ),
+    Place.SCHWANTHALERHOEHE: ("80339",),
+    Place.NEUHAUSEN_NYMPHENBURG: (
+        "80634",
+        "80636",
+        "80637",
+        "80638",
+        "80639",
+        "80797",
+    ),
+    Place.MOOSACH: (
+        "80637",
+        "80992",
+        "80993",
+        "80997",
+    ),
+    Place.MILBERTSHOFEN_AM_HART: (
+        "80807",
+        "80809",
+        "80937",
+    ),
+    Place.SCHWABING_FREIMANN: (
+        "80538",
+        "80801",
+        "80802",
+        "80803",
+        "80804",
+        "80805",
+        "80807",
+        "80939",
+    ),
+    Place.BOGENHAUSEN: (
+        "81675",
+        "81677",
+        "81679",
+        "81925",
+        "81927",
+        "81929",
+    ),
+    Place.BERG_AM_LAIM: (
+        "81671",
+        "81673",
+        "81677",
+        "81825",
+    ),
+    Place.TRUDERING_RIEM: (
+        "81825",
+        "81827",
+        "81829",
+        "81929",
+    ),
+    Place.RAMERSDORF_PERLACH: (
+        "81539",
+        "81541",
+        "81549",
+        "81669",
+        "81671",
+        "81735",
+        "81737",
+        "81739",
+    ),
+    Place.OBERGIESING_FASANGARTEN: (
+        "81539",
+        "81541",
+        "81549",
+    ),
+    Place.UNTERGIESING_HARLACHING: (
+        "81543",
+        "81545",
+        "81547",
+    ),
+    Place.THALKIRCHEN_OBERSENDLING_FORSTENRIED_FUERSTENRIED_SOLLN: (
+        "81379",
+        "81475",
+        "81476",
+        "81477",
+        "81479",
+    ),
+    Place.HADERN: (
+        "80689",
+        "81375",
+        "81377",
+    ),
+    Place.PASING_OBERMENZING: (
+        "80687",
+        "80689",
+        "81241",
+        "81243",
+        "81245",
+        "81247",
+    ),
+    Place.AUBING_LOCHHAUSEN_LANGWIED: (
+        "81243",
+        "81245",
+        "81248",
+        "81249",
+    ),
+    Place.ALLACH_UNTERMENZING: (
+        "80997",
+        "80999",
+        "81247",
+    ),
+    Place.FELDMOCHING_HASENBERGL: (
+        "80933",
+        "80935",
+        "80995",
+    ),
+    Place.LAIM: (
+        "80686",
+        "80687",
+        "80689",
+    ),
+    Place.ASCHHEIM: ("85609",),
+    Place.AYING: ("85653",),
+    Place.BAIERBRUNN: ("82065",),
+    Place.BRUNNTHAL: ("85649",),
+    Place.DACHAU: ("85221",),
+    Place.EBERSBERG: ("85560",),
+    Place.ERDING: ("85435",),
+    Place.FELDKIRCHEN: ("85622",),
+    Place.FREISING: (
+        "85354",
+        "85356",
+    ),
+    Place.FUERSTENFELDBRUCK: ("82256",),
+    Place.GARCHING_BEI_MUENCHEN: ("85748",),
+    Place.GAUTING: ("82131",),
+    Place.GERMERING: ("82110",),
+    Place.GRAEFELFING: ("82166",),
+    Place.GRASBRUNN: ("85630",),
+    Place.GRUENWALD: ("82031",),
+    Place.HAAR: ("85540",),
+    Place.HOHENBRUNN: (
+        "85521",
+        "85662",
+    ),
+    Place.HOEHENKIRCHEN_SIEGERTSBRUNN: ("85635",),
+    Place.ISMANING: ("85737",),
+    Place.KARLSFELD: ("85757",),
+    Place.KIRCHHEIM_BEI_MUENCHEN: ("85551",),
+    Place.LANDSBERG_AM_LECH: ("86899",),
+    Place.MOOSBURG: ("85368",),
+    Place.NEUBIBERG: ("85579",),
+    Place.NEUFAHRN_BEI_FREISING: (
+        "85375",
+        "85376",
+    ),
+    Place.NEURIED: ("82061",),
+    Place.OBERHACHING: ("82041",),
+    Place.OBERSCHLEISSHEIM: ("85764",),
+    Place.OLCHING: ("82140",),
+    Place.OTTOBRUNN: ("85521",),
+    Place.PLANEGG: ("82152",),
+    Place.PUCHHEIM: ("82178",),
+    Place.PULLACH_IM_ISARTAL: ("82049",),
+    Place.PUTZBRUNN: ("85640",),
+    Place.SAUERLACH: ("82054",),
+    Place.SCHAEFTLARN: (
+        "82067",
+        "82069",
+    ),
+    Place.STARNBERG: ("82319",),
+    Place.STRASSLACH_DINGHARTING: ("82064",),
+    Place.TAUFKIRCHEN: ("82024",),
+    Place.UNTERFOEHRING: ("85774",),
+    Place.UNTERHACHING: ("82008",),
+    Place.UNTERSCHLEISSHEIM: ("85716",),
+    Place.VATERSTETTEN: (
+        "85591",
+        "85598",
+        "85599",
+        "85622",
+        "85646",
+    ),
+}
+
+# Folded alike on both sides of a search (R13, D4): "Gräfelfing", "Graefelfing" and
+# "grafelfing" all become "grafelfing". The spelled-out forms first, so "ae" is not read as
+# "a" + "e" after "ä" became "a".
+FOLDS = (
+    ("ae", "a"),
+    ("oe", "o"),
+    ("ue", "u"),
+    ("ä", "a"),
+    ("ö", "o"),
+    ("ü", "u"),
+    ("ß", "ss"),
+)
+
+
+def fold(text):
+    """`text` in lower case with umlauts and their spelled-out forms made the same."""
+    text = text.lower()
+    for written, folded in FOLDS:
+        text = text.replace(written, folded)
+    return text
+
+
+def find_places(query):
+    """The places a search for `query` suggests, districts first, then towns (R13).
+
+    A query shorter than 2 characters gives the 25 districts. A place is found when its name
+    or one of its postcodes contains the query, folded alike. "Outside the city" is never
+    found: the suggestions always add it at the end themselves (R14).
+    """
+    query = fold(query.strip())
+    if len(query) < 2:
+        return list(DISTRICT_CENTRES)
+    return [
+        place
+        for place in POSTCODES  # the order of Place: districts, then towns
+        if query in fold(place.label) or any(query in code for code in POSTCODES[place])
+    ]

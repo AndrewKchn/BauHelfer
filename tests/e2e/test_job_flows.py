@@ -90,7 +90,9 @@ def test_employer_posts_edits_and_cancels_a_job_on_a_phone(page):
     page.get_by_label("Job type").select_option(label="Carrying materials")
     page.get_by_label("Description").fill("Carry tiles to the third floor.")
     page.get_by_label("Address").fill("Leopoldstraße 50")
-    page.get_by_label("Location").select_option(label="Schwabing-West")
+    # The search field of #41 (job-places.md R15): type, then tap the suggestion.
+    page.get_by_label("Location").fill("Schwabing-W")
+    page.get_by_role("button", name="Schwabing-West").click()
     page.get_by_label("Date").fill(NEXT_WEEK.isoformat())
     page.get_by_label("Start time").fill("07:30")
     page.get_by_label("Hours").fill("4")

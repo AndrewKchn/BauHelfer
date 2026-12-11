@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 00:34+0100\n"
+"POT-Creation-Date: 2026-12-11 01:15+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -443,6 +443,10 @@ msgstr "сообщение"
 msgid "messages"
 msgstr "сообщения"
 
+#: apps/jobs/forms.py templates/jobs/_place_suggestions.html
+msgid "Another place outside the city"
+msgstr "Другое место за городом"
+
 #: apps/jobs/forms.py
 msgid "Hourly rate, €"
 msgstr "Ставка в час, €"
@@ -459,10 +463,6 @@ msgstr "Мюнхен"
 #: apps/jobs/forms.py
 msgid "Around Munich"
 msgstr "Пригороды Мюнхена"
-
-#: apps/jobs/forms.py
-msgid "Another place outside the city"
-msgstr "Другое место за городом"
 
 #: apps/jobs/forms.py
 msgid "The date cannot be in the past."
@@ -1434,6 +1434,10 @@ msgstr "Оценить рабочих"
 msgid "No photo"
 msgstr "Нет фото"
 
+#: templates/jobs/_place_suggestions.html
+msgid "Nothing found"
+msgstr "Ничего не найдено"
+
 #: templates/jobs/_translation_label.html
 msgid "Show original"
 msgstr "Показать оригинал"
@@ -1596,6 +1600,10 @@ msgstr "Изменить вакансию"
 #: templates/jobs/job_form.html
 msgid "Job details"
 msgstr "Детали вакансии"
+
+#: templates/jobs/job_form.html
+msgid "Postcode or place"
+msgstr "Индекс или название"
 
 #: templates/jobs/job_form.html
 msgid "You can add photos after you publish the job."

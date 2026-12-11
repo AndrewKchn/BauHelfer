@@ -7,6 +7,8 @@ from . import views
 urlpatterns = [
     path("new/", views.JobCreateView.as_view(), name="job_create"),
     path("mine/", views.MyJobsView.as_view(), name="my_jobs"),
+    # The job form's place search, asked by HTMX (#41).
+    path("places/", views.PlaceSearchView.as_view(), name="place_search"),
     # The worker's own applications (#26).
     path(
         "applications/",
