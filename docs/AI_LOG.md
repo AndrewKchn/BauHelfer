@@ -3635,3 +3635,29 @@ files were reverted and converted again. Two login tests with `reverse('login')`
 quotes slipped through and were fixed by hand. An interrupted mutation run left a template
 broken; Claude found its backup and restored it. The PR description first said 72 files and
 ~400 lines; checked against the diff, it was 54 and 385.
+
+## 2026-12-11 · #41 Job places: district and town centres, search by postcode
+
+**Task:** I asked to discuss #41 "Geocode job address (Nominatim)"; it became job places with
+fixed centres, towns around Munich and a search by postcode or name, in three iterations.
+
+**My decisions:** I asked what the coordinates are for and, as a district is only a few km
+across, chose the district's centre instead of geocoding the address. Combining postcode and
+district in one searchable field was my idea. I saved towns as the job's place, against
+Claude's recommendation to keep them as "outside the city": I wanted a worker to see the
+distance outside the city too, and that needs a marker, which "outside the city" does not
+have. I chose Landkreis München plus the main towns of the Munich region. I questioned keeping
+the centres in code ("is it hardcode?") and accepted it after the cost of a table was shown;
+`District` became `Place`. I chose one search field over a list with result buttons, then
+found ~100 lines of JavaScript too much for one field and moved the search to the server with
+HTMX. I did not take Claude's recommendation of an E2E test in this ticket and added the M7
+test ticket #179 instead: E2E tests belong in a milestone's test ticket by our flow; I do not
+remember why M7 had none. I kept a postcode leading to every place it lies in.
+
+**What went wrong:** The first plan, hiding options inside a `<select>`, does not work on an
+iPhone; Claude saw it before any code. The rename script missed the field definitions, so
+Django did not start; ruff sorted the import of a not-yet-written module as third-party; an
+old E2E test broke because the list became hidden; a mutation showed `strip()` untested. The
+built screenshot showed the district list under "8136": htmx dropped the typed query while
+the focus request was in flight, fixed with `hx-sync="this:replace"`. The "every postcode"
+item had no test until one was added after CI.
