@@ -63,6 +63,19 @@ def test_a_postcode_shared_by_two_places_leads_to_both():
 # find_places (R13, AC15, AC16)
 
 
+def test_every_postcode_finds_its_place():
+    """Searching any postcode of a place suggests that place ("Done when" of #41).
+
+    1. For every place and every postcode of it, search the postcode
+    2. Expect: the place is among the results, 162 pairs in all
+    """
+    pairs = [(place, code) for place, codes in POSTCODES.items() for code in codes]
+
+    for place, code in pairs:
+        assert place in find_places(code), (place, code)
+    assert len(pairs) == 162
+
+
 @pytest.mark.parametrize("query", ["8136", " 8136 "])
 def test_postcode_finds_its_places(query):
     """The start of a postcode finds the places that have it, spaces around it ignored.
