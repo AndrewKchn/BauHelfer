@@ -120,12 +120,15 @@ def test_job_form_has_the_search_field_and_the_plain_list(employer):
     """The job form asks place_search through HTMX and keeps the plain list for no-JS.
 
     1. As an employer, open the job form
-    2. Expect: a search field with hx-get to place_search; the plain <select name="place">
+    2. Expect: a search field with hx-get to place_search, whose newest request replaces the
+       one in flight; the plain <select name="place">
     """
     response = Visitor(employer).get("job_create")
 
     assertContains(response, f'hx-get="{reverse("place_search")}"')
     assertContains(response, 'placeholder="Postcode or place"')
+    # The latest typing wins over the focus request (found on the built screenshot).
+    assertContains(response, 'hx-sync="this:replace"')
     assertContains(response, '<select name="place"')
 
 

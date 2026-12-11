@@ -25,12 +25,14 @@
     {# The location (#41, job-places.md R15-R17): the plain list works without JavaScript; #}
     {# the script at the bottom swaps it for the search field, whose suggestions come from #}
     {# place_search through HTMX and write the choice back into the list. #}
+    {# hx-sync replace: a new request cancels the one in flight, so the latest typing wins #}
+    {# (the focus request with an empty field could otherwise answer last, or block it). #}
     <fieldset class="fieldset">
       <label class="fieldset-legend" for="{{ form.place.id_for_label }}">{{ form.place.label }}</label>
       <label class="select w-full{% if form.place.errors %} select-error{% endif %}">{{ form.place }}</label>
       <div id="place-search" class="hidden">
         <label class="input w-full{% if form.place.errors %} input-error{% endif %}">
-          <input type="search" id="place-search-input" name="q" autocomplete="off" placeholder="{% translate 'Postcode or place' %}" value="{{ form.place_label }}" aria-controls="place-suggestions" hx-get="{% url 'place_search' %}" hx-trigger="input changed delay:200ms, focus" hx-target="#place-suggestions">
+          <input type="search" id="place-search-input" name="q" autocomplete="off" placeholder="{% translate 'Postcode or place' %}" value="{{ form.place_label }}" aria-controls="place-suggestions" hx-get="{% url 'place_search' %}" hx-trigger="input changed delay:200ms, focus" hx-sync="this:replace" hx-target="#place-suggestions">
         </label>
         <div id="place-suggestions" aria-live="polite" class="mt-1 max-h-72 overflow-y-auto rounded-box border border-base-300 bg-base-100 empty:hidden"></div>
       </div>
