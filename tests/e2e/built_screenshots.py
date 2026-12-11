@@ -19,6 +19,7 @@ from django.contrib.auth import get_user_model
 from django.core.files.base import ContentFile
 from django.utils import timezone
 from PIL import Image, ImageDraw
+from playwright.sync_api import expect
 
 from apps.accounts.models import EmployerProfile, WorkerProfile
 from apps.chat.models import Message
@@ -298,7 +299,14 @@ def test_save_built_screenshots(page):
     page.context.clear_cookies()
     log_in(page, "max@example.com")
     shoot(page, f"/chat/{mehmet_application.pk}/", "chat")
-    shoot(page, "/jobs/new/", "post-a-job")
+    # With suggestions open: the place search of #41 is what replaced the mockup's "Found on
+    # the map" line.
+    page.goto("/jobs/new/")
+    page.get_by_label("Location").fill("8136")
+    # Three suggestions: Sendling, Sendling-Westpark, the outside entry (not the districts
+    # of the focus request).
+    expect(page.locator("#place-suggestions [data-place]")).to_have_count(3)
+    page.screenshot(path=str(OUT / "post-a-job.png"), full_page=True)
     shoot(page, "/jobs/mine/", "my-jobs")
     shoot(page, f"/jobs/{demolition.pk}/", "job-applications")
     shoot(page, f"/accounts/workers/{andrii.pk}/", "worker-profile")
