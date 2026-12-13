@@ -1,7 +1,8 @@
-"""Unit tests: the Job admin configuration (#15) and its photos (#64).
+"""Unit tests: the Job admin configuration (#15), its photos (#64) and employers (#45).
 
-Spec: docs/specs/job.md (R5); docs/specs/job-photos.md (R10, AC11, D9). The admin pages
-themselves are Django's; integration tests for job pages come with #16 (D6).
+Spec: docs/specs/job.md (R5); docs/specs/job-photos.md (R10, AC11, D9);
+docs/specs/moderation.md (D28). The admin pages themselves are Django's; integration tests
+for job pages come with #16 (D6).
 """
 
 import pytest
@@ -23,16 +24,19 @@ def test_job_is_registered_in_admin():
     assert admin.site.is_registered(Job)
 
 
+@pytest.mark.story(45)
 def test_job_admin_list_columns():
-    """The admin job list shows the main facts of each job.
+    """The admin job list shows the main facts of each job and who posted it.
 
     1. Read list_display of the Job admin
-    2. Expect: the job (type and date), district, workers, rate and status
+    2. Expect: the job (type and date), the employer (#45, D28), district, workers, rate
+       and status
     """
     job_admin = admin.site.get_model_admin(Job)
 
     assert job_admin.list_display == (
         "__str__",
+        "employer",
         "place",
         "workers_needed",
         "hourly_rate",
