@@ -3661,3 +3661,30 @@ old E2E test broke because the list became hidden; a mutation showed `strip()` u
 built screenshot showed the district list under "8136": htmx dropped the typed query while
 the focus request was in flight, fixed with `hx-sync="this:replace"`. The "every postcode"
 item had no test until one was added after CI.
+
+## 2026-12-13 · #42 Job map with Leaflet + "near me" filter
+
+**Task:** I asked to do #42: a map of the jobs and a "near me" filter; it grew into three
+iterations: "Near me" in the filters, a radius around a chosen place, the map at /jobs/map/.
+
+**My decisions:** I chose to compute "near me" on the server, with the point rounded to ~1 km
+in the URL: the logic stays in Python, checked by unit and integration tests, as with the
+place search of #41 (`job-places.md` D17). I chose a separate map page with List / Map tabs:
+above the list there is little room already, and the filters take too much of it. I chose
+one marker per place with its number of jobs: a job's point is its place's centre, so that
+is what the map shows. In my manual check the laptop located me in another city, and the
+list was empty; I asked whether a phone would also get a wrong point, and proposed a radius
+around a district or postcode chosen in the filter instead, because the logic (the place
+centres and the search of #41) was already there. I added the Ottobrunn demo job, the
+candidate from #41. I decided to check "Near me" on a phone on Render after the merge, since
+the browser gives the location only over HTTPS. The other defaults (radii, distance to the
+place's centre, Near me wins over a place, one shared search script) I accepted.
+
+**What went wrong:** The first code imported `RegexValidator` from `django.forms`, where it
+does not exist. Mutation checks found a missing boundary test (`<=` at exactly 5 km), a dead
+`or DEFAULT_KM` and an untested label; an old #41 test would have passed without its check.
+The screenshots showed "Sendling · 0.0 km" for the chosen place itself and a number off
+centre in the marker (Leaflet's own CSS). CI failed on an old E2E test: the filter got a
+second field labelled "Location"; Claude had run only the screenshot E2E locally, not all.
+The spec and a test named the city where the laptop placed me; found while writing this
+entry and replaced.
