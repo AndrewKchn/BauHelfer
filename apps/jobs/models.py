@@ -139,6 +139,22 @@ class JobQuerySet(models.QuerySet):
         """Jobs workers can still apply to; the job list (#18) shows only these."""
         return self.filter(status=Job.Status.OPEN)
 
+    def visible_to(self, user):
+        """The jobs whose page `user` may open (#45, moderation.md D2).
+
+        Every job but a removed one; a removed job only for its employer and the workers who
+        applied to it, so both keep their traces. Exists() rather than a join: a job with
+        several applications comes once.
+        """
+        if not user.is_authenticated:
+            return self.exclude(status=Job.Status.REMOVED)
+        applied = Application.objects.filter(job=models.OuterRef("pk"), worker=user)
+        return self.filter(
+            ~models.Q(status=Job.Status.REMOVED)
+            | models.Q(employer=user)
+            | models.Exists(applied)
+        )
+
     def upcoming(self):
         """Jobs that have not started yet; the job list (#18) shows only these."""
         # A job's date and start time are Munich time, so compare them with Munich's "now",
@@ -169,6 +185,8 @@ class Job(models.Model):
         FILLED = "filled", _("Filled")
         DONE = "done", _("Done")
         CANCELLED = "cancelled", _("Cancelled")
+        # Hidden from everyone but its employer and applicants; the row stays (#45, D1, D2).
+        REMOVED = "removed", _("Removed by a moderator")
 
     employer = models.ForeignKey(
         User,
@@ -590,9 +608,14 @@ class Application(models.Model):
 
         Only an accepted application, and only until the day the job ends is over, Munich
         time (contacts.md R1, D2, D4): on the day itself a late worker can still call. The
-        one rule for the job page and "My applications" (#26).
+        one rule for the job page and "My applications" (#26). Never while a moderator has
+        removed the job (#45, moderation.md D3).
         """
-        return self.status == self.Status.ACCEPTED and not self.job.is_over
+        return (
+            self.status == self.Status.ACCEPTED
+            and self.job.status != Job.Status.REMOVED
+            and not self.job.is_over
+        )
 
     @property
     def chat_writable(self):
@@ -628,6 +651,10 @@ class Application(models.Model):
         D13); an accepted one of a done job is "done" (#37 D6); a pending or "Job filled"
         one of a job that is over is "past": it is over and did not happen (D3).
         """
+        # Every application of a removed job: as for a cancelled one, nobody will answer it
+        # (#45, moderation.md D4).
+        if self.job.status == Job.Status.REMOVED:
+            return self.Status.CANCELLED
         waiting = self.status in (self.Status.PENDING, self.Status.CLOSED)
         if waiting and self.job.status == Job.Status.CANCELLED:
             return self.Status.CANCELLED

@@ -56,7 +56,9 @@
       {# Why it is closed, in one neutral line (R9, D16); none while it is in play. A pending #}
       {# application of a cancelled job is in "Cancelled" (D9); an accepted one is cancelled #}
       {# with the job. "as why", then one <p>: no empty line in the card. #}
-      {% if application.tab == "past" %}
+      {% if job.status == "removed" %}
+        {% translate "A moderator removed this job." as why %}
+      {% elif application.tab == "past" %}
         {% translate "The job is over." as why %}
       {% elif application.status == "withdrawn" %}
         {% translate "You withdrew this application." as why %}

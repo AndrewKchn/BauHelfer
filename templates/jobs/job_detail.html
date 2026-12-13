@@ -91,9 +91,16 @@
       <span class="badge border-transparent bg-base-content/10">{% translate "Past" %}</span>
     {% else %}
       {# The colours of "My jobs" (#20 D7; my-jobs.md D8 left this to #24). #}
-      <span class="badge font-semibold {% if job.status == 'filled' %}badge-info{% elif job.status == 'done' %}badge-secondary{% else %}badge-error{% endif %}">{{ job.get_status_display }}</span>
+      <span class="badge font-semibold {% if job.status == 'filled' %}badge-info{% elif job.status == 'done' %}badge-secondary{% elif job.status == 'removed' %}badge-warning{% else %}badge-error{% endif %}">{{ job.get_status_display }}</span>
     {% endif %}
   </div>
+
+  {# Only its employer and the workers who applied get this far (#45, moderation.md D2). #}
+  {% if job.status == "removed" %}
+    <div role="alert" class="alert alert-warning mt-4">
+      {% translate "A moderator removed this job. Only its employer and the workers who applied can see it." %}
+    </div>
+  {% endif %}
 
   {# The address for the job's own employer and an accepted worker, decided by the view #}
   {# (spec R5, D4; contacts.md R3). The hint only for who can still be accepted (R6, D8). #}

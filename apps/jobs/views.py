@@ -219,6 +219,8 @@ class MyJobsView(EmployerRequiredMixin, ListView):
         (Job.Status.FILLED, "badge-info"),
         (Job.Status.DONE, "badge-secondary"),
         (Job.Status.CANCELLED, "badge-error"),
+        # Yellow: red is "Cancelled" already (#45, moderation.md D4).
+        (Job.Status.REMOVED, "badge-warning"),
         ("past", "bg-base-300"),
     )
 
@@ -566,6 +568,14 @@ class JobDetailView(DetailView):
     queryset = Job.objects.select_related(
         "employer__employer_profile"
     ).with_workers_found()
+
+    @override
+    def get_queryset(self):
+        """Every job, but a removed one only for its employer and applicants (#45, D2).
+
+        Anyone else gets 404, as for a job that does not exist.
+        """
+        return super().get_queryset().visible_to(self.request.user)
 
     @override
     def get_context_data(self, **kwargs):
