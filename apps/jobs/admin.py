@@ -48,6 +48,9 @@ class JobAdmin(admin.ModelAdmin):
         "status",
     )
     list_filter = ("status", "place", "job_type")
+    # All jobs of one employer, or all jobs at one address (#45, moderation.md D29). Not the
+    # description: it is read in 7 languages, but only its original could be searched.
+    search_fields = ("employer__email", "address")
     inlines = (JobPhotoInline, JobAppealInline)
 
     @override
