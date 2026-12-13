@@ -55,20 +55,21 @@ def moderator():
 # Login (D8, D13)
 
 
-def test_blocked_user_reads_the_reason_on_the_login_page(client, employer):
-    """The login page tells a blocked user why, with the right password (D13).
+def test_blocked_user_reads_the_reason_after_the_login(client, employer):
+    """A blocked user learns why, with the right password (D13; on /blocked/ since D16).
 
     1. Block Anna for fraud
     2. Log in on the login page with her right password
-    3. Expect: the page again, with "Your account was blocked by a moderator. Reason: Fraud."
+    3. Expect: /blocked/ with "Your account was blocked by a moderator. Reason: Fraud."
        and Anna is not logged in
     """
     employer.block(User.BlockReason.FRAUD)
 
     response = client.post(
-        reverse("login"), {"username": "anna@example.com", "password": "x"}
+        reverse("login"), {"username": "anna@example.com", "password": "x"}, follow=True
     )
 
+    assert response.redirect_chain == [(reverse("blocked"), 302)]
     assertContains(response, "Your account was blocked by a moderator. Reason: Fraud.")
     assert "_auth_user_id" not in client.session
 

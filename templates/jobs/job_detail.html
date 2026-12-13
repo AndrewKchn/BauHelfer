@@ -100,6 +100,15 @@
     <div role="alert" class="alert alert-warning mt-4">
       {% translate "A moderator removed this job. Only its employer and the workers who applied can see it." %}
     </div>
+    {# The reason and the appeal for its employer only (#45, D22, D26); one removed by #}
+    {# the block of the account has no form: it is appealed through the block (D21). #}
+    {% if is_owner and job.removed_reason %}
+      <div class="mt-3 space-y-2">
+        <p class="text-sm"><span class="font-semibold">{% translate "Reason" %}:</span> {{ job.get_removed_reason_display }}</p>
+        {% url 'job_appeal' job.pk as appeal_url %}
+        {% include "_appeal.html" with appeal=removal_appeal form=appeal_form action=appeal_url %}
+      </div>
+    {% endif %}
   {% endif %}
 
   {# The address for the job's own employer and an accepted worker, decided by the view #}

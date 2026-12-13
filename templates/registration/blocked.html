@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Account blocked" %} · BauHelfer{% endblock %}
+
+{% block content %}
+  {# Reached only after the right password (#45, moderation.md D16); BlockedView. #}
+  <div class="card mx-auto max-w-md bg-base-100 shadow-sm">
+    <div class="card-body">
+      <h1 class="card-title text-2xl">{% translate "Account blocked" %}</h1>
+      <p>{% blocktranslate with reason=blocked_user.get_blocked_reason_display %}Your account was blocked by a moderator. Reason: {{ reason }}.{% endblocktranslate %}</p>
+      {% include "_appeal.html" %}
+    </div>
+  </div>
+{% endblock %}

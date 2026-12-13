@@ -68,6 +68,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "apps.chat.context_processors.unread_messages",  # the navigation badge (#35)
+                "apps.accounts.context_processors.open_appeals",  # staff's header (#45)
             ],
         },
     },

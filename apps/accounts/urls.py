@@ -41,6 +41,8 @@ urlpatterns = [
         ),
         name="login",
     ),
+    # A blocked user's reason and appeal, after the right password (#45, D16).
+    path("blocked/", views.BlockedView.as_view(), name="blocked"),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),  # POST only
     path("onboarding/", views.RoleSelectView.as_view(), name="role_select"),
     # The header's language switcher (#29); POST only.

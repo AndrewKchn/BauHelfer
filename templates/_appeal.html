@@ -1,0 +1,23 @@
+{% load i18n %}{% comment %}
+  The appeal of a block (/blocked/) or of a removed job (its page): the form until the
+  user appeals, then when it was sent and the moderator's answer (#45, moderation.md D17,
+  D18, D22). Needs `appeal` (None before) and `form` (None once appealed); `action`, the
+  form's address, defaults to the page itself.
+{% endcomment %}
+{% if appeal %}
+  <p class="text-sm">{% blocktranslate with date=appeal.sent_at|date:"DATE_FORMAT" %}You appealed on {{ date }}.{% endblocktranslate %}</p>
+  {% if appeal.decision == "rejected" %}
+    <div class="rounded-box bg-base-200 p-3 text-sm">
+      <p class="font-semibold">{% translate "A moderator rejected the appeal:" %}</p>
+      <p class="whitespace-pre-line">{{ appeal.answer }}</p>
+    </div>
+  {% elif not appeal.decision %}
+    <p class="text-sm">{% translate "A moderator will answer here." %}</p>
+  {% endif %}
+{% elif form %}
+  <form method="post"{% if action %} action="{{ action }}"{% endif %} novalidate>
+    {% csrf_token %}
+    {% include "_form_fields.html" %}
+    <button type="submit" class="btn btn-primary mt-4 w-full">{% translate "Send appeal" %}</button>
+  </form>
+{% endif %}

@@ -13,7 +13,15 @@ from django.contrib.auth.forms import (
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from .models import EmployerProfile, Skill, SpokenLanguage, Trade, User, WorkerProfile
+from .models import (
+    Appeal,
+    EmployerProfile,
+    Skill,
+    SpokenLanguage,
+    Trade,
+    User,
+    WorkerProfile,
+)
 
 
 # Django's admin forms are tied to the default User with a username field;
@@ -78,6 +86,9 @@ class LoginForm(AuthenticationForm):
                 "Your account was blocked by a moderator. Reason: %(reason)s."
             ),
         }
+        # Who typed the right password of a blocked account; LoginView sends them to
+        # /blocked/ (#45, moderation.md D16). None for everyone else.
+        self.blocked_user = None
 
     @override
     def get_invalid_login_error(self):
@@ -95,6 +106,7 @@ class LoginForm(AuthenticationForm):
         if not user.check_password(self.cleaned_data.get("password")):
             return super().get_invalid_login_error()
         if user.is_blocked:
+            self.blocked_user = user
             return forms.ValidationError(
                 self.error_messages["blocked"],
                 code="blocked",
@@ -105,6 +117,22 @@ class LoginForm(AuthenticationForm):
                 self.error_messages["unconfirmed"], code="unconfirmed"
             )
         return super().get_invalid_login_error()
+
+
+class AppealForm(forms.ModelForm):
+    """An appeal of a block or of a job's removal: one field (#45, moderation.md D18).
+
+    The label and the 2000 characters come from Appeal.text; the view sets the user and
+    the job.
+    """
+
+    class Meta:
+        model = Appeal
+        fields = ("text",)
+        # A box for a few lines; maxlength="2000" comes from the model field by itself.
+        widgets = {  # noqa: RUF012
+            "text": forms.Textarea(attrs={"rows": 4, "class": "textarea w-full"})
+        }
 
 
 class ResendVerificationForm(forms.Form):

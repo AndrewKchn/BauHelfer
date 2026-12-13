@@ -31,7 +31,8 @@ from django.views.generic import (
 )
 from django.views.generic.detail import SingleObjectMixin
 
-from apps.accounts.models import User
+from apps.accounts.forms import AppealForm
+from apps.accounts.models import Appeal, User
 from apps.accounts.views import RoleRequiredMixin
 from apps.chat.models import with_has_messages
 from apps.reviews.models import NO_RATING, Review
@@ -625,6 +626,13 @@ class JobDetailView(DetailView):
             # The template picks "Accept 2" or "Accept 1 of 2" and the "fills the job"
             # warning with it (accept-reject.md R7, R8); loaded with the job, no query.
             context["places_left"] = job.places_left
+            # A removed job: its reason and the appeal, for its employer only (#45,
+            # moderation.md D22, D26). JobAppealView passes in a form with its errors.
+            if job.status == Job.Status.REMOVED:
+                context["removal_appeal"] = job.removal_appeal()
+                context.setdefault(
+                    "appeal_form", AppealForm() if job.can_appeal() else None
+                )
         else:
             # The employer card's rating, for everyone but the owner, who sees the
             # applications instead (#39, ratings.md R5): one query more.
@@ -675,6 +683,37 @@ def query_id(request, name):
     """
     value = request.GET.get(name, "")
     return int(value) if value.isdecimal() else None
+
+
+class JobAppealView(EmployerRequiredMixin, JobDetailView):
+    """POST: the employer appeals the removal of their job on its page (#45, D22).
+
+    A JobDetailView, as JobApplyView: a form with errors is shown on the same page. Only
+    the employer's own job (another's gives 404), once per removal (D17), never one
+    removed by the block of their account (D21).
+    """
+
+    http_method_names = ("post",)
+
+    @override
+    def get_queryset(self):
+        """Only the logged-in employer's jobs."""
+        return super().get_queryset().filter(employer=self.request.user)
+
+    def post(self, request, *args, **kwargs):
+        """Save the appeal, or show the page again with the form's errors."""
+        job = self.object = self.get_object()
+        if not job.can_appeal():  # not removed, or appealed in another tab
+            return redirect("job_detail", pk=job.pk)
+        form = AppealForm(request.POST)
+        if not form.is_valid():
+            return self.render_to_response(self.get_context_data(appeal_form=form))
+        Appeal.objects.create(
+            user=request.user, job=job, text=form.cleaned_data["text"]
+        )
+        logger.info("Job removal appealed: job_id=%s", job.pk)
+        messages.success(request, _("Appeal sent."))
+        return redirect("job_detail", pk=job.pk)
 
 
 class JobApplyView(WorkerRequiredMixin, JobDetailView):

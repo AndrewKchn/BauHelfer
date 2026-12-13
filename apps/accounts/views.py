@@ -1,5 +1,6 @@
 """Views for account pages. Login extends Django's view; logout and password reset use it as is."""
 
+import datetime
 import logging
 from typing import override
 
@@ -35,6 +36,7 @@ from .emails import send_verification_email
 from .export import export_data
 from .forms import (
     AccountDeleteForm,
+    AppealForm,
     EmployerProfileForm,
     NameAndPhoneForm,
     ResendVerificationForm,
@@ -43,11 +45,31 @@ from .forms import (
     WorkerProfileForm,
     WorkerUserForm,
 )
-from .models import SiteSettings, User
+from .models import Appeal, SiteSettings, User
 from .tokens import email_verification_token
 
 # "apps.accounts.views". Ids only, never an email or other personal data (#124).
 logger = logging.getLogger(__name__)
+
+# How long /blocked/ knows who typed the right password (#45, moderation.md D25).
+BLOCKED_MARK_TIME = datetime.timedelta(minutes=15)
+
+
+def mark_blocked(request, user):
+    """Remember in the session that `user`, blocked, typed the right password (D16).
+
+    The user is not logged in: the mark only lets /blocked/ show their reason and form.
+    """
+    until = timezone.now() + BLOCKED_MARK_TIME
+    request.session["blocked_user"] = {"id": user.pk, "until": until.isoformat()}
+
+
+def marked_blocked_user(request):
+    """The user of the session's mark, while it lasts and they are blocked; else None."""
+    mark = request.session.get("blocked_user")
+    if mark is None or datetime.datetime.fromisoformat(mark["until"]) < timezone.now():
+        return None
+    return User.objects.filter(pk=mark["id"], blocked_at__isnull=False).first()
 
 
 class LoginView(auth_views.LoginView):
@@ -57,6 +79,14 @@ class LoginView(auth_views.LoginView):
     Django asks get_default_redirect_url() only when there is no safe `?next=` address, so
     a `?next=` still wins. After a successful login request.user is the new user.
     """
+
+    @override
+    def form_invalid(self, form):
+        """A blocked user with the right password goes to /blocked/ (#45, D16)."""
+        if form.blocked_user is not None:
+            mark_blocked(self.request, form.blocked_user)
+            return redirect("blocked")
+        return super().form_invalid(form)
 
     @override
     def get_default_redirect_url(self):
@@ -69,6 +99,48 @@ class LoginView(auth_views.LoginView):
         if url_name:
             return reverse(url_name)
         return super().get_default_redirect_url()
+
+
+@method_decorator(never_cache, name="dispatch")  # one person's reason: never cached
+class BlockedView(View):
+    """/blocked/: the reason of the block and the appeal (#45, moderation.md D16, D17).
+
+    Only with the session mark of the login (D16, D25); without it, the login page. The
+    form until the user appeals once per block, then "sent on …" and the answer (D17).
+    After "Accepted" the user is no longer blocked, the mark names nobody: they log in.
+    """
+
+    template_name = "registration/blocked.html"
+
+    @override
+    def dispatch(self, request, *args, **kwargs):
+        """Find the marked user first; nobody marked goes to the login page."""
+        self.blocked_user = marked_blocked_user(request)
+        if self.blocked_user is None:
+            return redirect("login")
+        return super().dispatch(request, *args, **kwargs)
+
+    def get(self, request):
+        """The reason, and the form or the appeal already sent."""
+        return self.page(AppealForm() if self.blocked_user.can_appeal() else None)
+
+    def post(self, request):
+        """Save the appeal once per block; with errors, the page again."""
+        user = self.blocked_user
+        if not user.can_appeal():  # a second tab or a double tap (D17)
+            return redirect("blocked")
+        form = AppealForm(request.POST)
+        if not form.is_valid():
+            return self.page(form)
+        Appeal.objects.create(user=user, text=form.cleaned_data["text"])
+        logger.info("Block appealed: user_id=%s", user.pk)
+        return redirect("blocked")
+
+    def page(self, form):
+        """The page with `form` (None once appealed)."""
+        user = self.blocked_user
+        context = {"blocked_user": user, "appeal": user.block_appeal(), "form": form}
+        return render(self.request, self.template_name, context)
 
 
 class RegisterView(CreateView):
