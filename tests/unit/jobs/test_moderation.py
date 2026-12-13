@@ -1,6 +1,6 @@
 """Unit tests: a job removed by a moderator (#45, iteration 1).
 
-Spec: docs/specs/moderation.md (D1-D4, D6). The job page, "My jobs" and the admin action
+Spec: docs/specs/moderation.md (D1-D4, D6, D7). The job page, "My jobs" and the admin action
 through the browser are in tests/integration/jobs/test_moderation_views.py.
 """
 
@@ -12,7 +12,7 @@ from django.contrib.auth.models import AnonymousUser
 from django.utils import timezone
 
 from apps.jobs.models import Application, Job
-from apps.jobs.views import MyJobsView
+from apps.jobs.views import MyApplicationsView, MyJobsView
 from tests.support.factories import make_employer, make_job, make_worker
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(45)]
@@ -212,15 +212,27 @@ def test_my_jobs_tabs_have_removed_after_cancelled():
 @pytest.mark.parametrize(
     "status", ["pending", "accepted", "rejected", "closed", "withdrawn"]
 )
-def test_every_application_of_a_removed_job_is_cancelled(removed_job, status):
-    """On "My applications" every application of a removed job is in "Cancelled" (D4).
+def test_every_application_of_a_removed_job_is_removed(removed_job, status):
+    """On "My applications" every application of a removed job is in "removed" (D7).
 
     1. Save an application in this status to a removed job next week
-    2. Expect: its tab is "cancelled"
+    2. Expect: its tab is "removed", the employer's word, not "cancelled"
     """
     application = apply(removed_job, status=status)
 
-    assert application.tab == Application.Status.CANCELLED
+    assert application.tab == Job.Status.REMOVED
+
+
+def test_my_applications_tabs_have_removed_after_cancelled():
+    """The worker's "removed" tab follows "cancelled" and is yellow, as the employer's (D7).
+
+    1. Read MyApplicationsView.tabs
+    2. Expect: ("removed", "badge-warning") right after cancelled
+    """
+    keys = [key for key, _colour in MyApplicationsView.tabs]
+
+    assert ("removed", "badge-warning") in MyApplicationsView.tabs
+    assert keys.index("removed") == keys.index("cancelled") + 1
 
 
 # The admin action (D6)
