@@ -2,8 +2,10 @@
 
 Status: **agreed for iteration 1**, before any tests. I decided D1 and D2 and accepted
 Claude's defaults D3–D6 on 2026-12-13; after checking the pages by hand I decided D7.
-Iteration 2: I decided D8–D10 and accepted Claude's defaults D11–D15 on 2026-12-13. The
-decisions of iteration 3 are added before their tests.
+Iteration 2: I decided D8–D10 and accepted Claude's defaults D11–D15 on 2026-12-13.
+Iteration 3: I decided D16, D17, D19, D20, D22, D23 and accepted Claude's defaults D18,
+D21, D24–D26 on 2026-12-13. Its tests and code come in two parts: the model and the
+admin, then the pages.
 
 ## Goal
 
@@ -54,6 +56,8 @@ D6. **An admin action "Remove selected jobs"** (Claude's default, accepted). On 
     list in the admin: tick jobs, pick the action, they become `REMOVED`; the filter by
     status is already there. Admin's history (LogEntry) records the change, so it shows who
     removed a job and when. Revisit when moderators need to see removals without the admin.
+    **Changed by D20:** a job is removed on its own admin page, by choosing a reason; the
+    action is gone.
 D7. **"My applications" gets the same yellow tab "Removed by a moderator"; every application
     of a removed job is in it** (mine, 2026-12-13, after checking the pages by hand; option
     B; criterion: both sides see the same word, and "Cancelled" does not tell "the employer
@@ -122,6 +126,75 @@ D15. **A moderator cannot block themselves** (Claude's default, accepted). The a
      refuses a reason on one's own account, so nobody locks the last moderator out by
      mistake. Revisit when there are several moderators.
 
+### Iteration 3: appeals
+
+D16. **A blocked user reaches the appeal through `/blocked/`, after the right password**
+     (mine, 2026-12-13). The login form, having checked the password (D13), keeps the
+     user's id in the session for a short time and sends them to `/blocked/`: their reason
+     and the appeal form. Without that mark the page sends them to the login. The password
+     is typed once, and nobody sees another user's reason. As Facebook and Google do.
+     Rejected: A, a public page asking for the email and the password again (typed twice,
+     a second login form to protect from guessing); C, a form with the email only (anyone
+     appeals in another's name, floods the moderators, and learns which addresses are
+     blocked). Revisit when users ask to appeal by email.
+D17. **One appeal per block** (mine, 2026-12-13). After sending it, `/blocked/` shows "sent
+     on …" and later the moderator's answer, no form. A new block (a new `blocked_at`)
+     allows a new appeal. If the moderator was wrong, they unblock. The moderators' list
+     holds one appeal per block; DSA Art. 20 asks for a complaint and an answer, not for
+     repeats. Rejected: B, one open at a time and again after a refusal (the same user
+     writes after every refusal); C, no limit (a double tap or anger fills the list).
+     Revisit when users complain that a refusal was hasty.
+D18. **The form has one field, "Why is this a mistake?", required, up to 2000 characters**
+     (Claude's default, accepted). The user reads the answer on `/blocked/` at the next
+     login; no email (D9). Revisit as D9.
+D19. **The moderator decides "Accepted" or "Rejected" and writes a short answer; "Accepted"
+     unblocks** (mine, 2026-12-13). One decision in one place: the appeal's admin page
+     calls `unblock()` (D12) when it is accepted, so "right, but still blocked" cannot
+     happen. After "Rejected" the user reads the answer on `/blocked/`; after "Accepted"
+     they simply log in. The moderators' list and the header count show the appeals
+     without a decision. DSA Art. 20 asks to explain the decision on a complaint.
+     Rejected: B, the decision without text (the user does not learn why); C, the answer
+     only, unblocking separately on the user's page (two places, easy to forget one).
+     Revisit when one moderator's answer needs a second one's check.
+D20. **A moderator removes a job on its admin page by choosing a reason; the action "Remove
+     selected jobs" goes** (mine, 2026-12-13; changes D6). As blocking (D12): one place,
+     the reason is always there, one way to learn. `JobAdmin.save_model()` sets `REMOVED`
+     when a reason is chosen; admin's history records it. Many jobs at once are one
+     spammer's, and blocking them removes all their jobs (D10). Rejected: B, keep the
+     action and add the reason on the job page afterwards (two steps, a removal without a
+     reason when the second is forgotten); C, the action with a page asking the reason
+     (the most code, for what D10 already does). Revisit when moderators remove many jobs
+     of users they do not block.
+D21. **Job reasons: illegal work, fraud, spam, misleading, other; a job removed by a block
+     reads "The employer's account was blocked"** (Claude's default, accepted). "Fake
+     profile" does not fit a job, so the list is its own. Such a job is appealed through
+     the block (D16), not on its own. Revisit as D9.
+D22. **The employer of a removed job appeals on its page; "Accepted" brings the job back by
+     itself** (mine, 2026-12-13). Under the notice of D2 the employer reads the reason and
+     the same form, one appeal per removal (as D17). On "Accepted" the job becomes FILLED
+     if it has all its workers, otherwise OPEN; the applications were never touched (D3),
+     so they fit. A job whose day has passed comes back OPEN and still lands in "Past",
+     where nobody can apply. Rejected: B, the moderator sets the status by hand after
+     accepting (the "two places" of D19). Revisit when a job must come back to another
+     status.
+D23. **Moderators find appeals in an admin list, on the user's and the job's admin page,
+     and as a count in the header** (mine, 2026-12-13, when choosing D9). The list shows
+     the appeals without a decision first; the user's and the job's page list their own
+     appeals (an inline); staff see "Appeals N" in the site's header while N > 0, as the
+     unread chats (#35). Revisit when appeals need an email to the moderators.
+D24. **One `Appeal` model for both** (Claude's default, accepted). The user, the job (empty
+     for a block), the text, when it was sent, the decision (empty, accepted, rejected),
+     the answer, who decided and when. "One per block" means no appeal sent after
+     `blocked_at`; "one per removal" needs the time of the removal, so the job gets
+     `removed_at` and `removed_reason` (D21). Revisit when an appeal needs more than one
+     answer.
+D25. **The session mark of D16 lasts 15 minutes** (Claude's default, accepted): enough to
+     write the text, gone before the next person at a shared computer. Revisit when users
+     lose their text.
+D26. **Only the employer reads a removed job's reason; its workers see the notice of D2 as
+     before** (Claude's default, accepted). The reason is about the employer's ad, not
+     about them. Revisit when workers ask why.
+
 ## Iterations
 
 1. **Removing a job** (D1–D7): the status and its migration; the 404 of D2 and the notice;
@@ -129,9 +202,11 @@ D15. **A moderator cannot block themselves** (Claude's default, accepted). The a
 2. **Blocking a user** (D8–D15): `blocked_at`, the reason and the note, and their
    migration; the admin page (D12, D15); the login message (D13); the #81 link and resend
    (D8); jobs, contacts, emails and the "Blocked" badge (D10).
-3. **Appeals**: the page with the form, `Appeal` (for an account or a removed job), its
-   admin list and inline, the count in the header for moderators; decisions before its
-   tests.
+3. **Appeals** (D16–D26): the job's reason on its admin page instead of the action (D20,
+   D21); `Appeal` and `Job.removed_at` / `removed_reason`, and their migrations (D24);
+   `/blocked/` with the session mark (D16, D25); the form on the removed job's page (D22,
+   D26); one appeal each (D17, D18); the decision and the answer, unblocking and bringing
+   the job back (D19, D22); the admin list, the inlines and the header count (D23).
 4. **Search and filters, reviews, one photo**: decisions before its tests.
 5. **Translations** into the 7 languages.
 
@@ -141,3 +216,5 @@ D15. **A moderator cannot block themselves** (Claude's default, accepted). The a
   notice tells them it was removed.
 - **Nobody is told (D5).** Both learn it from the "Removed by a moderator" tab of their
   list (D4, D7) or the notice on the job page.
+- **The answer to an appeal is read only on the site (D18).** A blocked user sees it at
+  the next login on `/blocked/`, an employer on the job's page; no email tells them it came.
