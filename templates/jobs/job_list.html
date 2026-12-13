@@ -24,6 +24,24 @@
       {# list is ignored without a message (R16). Phone: layout A, date | job type, then #}
       {# district + button (D11). #}
       <form method="get" class="mt-4 flex flex-col gap-3">
+        {# "Near me" (#42, job-map.md R7, R8): hidden until the script below shows it, so #}
+        {# without JavaScript there is no button that cannot work (D9). The point goes in #}
+        {# the hidden field "near"; "within" is sent with every "Show". #}
+        <div id="near-me" class="flex flex-wrap items-center gap-2" hidden>
+          {{ filter_form.near }}
+          {# cleaned_data: the form was checked by filter() in the view, so near is the #}
+          {# point when it is valid and None otherwise. #}
+          <button type="button" id="near-me-button" class="btn btn-primary btn-sm" aria-pressed="{% if filter_form.cleaned_data.near %}true{% else %}false{% endif %}">
+            {% translate "Near me" %}{% if filter_form.cleaned_data.near %} ✓{% endif %}
+          </button>
+          <label class="text-sm" for="{{ filter_form.km.id_for_label }}">{{ filter_form.km.label }}</label>
+          <label class="select select-sm w-auto">{{ filter_form.km }}</label>
+          {% if filter_form.cleaned_data.near %}
+            {# Removes only the point; the other filters stay. #}
+            <a href="{% querystring near=None page=None %}" class="link text-sm">{% translate "Turn off" %}</a>
+          {% endif %}
+        </div>
+        <p id="near-me-error" class="text-sm text-error" role="status" hidden>{% translate "Location not available. Choose a location in the filter instead." %}</p>
         <div class="grid grid-cols-2 gap-3 lg:grid-cols-1">
           <div class="min-w-0">
             <label class="label text-sm" for="{{ filter_form.date.id_for_label }}">{{ filter_form.date.label }}</label>
@@ -88,4 +106,31 @@
       {% endif %}
     </div>
   </div>
+  <script>
+    // "Near me" (#42, job-map.md R7, R8): ask the browser for the position, round it to
+    // 2 decimals (about 1 km) before it leaves the phone (D1), and send the filters with it.
+    (() => {
+      const box = document.getElementById("near-me");
+      const error = document.getElementById("near-me-error");
+      const form = box.closest("form");
+      box.hidden = false;  // shown here, not in the HTML: without JavaScript it cannot work
+      document.getElementById("near-me-button").addEventListener("click", () => {
+        error.hidden = true;
+        // No geolocation: an old browser, or a page not served over HTTPS.
+        if (!navigator.geolocation) {
+          error.hidden = false;
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            const { latitude, longitude } = position.coords;
+            form.elements.near.value = `${latitude.toFixed(2)},${longitude.toFixed(2)}`;
+            form.submit();
+          },
+          () => { error.hidden = false; },  // refused, not found or too slow: nothing is sent
+          { timeout: 10000, maximumAge: 60000 },
+        );
+      });
+    })();
+  </script>
 {% endblock %}

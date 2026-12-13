@@ -36,7 +36,7 @@ def test_job_posted_in_a_town_is_listed_with_its_name(employer):
     job = Job.objects.get()
     assert job.place == "ottobrunn"
     response = Visitor().get("home")
-    assertContains(response, ">Ottobrunn</p>", html=False)
+    assertContains(response, ">Ottobrunn</span>", html=False)
 
 
 def test_outside_filter_shows_towns_and_outside_not_districts(employer):
@@ -62,7 +62,7 @@ def test_outside_filter_shows_towns_and_outside_not_districts(employer):
     )
     assertContains(response, "Ottobrunn")
     assertContains(response, "Munich area (outside the city)")
-    assertNotContains(response, ">Sendling</p>", html=False)
+    assertNotContains(response, ">Sendling</span>", html=False)
     assertContains(response, "2 open")
 
 

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 01:15+0100\n"
+"POT-Creation-Date: 2026-12-13 09:53+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -512,6 +512,15 @@ msgstr "Poza miastem"
 #: apps/jobs/forms.py
 msgid "Location"
 msgstr "Lokalizacja"
+
+#: apps/jobs/forms.py
+msgid "within"
+msgstr "w promieniu"
+
+#: apps/jobs/forms.py templates/jobs/_job_card.html
+#, python-format
+msgid "%(km)s km"
+msgstr "%(km)s km"
 
 #: apps/jobs/forms.py
 msgid "Photos"
@@ -1639,6 +1648,18 @@ msgstr[0] "Otwarte: %(counter)s"
 msgstr[1] "Otwarte: %(counter)s"
 msgstr[2] "Otwarte: %(counter)s"
 msgstr[3] "Otwarte: %(counter)s"
+
+#: templates/jobs/job_list.html
+msgid "Near me"
+msgstr "W pobliżu"
+
+#: templates/jobs/job_list.html
+msgid "Turn off"
+msgstr "Wyłącz"
+
+#: templates/jobs/job_list.html
+msgid "Location not available. Choose a location in the filter instead."
+msgstr "Nie można ustalić położenia. Proszę zamiast tego wybrać lokalizację w filtrze."
 
 #: templates/jobs/job_list.html
 msgid "Show"

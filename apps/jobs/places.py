@@ -13,9 +13,17 @@ fetch the boundaries with Overpass (`out geom;`) and take each polygon's centroi
 The postcodes (iteration 3, R12): the postcode boundaries in OpenStreetMap
 (`boundary=postal_code`); a postcode belongs to a place when at least 10 % of its area lies
 in it, so one postcode can lead to two places. Computed once on 2026-12-11.
+
+"Near me" (#42, docs/specs/job-map.md): the distance from the worker's point to these
+centres, straight along the earth's surface (D5).
 """
 
+from math import asin, cos, radians, sin, sqrt
+
 from apps.jobs.models import Place
+
+# The mean radius of the earth, as the haversine formula uses it (#42, R1).
+EARTH_RADIUS_KM = 6371
 
 # (latitude, longitude) per district, in the order of Place.
 DISTRICT_CENTRES = {
@@ -97,6 +105,30 @@ TOWN_CENTRES = {
 CENTRES = DISTRICT_CENTRES | TOWN_CENTRES
 # The job list filter folds the towns into "outside the city" (R9, D12).
 TOWNS = frozenset(TOWN_CENTRES)
+
+
+def distance_km(a, b):
+    """The distance in km between two points (latitude, longitude) (#42, R1).
+
+    The haversine formula: the shortest way along a sphere, not by road (D5). The earth is
+    not quite a sphere, so it can be off by up to 0.5 %: 100 m in 20 km.
+    """
+    latitude_a, longitude_a, latitude_b, longitude_b = map(radians, (*a, *b))
+    h = (
+        sin((latitude_b - latitude_a) / 2) ** 2
+        + cos(latitude_a) * cos(latitude_b) * sin((longitude_b - longitude_a) / 2) ** 2
+    )
+    return 2 * EARTH_RADIUS_KM * asin(sqrt(h))
+
+
+def places_within(point, km):
+    """Every place whose centre is at most `km` from `point`, with its distance (#42, R2).
+
+    69 centres in a loop: no database query. "Outside the city" has no centre, so it is
+    never in the result (D6).
+    """
+    distances = {place: distance_km(point, centre) for place, centre in CENTRES.items()}
+    return {place: distance for place, distance in distances.items() if distance <= km}
 
 
 # The postcodes of each district and town (R12), in the order of Place.

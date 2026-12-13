@@ -481,6 +481,9 @@ class JobListView(ListView):
         """Add the filter form to what ListView gives the template (jobs, page_obj, ...)."""
         context = super().get_context_data(**kwargs)
         context["filter_form"] = self.filter_form
+        # "· 1.2 km" on each card of this page, None without "Near me" (#42, R6, D7).
+        for job in context["jobs"]:
+            job.distance_km = self.filter_form.distance_of(job.place)
         return context
 
 

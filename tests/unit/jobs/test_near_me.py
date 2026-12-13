@@ -91,6 +91,15 @@ def test_places_within_3_km_of_sendling():
     assert Place.FREISING not in near
 
 
+def test_a_place_at_exactly_the_radius_is_within():
+    """ "At most 5 km" includes 5 km itself (R2).
+
+    1. Ask for the places within 0 km of Sendling's centre
+    2. Expect: only Sendling, at 0 km
+    """
+    assert places_within(CENTRES[Place.SENDLING], 0) == {Place.SENDLING: 0}
+
+
 def test_outside_the_city_is_never_within_reach():
     """ "Outside the city" has no centre, so no radius reaches it (D6).
 
@@ -118,20 +127,20 @@ def test_all_districts_lie_within_20_km_of_marienplatz():
 
 
 def test_km_offers_3_5_10_20():
-    """ "within" offers 3, 5, 10 and 20 km, empty first (D4).
+    """ "within" offers 3, 5, 10 and 20 km, and shows 5 km when none is chosen (D4, R5).
 
-    1. Read the choices of the field km
-    2. Expect: "", "3", "5", "10", "20"
+    1. Read the choices of the field km; make the form from an empty query string
+    2. Expect: "3", "5", "10", "20", labelled "3 km" ...; the empty form has km "5"
     """
-    form = JobFilterForm()
+    form = JobFilterForm({})
 
-    assert [value for value, _ in form.fields["km"].choices] == [
-        "",
-        "3",
-        "5",
-        "10",
-        "20",
+    assert form.fields["km"].choices == [
+        ("3", "3 km"),
+        ("5", "5 km"),
+        ("10", "10 km"),
+        ("20", "20 km"),
     ]
+    assert form["km"].value() == "5"
 
 
 def test_near_is_a_hidden_field():
@@ -178,14 +187,14 @@ def test_a_bigger_radius_keeps_more_jobs_but_not_outside(jobs):
 def test_near_combines_with_the_other_filters(jobs, employer):
     """Near me and the job type both apply ("and").
 
-    1. Make the four jobs (demolition) and a cleaning job in Sendling
-    2. Filter with near 48.12,11.55, 3 km and job type cleaning
-    3. Expect: only the cleaning job in Sendling
+    1. Make the four jobs (demolition) and a site cleaning job in Sendling
+    2. Filter with near 48.12,11.55, 3 km and job type site cleaning
+    3. Expect: only the site cleaning job in Sendling
     """
-    cleaning = make_job(employer, place="sendling", job_type="cleaning")
+    cleaning = make_job(employer, place="sendling", job_type="site_cleaning")
 
     kept = JobFilterForm(
-        {"near": NEAR_SENDLING, "km": "3", "job_type": "cleaning"}
+        {"near": NEAR_SENDLING, "km": "3", "job_type": "site_cleaning"}
     ).filter(Job.objects.upcoming())
 
     assert list(kept) == [cleaning]

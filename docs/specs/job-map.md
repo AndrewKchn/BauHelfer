@@ -56,7 +56,7 @@ R7. The button "Near me" and the drop-down "within" stand above the filters. The
     added by a few lines of script, so without JavaScript it is not there and the other
     filters work (D9). On a tap the script asks the browser for the position
     (`navigator.geolocation`), rounds it to 2 decimals and sends the filter form with
-    `near` filled. With `near` on, the button reads "Near me ✓" and a link "Off" removes
+    `near` filled. With `near` on, the button reads "Near me ✓" and a link "Turn off" removes
     `near` and keeps the other filters.
 R8. When the position is refused or cannot be found, a line under the button says: "Location
     not available. Choose a location in the filter instead." (D9). Nothing is sent.

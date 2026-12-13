@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 01:15+0100\n"
+"POT-Creation-Date: 2026-12-13 09:53+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -509,6 +509,15 @@ msgstr "За містом"
 #: apps/jobs/forms.py
 msgid "Location"
 msgstr "Місце"
+
+#: apps/jobs/forms.py
+msgid "within"
+msgstr "у радіусі"
+
+#: apps/jobs/forms.py templates/jobs/_job_card.html
+#, python-format
+msgid "%(km)s km"
+msgstr "%(km)s км"
 
 #: apps/jobs/forms.py
 msgid "Photos"
@@ -1634,6 +1643,18 @@ msgstr[0] "Відкрито: %(counter)s"
 msgstr[1] "Відкрито: %(counter)s"
 msgstr[2] "Відкрито: %(counter)s"
 msgstr[3] "Відкрито: %(counter)s"
+
+#: templates/jobs/job_list.html
+msgid "Near me"
+msgstr "Поруч зі мною"
+
+#: templates/jobs/job_list.html
+msgid "Turn off"
+msgstr "Вимкнути"
+
+#: templates/jobs/job_list.html
+msgid "Location not available. Choose a location in the filter instead."
+msgstr "Місцезнаходження недоступне. Виберіть місце у фільтрі."
 
 #: templates/jobs/job_list.html
 msgid "Show"

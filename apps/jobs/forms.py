@@ -6,10 +6,11 @@ from datetime import timedelta
 from typing import override
 
 from django import forms
+from django.core.validators import RegexValidator
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext, ngettext
 from django.utils.translation import gettext_lazy as _
-from django.utils.translation import ngettext
 
 from apps.accounts.models import Skill
 
@@ -22,7 +23,7 @@ from .models import (
     minimum_wage_on,
 )
 from .photos import prepare_photo
-from .places import DISTRICT_CENTRES, TOWNS
+from .places import CENTRES, DISTRICT_CENTRES, TOWNS, distance_km, places_within
 
 # The districts in official order: those with a district centre, read from Place.
 DISTRICT_CHOICES = [
@@ -32,6 +33,13 @@ OUTSIDE = Place.OUTSIDE_MUNICH
 # Not "Munich area (outside the city)" in the job form: next to "Around Munich" it reads like
 # the towns' group. The job card keeps that label (#41, job-places.md D11).
 OUTSIDE_IN_FORM = _("Another place outside the city")
+
+# "Near me" (#42, job-map.md R3): two numbers with at most 2 decimals, as the button sends
+# them ("48.15,11.46"); a minus is allowed, so a point anywhere on the earth is valid.
+NEAR_PATTERN = r"^-?\d{1,3}(\.\d{1,2})?,-?\d{1,3}(\.\d{1,2})?$"
+# The radii of "within", in km (D4), and the one used without a valid choice.
+RADII_KM = ["3", "5", "10", "20"]
+DEFAULT_KM = "5"
 
 
 class JobForm(forms.ModelForm):
@@ -168,6 +176,56 @@ class JobFilterForm(forms.Form):
         required=False,
         label=_("Location"),
     )
+    # "Near me" (#42, job-map.md R3, D1): the worker's point, "48.15,11.46", filled by the
+    # button's script, rounded to 2 decimals (about 1 km) before it leaves the phone. The
+    # pattern checks the form; clean_near() checks the ranges.
+    near = forms.CharField(
+        required=False,
+        widget=forms.HiddenInput,
+        validators=[RegexValidator(NEAR_PATTERN)],
+    )
+    # "within" (D4). The labels ("5 km") are set in __init__, in the reader's language.
+    km = forms.ChoiceField(required=False, label=_("within"))
+
+    def __init__(self, data=None, *args, **kwargs):
+        """Read the filters from `data` (the query string); 5 km if no radius is valid.
+
+        The radius is filled in, not only assumed, so the drop-down shows the 5 km that
+        apply (R5).
+        """
+        if data is not None and data.get("km") not in RADII_KM:
+            data = data.copy()  # request.GET cannot be changed, a copy can
+            data["km"] = DEFAULT_KM
+        super().__init__(data, *args, **kwargs)
+        # gettext, not gettext_lazy with %: that would fill in the label once, in the
+        # language of the first request.
+        self.fields["km"].choices = [
+            (value, gettext("%(km)s km") % {"km": value}) for value in RADII_KM
+        ]
+
+    def clean_near(self):
+        """The point as (latitude, longitude), or None if empty or not on the earth.
+
+        The message is never shown: an invalid value is ignored (job-list.md R16).
+        """
+        near = self.cleaned_data["near"]
+        if not near:
+            return None
+        latitude, longitude = (float(number) for number in near.split(","))
+        if not (-90 <= latitude <= 90 and -180 <= longitude <= 180):
+            raise forms.ValidationError("Not a point on the earth.")
+        return latitude, longitude
+
+    def distance_of(self, place):
+        """The km from the worker's point to `place`'s centre, or None (R6, D7).
+
+        None without a valid "Near me" and for "outside the city", which has no centre.
+        """
+        self.is_valid()
+        near = self.cleaned_data.get("near")
+        if near is None or place not in CENTRES:
+            return None
+        return distance_km(near, CENTRES[place])
 
     def filter(self, queryset):
         """The jobs of `queryset` that match the chosen filters, in the same order."""
@@ -194,6 +252,14 @@ class JobFilterForm(forms.Form):
         elif place_filter:
             queryset = queryset.filter(place=place_filter)
 
+        # "Near me" (#42, R4): the places within the radius, then one place__in in the same
+        # query, so the pages and the count stay right. Jobs "outside the city" drop out:
+        # that place has no centre (D6).
+        near = self.cleaned_data.get("near")
+        if near is not None:
+            km = int(self.cleaned_data["km"])  # always valid: __init__ fills in 5
+            queryset = queryset.filter(place__in=places_within(near, km))
+
         return queryset
 
     @property
@@ -205,6 +271,7 @@ class JobFilterForm(forms.Form):
                 self.cleaned_data.get("date"),
                 self.cleaned_data.get("job_type"),
                 self.cleaned_data.get("place"),
+                self.cleaned_data.get("near"),
             ]
         )
 

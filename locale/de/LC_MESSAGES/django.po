@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 01:15+0100\n"
+"POT-Creation-Date: 2026-12-13 09:53+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -510,6 +510,15 @@ msgstr "Außerhalb der Stadt"
 #: apps/jobs/forms.py
 msgid "Location"
 msgstr "Ort"
+
+#: apps/jobs/forms.py
+msgid "within"
+msgstr "im Umkreis von"
+
+#: apps/jobs/forms.py templates/jobs/_job_card.html
+#, python-format
+msgid "%(km)s km"
+msgstr "%(km)s km"
 
 #: apps/jobs/forms.py
 msgid "Photos"
@@ -1611,6 +1620,18 @@ msgid "%(counter)s open"
 msgid_plural "%(counter)s open"
 msgstr[0] "%(counter)s offen"
 msgstr[1] "%(counter)s offen"
+
+#: templates/jobs/job_list.html
+msgid "Near me"
+msgstr "In meiner Nähe"
+
+#: templates/jobs/job_list.html
+msgid "Turn off"
+msgstr "Ausschalten"
+
+#: templates/jobs/job_list.html
+msgid "Location not available. Choose a location in the filter instead."
+msgstr "Standort nicht verfügbar. Bitte wählen Sie stattdessen einen Ort im Filter."
 
 #: templates/jobs/job_list.html
 msgid "Show"

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 01:15+0100\n"
+"POT-Creation-Date: 2026-12-13 09:53+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -511,6 +511,15 @@ msgstr "În afara orașului"
 #: apps/jobs/forms.py
 msgid "Location"
 msgstr "Locație"
+
+#: apps/jobs/forms.py
+msgid "within"
+msgstr "pe o rază de"
+
+#: apps/jobs/forms.py templates/jobs/_job_card.html
+#, python-format
+msgid "%(km)s km"
+msgstr "%(km)s km"
 
 #: apps/jobs/forms.py
 msgid "Photos"
@@ -1623,6 +1632,18 @@ msgid_plural "%(counter)s open"
 msgstr[0] "%(counter)s deschisă"
 msgstr[1] "%(counter)s deschise"
 msgstr[2] "%(counter)s de lucrări deschise"
+
+#: templates/jobs/job_list.html
+msgid "Near me"
+msgstr "Lângă mine"
+
+#: templates/jobs/job_list.html
+msgid "Turn off"
+msgstr "Dezactivați"
+
+#: templates/jobs/job_list.html
+msgid "Location not available. Choose a location in the filter instead."
+msgstr "Poziția dumneavoastră nu este disponibilă. Alegeți în schimb o locație din filtru."
 
 #: templates/jobs/job_list.html
 msgid "Show"

@@ -16,7 +16,14 @@
     {# The district has a line of its own and is cut with "…" if it does not fit (the longest #}
     {# name has 52 characters), so every card has the same two lines; the full name is on the #}
     {# job page (#19), linked from the job type (job-detail.md D6). Spec D8. #}
-    <p class="truncate text-sm text-base-content/70">{{ job.get_place_display }}</p>
+    {# With "Near me" the distance follows the place and is never cut: only the name is #}
+    {# (#42, job-map.md R6, D7). floatformat writes 1,2 in German, 1.2 in English. #}
+    <p class="flex gap-1 text-sm text-base-content/70">
+      <span class="truncate">{{ job.get_place_display }}</span>
+      {% if job.distance_km is not None %}
+        <span class="shrink-0">· {% blocktranslate with km=job.distance_km|floatformat:1 %}{{ km }} km{% endblocktranslate %}</span>
+      {% endif %}
+    </p>
     <p class="text-sm text-base-content/70">{{ job.date|date:"D j M" }} · {{ job.start_time|time:"H:i" }}–{{ job.end_time|time:"H:i" }}</p>
     <div>
       {# The whole phrase is translated: word order and form change with the number. #}
