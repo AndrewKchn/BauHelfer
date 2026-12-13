@@ -1,7 +1,7 @@
 """Integration tests: a job removed by a moderator, through the pages (#45, iteration 1).
 
-Spec: docs/specs/moderation.md (D1-D4, D6, D7). Django test client: the job page, the job
-list, applying, the chat, "My jobs", "My applications" and the admin action, with the
+Spec: docs/specs/moderation.md (D1-D4, D7, D20). Django test client: the job page, the job
+list, applying, the chat, "My jobs", "My applications" and the job's admin page, with the
 database. The rules themselves are in tests/unit/jobs/test_moderation.py.
 """
 
@@ -174,61 +174,82 @@ def test_my_applications_has_the_removed_tab(accepted):
     assert NOTICE in response.text
 
 
-# The admin action (D6)
+# The job's admin page (D20, was the action of D6)
 
 
-def remove_in_admin(as_admin, *jobs):
-    """Tick `jobs` on the admin job list and run "Remove selected jobs"."""
+def save_job_page(as_admin, job, reason):
+    """Save `job`'s admin page unchanged but for the removal reason `reason`."""
     return as_admin.client.post(
-        reverse("admin:jobs_job_changelist"),
-        {"action": "remove_jobs", "_selected_action": [job.pk for job in jobs]},
-        follow=True,
+        reverse("admin:jobs_job_change", args=[job.pk]),
+        {
+            "employer": job.employer_id,
+            "job_type": job.job_type,
+            "description": job.description,
+            "original_language": job.original_language,
+            "address": job.address,
+            "place": job.place,
+            "date": job.date.isoformat(),
+            "start_time": "08:00",
+            "hours": job.hours,
+            "workers_needed": job.workers_needed,
+            "hourly_rate": job.hourly_rate,
+            "status": job.status,
+            "removed_reason": reason,
+            # The inlines' management forms: photos and appeals, no rows.
+            "photos-TOTAL_FORMS": 0,
+            "photos-INITIAL_FORMS": 0,
+            "appeals-TOTAL_FORMS": 0,
+            "appeals-INITIAL_FORMS": 0,
+        },
     )
 
 
-def test_admin_action_removes_the_ticked_jobs(as_admin, employer):
-    """ "Remove selected jobs" removes the ticked jobs and only them (D6).
+def test_reason_on_the_job_page_removes_it(as_admin, employer):
+    """Choosing a reason on the job's admin page removes the job (D20).
 
-    1. Save three open jobs
-    2. The admin ticks two and runs "Remove selected jobs"
-    3. Expect: those two are "removed", the third is open; the page says "2 jobs removed."
-    """
-    first, second, untouched = (make_job(employer) for _ in range(3))
-
-    response = remove_in_admin(as_admin, first, second)
-
-    statuses = dict(Job.objects.values_list("pk", "status"))
-    assert statuses == {
-        first.pk: Job.Status.REMOVED,
-        second.pk: Job.Status.REMOVED,
-        untouched.pk: Job.Status.OPEN,
-    }
-    assert "2 jobs removed." in response.text
-
-
-def test_admin_action_is_in_the_history(as_admin, employer):
-    """The admin's history records who removed the job (D6).
-
-    1. The admin removes one open job with the action
-    2. Expect: one "changed" entry for the job, by the admin, naming the status
+    1. Save an open job
+    2. The admin saves its page with the reason "Illegal work"
+    3. Expect: back to the list; the job "removed" with that reason and a time
     """
     job = make_job(employer)
 
-    remove_in_admin(as_admin, job)
+    response = save_job_page(as_admin, job, "illegal_work")
+
+    job.refresh_from_db()
+    assert response.status_code == 302
+    assert job.status == Job.Status.REMOVED
+    assert job.removed_reason == "illegal_work"
+    assert job.removed_at is not None
+
+
+def test_removal_on_the_job_page_is_in_the_history(as_admin, employer):
+    """The admin's history records who removed the job and that the reason changed (D20).
+
+    1. The admin removes an open job on its page
+    2. Expect: one "changed" entry for the job, by the admin, naming the removal reason
+    """
+    job = make_job(employer)
+
+    save_job_page(as_admin, job, "spam")
 
     entry = LogEntry.objects.get(object_id=str(job.pk))
     assert entry.action_flag == CHANGE
     assert entry.user.email == "admin@example.com"
-    assert "status" in entry.change_message
+    assert "Removal reason" in entry.get_change_message()
 
 
-def test_admin_action_skips_removed_jobs(as_admin, removed_job):
-    """A job removed already gets no second history entry (D6).
+def test_clearing_the_reason_on_the_job_page_brings_it_back(as_admin, employer):
+    """An empty reason on the job's page brings a removed job back (D20, D22).
 
-    1. The admin runs the action on a job that is removed already
-    2. Expect: no history entry; the page says "0 jobs removed."
+    1. Save a job removed for spam
+    2. The admin saves its page with an empty reason
+    3. Expect: the job open, without a reason
     """
-    response = remove_in_admin(as_admin, removed_job)
+    job = make_job(employer)
+    job.remove(Job.RemovalReason.SPAM)
 
-    assert not LogEntry.objects.exists()
-    assert "0 jobs removed." in response.text
+    save_job_page(as_admin, job, "")
+
+    job.refresh_from_db()
+    assert job.status == Job.Status.OPEN
+    assert job.removed_reason == ""

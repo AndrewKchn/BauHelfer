@@ -5,7 +5,11 @@ from typing import override
 
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.contrib.postgres.fields import ArrayField
-from django.core.validators import MaxValueValidator, MinValueValidator
+from django.core.validators import (
+    MaxLengthValidator,
+    MaxValueValidator,
+    MinValueValidator,
+)
 from django.db import models, transaction
 from django.urls import reverse
 from django.utils import timezone
@@ -177,7 +181,8 @@ class User(AbstractUser):
 
         Django's login refuses an inactive user and drops their session on the next
         request. Open and filled jobs become "removed"; done and cancelled ones stay as
-        they are. The note is saved by the admin form, not here.
+        they are; their reason says the account was blocked (D21). The note is saved by
+        the admin form, not here.
         """
         # Imported here, not on top: apps.jobs.models imports this module.
         from apps.jobs.models import Job
@@ -188,8 +193,24 @@ class User(AbstractUser):
             self.is_active = False
             self.save(update_fields=["blocked_at", "blocked_reason", "is_active"])
             self.jobs.filter(status__in=[Job.Status.OPEN, Job.Status.FILLED]).update(
-                status=Job.Status.REMOVED
+                status=Job.Status.REMOVED,
+                removed_reason=Job.RemovalReason.ACCOUNT_BLOCKED,
+                removed_at=self.blocked_at,
             )
+
+    def block_appeal(self):
+        """The appeal of the current block, or None (#45, D17, D24).
+
+        An appeal sent before `blocked_at` belongs to an earlier block; one with a job
+        is about that job, not the account.
+        """
+        if self.blocked_at is None:
+            return None
+        return self.appeals.filter(job=None, sent_at__gte=self.blocked_at).first()
+
+    def can_appeal(self):
+        """Whether the user may appeal their block now: blocked, once per block (D17)."""
+        return self.is_blocked and self.block_appeal() is None
 
     def unblock(self):
         """Let the user log in again; the removed jobs stay removed (#45, D10, D12)."""
@@ -421,3 +442,74 @@ class SiteSettings(models.Model):
     def load(cls):
         """The one row; created with the defaults the first time it is asked for."""
         return cls.objects.get_or_create(pk=1)[0]
+
+
+class Appeal(models.Model):
+    """A user's appeal of their block, or an employer's of a removed job (#45, D16-D24).
+
+    One model for both (D24): `job` is empty for a block. The user writes the text; a
+    moderator decides in the admin and writes the answer the user reads on the site (D19).
+    """
+
+    class Decision(models.TextChoices):
+        ACCEPTED = "accepted", _("Accepted")
+        REJECTED = "rejected", _("Rejected")
+
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,  # deleting the account deletes its appeals
+        related_name="appeals",
+        verbose_name=_("user"),
+    )
+    job = models.ForeignKey(
+        "jobs.Job",  # a string: apps.jobs.models imports this module
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="appeals",
+        verbose_name=_("job"),
+    )
+    # D18. max_length alone limits only the form's field; the validator checks the model too.
+    text = models.TextField(
+        _("why is this a mistake?"),
+        max_length=2000,
+        validators=[MaxLengthValidator(2000)],
+    )
+    sent_at = models.DateTimeField(_("sent at"), auto_now_add=True)
+    decision = models.CharField(
+        _("decision"), max_length=10, choices=Decision.choices, blank=True
+    )
+    answer = models.TextField(
+        _("answer"), blank=True, help_text=_("The user reads it on the site.")
+    )
+    decided_at = models.DateTimeField(_("decided at"), null=True, blank=True)
+    decided_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,  # a moderator's account may go; the decision stays
+        null=True,
+        blank=True,
+        related_name="+",  # no user.decided_appeals: nothing needs it
+        verbose_name=_("decided by"),
+    )
+
+    class Meta:
+        verbose_name = _("appeal")
+        verbose_name_plural = _("appeals")
+
+    def __str__(self):
+        return f"{self.user} – {self.job or _('block')}"
+
+    def decide(self, decision, answer, moderator):
+        """Record the decision; "accepted" unblocks or brings the job back (D19, D22)."""
+        with transaction.atomic():
+            self.decision = decision
+            self.answer = answer
+            self.decided_by = moderator
+            self.decided_at = timezone.now()
+            self.save(update_fields=["decision", "answer", "decided_by", "decided_at"])
+            if decision != self.Decision.ACCEPTED:
+                return
+            if self.job is None:
+                self.user.unblock()
+            else:
+                self.job.restore()

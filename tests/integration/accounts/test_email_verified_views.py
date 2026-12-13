@@ -89,6 +89,9 @@ def test_admin_confirms_a_demo_account(admin_client):
             "email_verified_at_1": "10:00:00",
             "date_joined_0": user.date_joined.strftime("%Y-%m-%d"),
             "date_joined_1": user.date_joined.strftime("%H:%M:%S"),
+            # The appeals inline (#45): no rows.
+            "appeals-TOTAL_FORMS": "0",
+            "appeals-INITIAL_FORMS": "0",
         },
     )
 

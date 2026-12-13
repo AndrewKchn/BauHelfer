@@ -2,9 +2,9 @@
 
 from typing import override
 
-from django.contrib import admin, messages
-from django.utils.translation import gettext_lazy as _
-from django.utils.translation import ngettext
+from django.contrib import admin
+
+from apps.accounts.admin import JobAppealInline
 
 from .forms import JobPhotoForm
 from .models import Job, JobPhoto
@@ -34,29 +34,30 @@ class JobPhotoInline(admin.TabularInline):
 
 @admin.register(Job)
 class JobAdmin(admin.ModelAdmin):
-    """The job list, add, change and delete pages in /admin/ (#15), with photos (#64)."""
+    """The job list, add, change and delete pages in /admin/ (#15), with photos (#64)
+    and appeals (#45)."""
 
     list_display = ("__str__", "place", "workers_needed", "hourly_rate", "status")
     list_filter = ("status", "place", "job_type")
-    inlines = (JobPhotoInline,)
-    actions = ("remove_jobs",)
+    inlines = (JobPhotoInline, JobAppealInline)
 
-    @admin.action(description=_("Remove selected jobs"))
-    def remove_jobs(self, request, queryset):
-        """Set the ticked jobs to "removed" (#45, moderation.md D1, D6).
+    @override
+    def get_readonly_fields(self, request, obj=None):
+        """The removal's time is set by save_model() (#45, moderation.md D24)."""
+        return [*super().get_readonly_fields(request, obj), "removed_at"]
 
-        One save per job, not queryset.update(): admin's history (LogEntry) then records
-        who removed each job and when. Removed jobs are skipped, so the history has no
-        empty entries.
+    @override
+    def save_model(self, request, obj, form, change):
+        """Save the page; a newly chosen reason removes the job, a cleared one brings it
+        back (#45, D20, D22), as the block reason of a user (D12).
+
+        Saving with the same reason changes nothing, so the removal's time stays. Admin's
+        history records the change of the reason.
         """
-        jobs = list(queryset.exclude(status=Job.Status.REMOVED))
-        for job in jobs:
-            job.status = Job.Status.REMOVED
-            job.save(update_fields=["status"])
-            self.log_change(request, job, [{"changed": {"fields": ["status"]}}])
-        self.message_user(
-            request,
-            ngettext("%(count)d job removed.", "%(count)d jobs removed.", len(jobs))
-            % {"count": len(jobs)},
-            messages.SUCCESS,
-        )
+        super().save_model(request, obj, form, change)
+        if "removed_reason" not in form.changed_data:
+            return
+        if obj.removed_reason:
+            obj.remove(obj.removed_reason)
+        else:
+            obj.restore()

@@ -73,6 +73,9 @@ def change_page_post(job, uploads):
         # The formset's management form: how many rows, how many of them already exist.
         "photos-TOTAL_FORMS": len(uploads),
         "photos-INITIAL_FORMS": 0,
+        # The appeals inline (#45): no rows.
+        "appeals-TOTAL_FORMS": 0,
+        "appeals-INITIAL_FORMS": 0,
     }
     for number, upload in enumerate(uploads):
         data[f"photos-{number}-image"] = upload

@@ -163,6 +163,9 @@ def test_edit_user_profile_fields(as_admin):
             # date_joined is shown as two inputs: date and time.
             "date_joined_0": user.date_joined.strftime("%Y-%m-%d"),
             "date_joined_1": user.date_joined.strftime("%H:%M:%S"),
+            # The appeals inline (#45): no rows.
+            "appeals-TOTAL_FORMS": "0",
+            "appeals-INITIAL_FORMS": "0",
         },
     )
 
