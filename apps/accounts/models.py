@@ -14,7 +14,7 @@ from django.db import models, transaction
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
-from django.utils.translation import ngettext
+from django.utils.translation import ngettext, pgettext_lazy
 
 from .validators import validate_phone
 
@@ -452,8 +452,10 @@ class Appeal(models.Model):
     """
 
     class Decision(models.TextChoices):
-        ACCEPTED = "accepted", _("Accepted")
-        REJECTED = "rejected", _("Rejected")
+        # A context of their own: "appeal" is neuter in RU / UK, an application feminine,
+        # so the two cannot share one translation (moderation.md D31).
+        ACCEPTED = "accepted", pgettext_lazy("appeal", "Accepted")
+        REJECTED = "rejected", pgettext_lazy("appeal", "Rejected")
 
     user = models.ForeignKey(
         User,

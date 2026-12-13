@@ -11,7 +11,7 @@ from django.contrib import admin
 from django.contrib.admin.utils import flatten_fieldsets
 from django.core.exceptions import ValidationError
 from django.test import RequestFactory
-from django.utils import timezone
+from django.utils import timezone, translation
 
 from apps.accounts.admin import UserAdmin
 from apps.accounts.models import Appeal, User
@@ -544,3 +544,16 @@ def test_admin_fields_of_the_appeal_page(employer, moderator):
 
     assert {"decision", "answer"} <= set(fields)
     assert not {"decision", "answer"} & set(readonly)
+
+
+def test_decision_has_the_appeals_gender_in_russian():
+    """An appeal is "принято", an application "принята": each has its own word (D31).
+
+    1. Switch to Russian
+    2. Read the "accepted" label of an appeal's decision and of an application's status
+    3. Expect: "Принято" for the appeal (neuter), "Принята" for the application (feminine)
+    """
+    with translation.override("ru"):
+        assert str(Appeal.Decision.ACCEPTED.label) == "Принято"
+        assert str(Appeal.Decision.REJECTED.label) == "Отклонено"
+        assert str(Application.Status.ACCEPTED.label) == "Принята"
