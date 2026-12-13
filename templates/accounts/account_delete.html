@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Delete account" %} · BauHelfer{% endblock %}
+
+{% block content %}
+  <div class="card bg-base-100 shadow-sm">
+    <div class="card-body gap-4">
+      <h1 class="card-title text-2xl">{% translate "Delete your account?" %}</h1>
+
+      {% if jobs_in_the_way %}
+        {# D6: an accepted job still ahead blocks; the user cancels or withdraws first, #}
+        {# on the pages that email the other side. No form, so nothing to send. #}
+        <div role="alert" class="alert alert-warning">
+          <span>
+            {% if user.role == "employer" %}
+              {% translate "First cancel these jobs. Your accepted workers will get an email." %}
+            {% else %}
+              {% translate "First withdraw from these jobs, so the employer can find someone else." %}
+            {% endif %}
+          </span>
+        </div>
+        <ul class="flex flex-col gap-2">
+          {% for job in jobs_in_the_way %}
+            <li>
+              <a class="link" href="{% if user.role == 'employer' %}{% url 'job_detail' job.pk %}{% else %}{% url 'my_applications' %}{% endif %}">
+                {{ job.date|date:"SHORT_DATE_FORMAT" }} · {{ job.get_job_type_display }} · {{ job.get_place_display }}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        {# D5: what goes, also for the other side (D1), and the export first. #}
+        <p>
+          {% if user.role == "employer" %}
+            {% translate "This deletes your profile, your jobs with their photos, the applications to them, your chats and reviews. It cannot be undone." %}
+          {% else %}
+            {% translate "This deletes your profile, your applications, chats and reviews. It cannot be undone." %}
+          {% endif %}
+        </p>
+        <p>{% translate "The people you worked with lose your chats with them and your reviews too." %}</p>
+        <p>
+          {% translate "Nothing can be downloaded afterwards." %}
+          <a href="{% url 'data_export' %}" class="link">{% translate "Download my data" %}</a>
+        </p>
+
+        {# Deleting changes data, so it is a POST with a CSRF token (D4: the password). #}
+        <form method="post" class="flex flex-col gap-2" novalidate>
+          {% csrf_token %}
+          <label class="label" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+          <input type="password" name="{{ form.password.html_name }}" id="{{ form.password.id_for_label }}"
+                 autocomplete="current-password" required
+                 class="input w-full{% if form.password.errors %} input-error{% endif %}"
+                 {% if form.password.errors %}aria-invalid="true" aria-describedby="password-error"{% endif %}>
+          {% if form.password.errors %}
+            <p id="password-error" class="text-sm text-error">{{ form.password.errors.0 }}</p>
+          {% endif %}
+          <button type="submit" class="btn btn-error w-full mt-2">{% translate "Delete my account" %}</button>
+        </form>
+      {% endif %}
+
+      {% if user.role == "employer" %}
+        <a href="{% url 'employer_profile' %}" class="btn btn-ghost w-full">{% translate "Back to my profile" %}</a>
+      {% elif user.role == "worker" %}
+        <a href="{% url 'worker_profile' %}" class="btn btn-ghost w-full">{% translate "Back to my profile" %}</a>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

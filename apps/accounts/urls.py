@@ -71,6 +71,7 @@ urlpatterns = [
     ),
     # The user's own data as a JSON file (#44, account-deletion.md D8).
     path("export/", views.DataExportView.as_view(), name="data_export"),
+    path("delete/", views.AccountDeleteView.as_view(), name="account_delete"),
     # Password reset in four steps: ask for the email -> "email sent" -> new password -> done.
     path(
         "password-reset/",

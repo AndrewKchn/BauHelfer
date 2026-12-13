@@ -5,7 +5,7 @@ from typing import override
 
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import login
+from django.contrib.auth import login, logout
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.core.exceptions import ValidationError
@@ -30,9 +30,11 @@ from django.views.generic import (
 
 from apps.reviews.models import Review
 
+from .deletion import jobs_in_the_way
 from .emails import send_verification_email
 from .export import export_data
 from .forms import (
+    AccountDeleteForm,
     EmployerProfileForm,
     NameAndPhoneForm,
     ResendVerificationForm,
@@ -439,6 +441,48 @@ class DataExportView(LoginRequiredMixin, View):
         # attachment: the browser saves the file instead of showing it.
         response["Content-Disposition"] = f'attachment; filename="{name}"'
         return response
+
+
+class AccountDeleteView(LoginRequiredMixin, FormView):
+    """ "Delete account": what goes, the jobs in the way, the password (#44).
+
+    account-deletion.md D1, D4-D6, D10. GET shows the page; POST with the right password
+    deletes the user, and CASCADE takes their profile, jobs, photos and files,
+    applications, chats, reviews and translations (D1). While an accepted job is still
+    ahead the page lists it instead of the form, and a POST deletes nothing (D6).
+    """
+
+    form_class = AccountDeleteForm
+    template_name = "accounts/account_delete.html"
+
+    @override
+    def get_form_kwargs(self):
+        """The form checks the password of the logged-in user."""
+        return {"user": self.request.user, **super().get_form_kwargs()}
+
+    @override
+    def get_context_data(self, **kwargs):
+        """The jobs in the way (D6): the page shows them instead of the form."""
+        return super().get_context_data(
+            jobs_in_the_way=jobs_in_the_way(self.request.user), **kwargs
+        )
+
+    @override
+    def form_valid(self, form):
+        """Delete the account, log out and go home with a message (D10).
+
+        The jobs are read again: one may have been accepted since the page was opened,
+        or the POST was sent by hand.
+        """
+        user = self.request.user
+        if jobs_in_the_way(user):
+            return self.render_to_response(self.get_context_data(form=form))
+        user_id = user.pk
+        logout(self.request)  # ends the session first; `user` stays in memory
+        user.delete()
+        logger.info("Account deleted: user_id=%s", user_id)
+        messages.success(self.request, _("Your account has been deleted."))
+        return redirect("home")
 
 
 class LanguageView(View):
