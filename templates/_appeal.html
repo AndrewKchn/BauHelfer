@@ -1,7 +1,8 @@
 {% load i18n %}{% comment %}
   The appeal of a block (/blocked/) or of a removed job (its page): the form until the
   user appeals, then when it was sent and the moderator's answer (#45, moderation.md D17,
-  D18, D22). Needs `appeal` (None before) and `form` (None once appealed); `action`, the
+  D18, D22). Needs `appeal` (None before) and `form` (shown only without an appeal;
+  None where no appeal is allowed); `action`, the
   form's address, defaults to the page itself.
 {% endcomment %}
 {% if appeal %}

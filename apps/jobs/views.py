@@ -688,17 +688,12 @@ def query_id(request, name):
 class JobAppealView(EmployerRequiredMixin, JobDetailView):
     """POST: the employer appeals the removal of their job on its page (#45, D22).
 
-    A JobDetailView, as JobApplyView: a form with errors is shown on the same page. Only
-    the employer's own job (another's gives 404), once per removal (D17), never one
-    removed by the block of their account (D21).
+    A JobDetailView, as JobApplyView: a form with errors is shown on the same page. Its
+    visible_to() already gives another employer 404 for a removed job (D2). Once per
+    removal (D17), never one removed by the block of their account (D21).
     """
 
     http_method_names = ("post",)
-
-    @override
-    def get_queryset(self):
-        """Only the logged-in employer's jobs."""
-        return super().get_queryset().filter(employer=self.request.user)
 
     def post(self, request, *args, **kwargs):
         """Save the appeal, or show the page again with the form's errors."""

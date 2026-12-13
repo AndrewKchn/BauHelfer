@@ -121,8 +121,8 @@ class BlockedView(View):
         return super().dispatch(request, *args, **kwargs)
 
     def get(self, request):
-        """The reason, and the form or the appeal already sent."""
-        return self.page(AppealForm() if self.blocked_user.can_appeal() else None)
+        """The reason, and the form or the appeal already sent (the template picks)."""
+        return self.page(AppealForm())
 
     def post(self, request):
         """Save the appeal once per block; with errors, the page again."""
@@ -137,7 +137,7 @@ class BlockedView(View):
         return redirect("blocked")
 
     def page(self, form):
-        """The page with `form` (None once appealed)."""
+        """The page with `form`, shown only while there is no appeal."""
         user = self.blocked_user
         context = {"blocked_user": user, "appeal": user.block_appeal(), "form": form}
         return render(self.request, self.template_name, context)
