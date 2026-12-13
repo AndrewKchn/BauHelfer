@@ -69,6 +69,8 @@ urlpatterns = [
         views.EmployerProfileEditView.as_view(),
         name="employer_profile_edit",
     ),
+    # The user's own data as a JSON file (#44, account-deletion.md D8).
+    path("export/", views.DataExportView.as_view(), name="data_export"),
     # Password reset in four steps: ask for the email -> "email sent" -> new password -> done.
     path(
         "password-reset/",

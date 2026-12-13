@@ -10,12 +10,15 @@ from django.contrib.auth import views as auth_views
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone, translation
+from django.utils.decorators import method_decorator
 from django.utils.http import urlsafe_base64_decode
 from django.utils.translation import gettext_lazy as _
 from django.views import i18n
+from django.views.decorators.cache import never_cache
 from django.views.generic import (
     CreateView,
     DetailView,
@@ -28,6 +31,7 @@ from django.views.generic import (
 from apps.reviews.models import Review
 
 from .emails import send_verification_email
+from .export import export_data
 from .forms import (
     EmployerProfileForm,
     NameAndPhoneForm,
@@ -415,6 +419,26 @@ class EmployerProfileEditView(ProfileEditView):
     profile_form_class = EmployerProfileForm
     profile_name = "employer_profile"
     success_url_name = "employer_profile"
+
+
+@method_decorator(never_cache, name="dispatch")
+class DataExportView(LoginRequiredMixin, View):
+    """The user's own data as a JSON file to download (#44, account-deletion.md D2, D9).
+
+    GET only: it changes nothing. never_cache: the file holds personal data, so no
+    browser or proxy may keep a copy (Cache-Control: private, no-store).
+    """
+
+    def get(self, request):
+        response = JsonResponse(
+            export_data(request.user),
+            # Indented and with ä, ü, я as they are, so it reads in a text editor (D9).
+            json_dumps_params={"indent": 2, "ensure_ascii": False},
+        )
+        name = f"bauhelfer-data-{timezone.localdate().isoformat()}.json"
+        # attachment: the browser saves the file instead of showing it.
+        response["Content-Disposition"] = f'attachment; filename="{name}"'
+        return response
 
 
 class LanguageView(View):

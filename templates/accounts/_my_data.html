@@ -1,0 +1,11 @@
+{% load i18n %}
+{# The user's own data at the bottom of their profile page (#44, account-deletion.md D7). #}
+<section class="card mt-4 bg-base-100 shadow-sm">
+  <div class="card-body gap-3">
+    <h2 class="card-title text-lg">{% translate "My data" %}</h2>
+    <p class="text-sm text-base-content/70">{% translate "Everything we keep about you and your jobs, applications, chats and reviews, as one file." %}</p>
+    <div class="card-actions">
+      <a href="{% url 'data_export' %}" class="btn btn-outline w-full sm:w-auto">{% translate "Download my data" %}</a>
+    </div>
+  </div>
+</section>
