@@ -74,6 +74,9 @@ class LoginForm(AuthenticationForm):
             "unconfirmed": _(
                 "Please confirm your email first. We sent you a link when you signed up."
             ),
+            "blocked": _(
+                "Your account was blocked by a moderator. Reason: %(reason)s."
+            ),
         }
 
     @override
@@ -82,18 +85,22 @@ class LoginForm(AuthenticationForm):
 
         Django's ModelBackend refuses inactive users, so authenticate() failed for them too
         (docs/specs/email-verification.md R6, D2). The hint needs the right password, so it
-        does not show which addresses are registered; an account blocked by an admin (its
-        address confirmed) gets the usual error.
+        does not show which addresses are registered. The same way, an account blocked by a
+        moderator reads the block and its reason, before the hint (#45, moderation.md D13).
         """
         try:
             user = User.objects.get_by_natural_key(self.cleaned_data.get("username"))
         except User.DoesNotExist:
             return super().get_invalid_login_error()
-        if (
-            not user.is_active
-            and user.email_verified_at is None
-            and user.check_password(self.cleaned_data.get("password"))
-        ):
+        if not user.check_password(self.cleaned_data.get("password")):
+            return super().get_invalid_login_error()
+        if user.is_blocked:
+            return forms.ValidationError(
+                self.error_messages["blocked"],
+                code="blocked",
+                params={"reason": user.get_blocked_reason_display()},
+            )
+        if not user.is_active and user.email_verified_at is None:
             return forms.ValidationError(
                 self.error_messages["unconfirmed"], code="unconfirmed"
             )

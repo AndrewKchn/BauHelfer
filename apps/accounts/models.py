@@ -6,7 +6,7 @@ from typing import override
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.contrib.postgres.fields import ArrayField
 from django.core.validators import MaxValueValidator, MinValueValidator
-from django.db import models
+from django.db import models, transaction
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -76,6 +76,16 @@ class User(AbstractUser):
         ROMANIAN = "ro", "Română"
         TURKISH = "tr", "Türkçe"
 
+    class BlockReason(models.TextChoices):
+        """Why a moderator blocked the user; the user reads it at login (#45, D9, D11)."""
+
+        FRAUD = "fraud", _("Fraud")
+        ILLEGAL_WORK = "illegal_work", _("Illegal work")
+        HARASSMENT = "harassment", _("Harassment")
+        SPAM = "spam", _("Spam")
+        FAKE_PROFILE = "fake_profile", _("Fake profile")
+        OTHER = "other", _("Other")
+
     # Replace AbstractUser's username and first/last name with email and one name field.
     username = None
     first_name = None
@@ -124,6 +134,23 @@ class User(AbstractUser):
         _("work permit confirmed at"), null=True, blank=True
     )
 
+    # A block by a moderator (#45, moderation.md D8, D9, D11): when, the reason the user reads
+    # at login, and a note only moderators see. Kept apart from is_active, which also means
+    # "address not confirmed yet" (#81).
+    blocked_at = models.DateTimeField(_("blocked at"), null=True, blank=True)
+    blocked_reason = models.CharField(
+        _("block reason"),
+        max_length=20,
+        choices=BlockReason.choices,
+        blank=True,
+        help_text=_("Choose a reason to block the user; clear it to unblock."),
+    )
+    blocked_note = models.TextField(
+        _("moderator's note"),
+        blank=True,
+        help_text=_("Only moderators see it."),
+    )
+
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ()  # asked by createsuperuser besides email and password
 
@@ -140,13 +167,44 @@ class User(AbstractUser):
             and self.work_permit_confirmed_at is not None
         )
 
+    @property
+    def is_blocked(self):
+        """Whether a moderator has blocked this user (#45, moderation.md D8)."""
+        return self.blocked_at is not None
+
+    def block(self, reason):
+        """Block the user: log them out for good and remove their open jobs (#45, D8, D10).
+
+        Django's login refuses an inactive user and drops their session on the next
+        request. Open and filled jobs become "removed"; done and cancelled ones stay as
+        they are. The note is saved by the admin form, not here.
+        """
+        # Imported here, not on top: apps.jobs.models imports this module.
+        from apps.jobs.models import Job
+
+        with transaction.atomic():
+            self.blocked_at = timezone.now()
+            self.blocked_reason = reason
+            self.is_active = False
+            self.save(update_fields=["blocked_at", "blocked_reason", "is_active"])
+            self.jobs.filter(status__in=[Job.Status.OPEN, Job.Status.FILLED]).update(
+                status=Job.Status.REMOVED
+            )
+
+    def unblock(self):
+        """Let the user log in again; the removed jobs stay removed (#45, D10, D12)."""
+        self.blocked_at = None
+        self.blocked_reason = ""
+        self.is_active = True
+        self.save(update_fields=["blocked_at", "blocked_reason", "is_active"])
+
     def can_get_verification_email(self):
         """Whether a confirmation link may go out now (#81, R9).
 
         Only to an unconfirmed address, active or not (D11), and not again within
         VERIFICATION_EMAIL_PAUSE: nobody can flood an address with our emails (D10).
         """
-        if self.email_verified_at is not None:
+        if self.email_verified_at is not None or self.is_blocked:  # blocked: #45, D8
             return False
         if self.verification_sent_at is None:
             return True

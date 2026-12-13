@@ -70,6 +70,11 @@ class UserAdmin(BaseUserAdmin):
             },
         ),
         (_("Important dates"), {"fields": ("last_login", "date_joined")}),
+        # A reason blocks, an empty one unblocks (#45, moderation.md D9, D12).
+        (
+            _("Block"),
+            {"fields": ("blocked_reason", "blocked_note", "blocked_at")},
+        ),
     )
     # The "Add user" page: only what is needed to create an account.
     add_fieldsets = (
@@ -90,6 +95,29 @@ class UserAdmin(BaseUserAdmin):
             User.Role.EMPLOYER: [EmployerProfileInline],
         }
         return inlines.get(obj.role, []) if obj is not None else []
+
+    @override
+    def get_readonly_fields(self, request, obj=None):
+        """The block's date is set by save_model(); nobody blocks themselves (#45, D15)."""
+        readonly = [*super().get_readonly_fields(request, obj), "blocked_at"]
+        if obj is not None and obj.pk == request.user.pk:
+            readonly.append("blocked_reason")
+        return readonly
+
+    @override
+    def save_model(self, request, obj, form, change):
+        """Save the page; a newly chosen reason blocks, a cleared one unblocks (#45, D12).
+
+        block() also removes the user's open jobs (D10). Saving with the same reason
+        changes nothing about the block, so its date stays.
+        """
+        super().save_model(request, obj, form, change)
+        if "blocked_reason" not in form.changed_data:
+            return
+        if obj.blocked_reason:
+            obj.block(obj.blocked_reason)
+        else:
+            obj.unblock()
 
 
 @admin.register(SiteSettings)

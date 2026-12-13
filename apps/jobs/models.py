@@ -609,11 +609,13 @@ class Application(models.Model):
         Only an accepted application, and only until the day the job ends is over, Munich
         time (contacts.md R1, D2, D4): on the day itself a late worker can still call. The
         one rule for the job page and "My applications" (#26). Never while a moderator has
-        removed the job (#45, moderation.md D3).
+        removed the job (#45, moderation.md D3) or blocked one of the two (D10, D14).
         """
         return (
             self.status == self.Status.ACCEPTED
             and self.job.status != Job.Status.REMOVED
+            and not self.worker.is_blocked
+            and not self.job.employer.is_blocked
             and not self.job.is_over
         )
 

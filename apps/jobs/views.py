@@ -761,6 +761,11 @@ def back_to(application):
 class ApplicationAcceptView(OwnApplicationMixin, View):
     """POST: accept an application, part of a crew if fewer places are left (R3, R6)."""
 
+    @override
+    def get_queryset(self):
+        """Not of a worker a moderator blocked: 404, as for anything else (#45, D10)."""
+        return super().get_queryset().filter(worker__blocked_at__isnull=True)
+
     def post(self, request, *args, **kwargs):
         """Accept, say how many workers were taken and whether the job is filled now."""
         application = self.get_object()

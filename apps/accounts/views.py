@@ -139,7 +139,11 @@ class VerifyEmailView(View):
     template_name = "registration/verify_email.html"
 
     def get_user(self, uidb64, token):
-        """The user the link was made for, or None for a wrong, used or expired link."""
+        """The user the link was made for, or None for a wrong, used or expired link.
+
+        None for a blocked user too: the link must not make the account active again (#45,
+        moderation.md D8).
+        """
         try:
             user = User.objects.get(pk=urlsafe_base64_decode(uidb64).decode())
         # Not base64, not a number, no such user: all mean a made-up link.
@@ -151,7 +155,7 @@ class VerifyEmailView(View):
             User.DoesNotExist,
         ):
             return None
-        if not email_verification_token.check_token(user, token):
+        if user.is_blocked or not email_verification_token.check_token(user, token):
             return None
         return user
 

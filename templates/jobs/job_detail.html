@@ -156,7 +156,12 @@
                       {# own: next to "2 workers" and the badge it broke at 360 px. #}
                       <p class="text-sm">{% include "reviews/_rating.html" with rating=application.worker_rating short=True %}</p>
                     </div>
-                    {% include "jobs/_application_status_badge.html" %}
+                    {# A moderator blocked the worker: that, not the status (#45, moderation.md D10). #}
+                    {% if worker.is_blocked %}
+                      <span class="badge badge-error shrink-0 font-semibold">{% translate "Blocked" %}</span>
+                    {% else %}
+                      {% include "jobs/_application_status_badge.html" %}
+                    {% endif %}
                   </div>
                   {# The rest on the box's full width, nothing under the avatar. Chips wrap as a #}
                   {# whole. The work permit only when it is missing: nobody can apply without #}
@@ -234,8 +239,10 @@
                   </div>
                   {# Decisions only on a pending application of an open job (#24, R7, D5). #}
                   {# Plain POST forms: the page reloads at this application (D3, D8). #}
+                  {# A blocked worker can only be rejected (#45, D10). #}
                   {% if job.status == "open" and application.status == "pending" %}
-                    <div class="grid grid-cols-2 gap-2">
+                    <div class="grid {% if worker.is_blocked %}grid-cols-1{% else %}grid-cols-2{% endif %} gap-2">
+                      {% if not worker.is_blocked %}
                       <form method="post" action="{% url 'application_accept' application.pk %}">
                         {% csrf_token %}
                         <button type="submit" class="btn btn-success w-full">
@@ -247,6 +254,7 @@
                           {% endif %}
                         </button>
                       </form>
+                      {% endif %}
                       {# The browser asks first, as for Cancel: a rejected worker cannot apply #}
                     {# again (D16, D27). |safe before |escapejs: see Cancel below. #}
                     {% blocktranslate asvar reject_question with name=worker.name|safe %}Reject {{ name }}? This cannot be undone.{% endblocktranslate %}
@@ -256,7 +264,7 @@
                       </form>
                     </div>
                     {# Told before the tap: the others will be closed (R8, D9). #}
-                    {% if application.workers_offered >= places_left %}
+                    {% if application.workers_offered >= places_left and not worker.is_blocked %}
                       <p class="text-sm text-base-content/70">{% translate "Accepting fills the job: the other pending applications will be closed." %}</p>
                     {% endif %}
                   {% endif %}
