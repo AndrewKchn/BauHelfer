@@ -79,11 +79,11 @@ def test_distance_is_written_as_the_reader_writes_numbers(jobs):
 def test_radius_labels_follow_each_readers_language():
     """The radius drop-down is in the language of each request, not of the first one.
 
-    1. Open the job list in English, then in Russian
-    2. Expect: "5 km" in English; "5 км" and "в радиусе" in Russian
+    1. Open the job list with near on in English, then in Russian
+    2. Expect: "5 km" chosen in English; "5 км" chosen and "в радиусе" in Russian
     """
-    english = Visitor(language="en").get("home")
-    russian = Visitor(language="ru").get("home")
+    english = Visitor(language="en").get("home", data={"near": "48.12,11.55"})
+    russian = Visitor(language="ru").get("home", data={"near": "48.12,11.55"})
 
     assertContains(english, '<option value="5" selected>5 km</option>', html=True)
     assertContains(russian, '<option value="5" selected>5 км</option>', html=True)
@@ -95,13 +95,16 @@ def test_near_me_and_the_job_type_both_apply(jobs):
 
     1. Make the two jobs (demolition)
     2. Open the job list with near on and job type site cleaning
-    3. Expect: "No jobs match these filters." and "Reset filters"
+    3. Expect: the hint for an empty radius (#42 D17, test_place_radius_views.py) and
+       "Reset filters"
     """
     response = Visitor().get(
         "home", data={**NEAR_SENDLING, "job_type": "site_cleaning"}
     )
 
-    assertContains(response, "No jobs match these filters.")
+    assertContains(
+        response, "No jobs within 3 km. Try a bigger radius or turn off Near me."
+    )
     assertContains(response, "Reset filters")
 
 

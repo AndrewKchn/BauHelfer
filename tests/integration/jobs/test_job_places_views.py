@@ -11,7 +11,7 @@ from django.urls import reverse
 from pytest_django.asserts import assertContains, assertNotContains
 
 from apps.jobs.models import Job
-from tests.support.factories import form_data, make_employer, make_job, make_worker
+from tests.support.factories import form_data, make_employer, make_job
 from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(41)]
@@ -102,18 +102,7 @@ def test_search_without_result_says_so_and_offers_outside(employer):
     assert suggestions(response) == ["outside_munich"]
 
 
-def test_search_is_for_employers_only():
-    """A guest is sent to log in, a worker is refused (D18).
-
-    1. Open place_search as a guest, then as a worker
-    2. Expect: a redirect to the login page; 403
-    """
-    guest = Visitor().get("place_search", data={"q": "8136"})
-    worker = Visitor(make_worker()).get("place_search", data={"q": "8136"})
-
-    assert guest.status_code == 302
-    assert guest["Location"].startswith(reverse("login"))
-    assert worker.status_code == 403
+# Who may use place_search: changed by #42 (job-map.md D15), test_place_radius_views.py.
 
 
 def test_job_form_has_the_search_field_and_the_plain_list(employer):
