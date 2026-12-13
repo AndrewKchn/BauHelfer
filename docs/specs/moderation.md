@@ -1,7 +1,7 @@
 # Spec: moderation in the admin panel (#45)
 
 Status: **agreed for iteration 1**, before any tests. I decided D1 and D2 and accepted
-Claude's defaults D3–D6 on 2026-12-13. The decisions of iterations 2 and 3 are added before
+Claude's defaults D3–D6 on 2026-12-13; after checking the pages by hand I decided D7. The decisions of iterations 2 and 3 are added before
 their tests.
 
 ## Goal
@@ -45,6 +45,7 @@ D4. **"My jobs" gets a tab "Removed by a moderator"; on "My applications" every 
     follows the order of `Job.Status`, in `badge-warning` (red is already "Cancelled"). For
     the worker it is the same as a cancelled job (my-applications.md D9): nobody will answer
     it. Revisit when workers ask to tell a removed job from a cancelled one.
+    **Changed by D7:** the worker gets a "Removed by a moderator" tab too.
 D5. **No emails when a job is removed** (Claude's default, accepted). The notice of D2 and
     the tab of D4 explain it on the site. Revisit when someone complains that they did not
     understand where a job went.
@@ -52,11 +53,20 @@ D6. **An admin action "Remove selected jobs"** (Claude's default, accepted). On 
     list in the admin: tick jobs, pick the action, they become `REMOVED`; the filter by
     status is already there. Admin's history (LogEntry) records the change, so it shows who
     removed a job and when. Revisit when moderators need to see removals without the admin.
+D7. **"My applications" gets the same yellow tab "Removed by a moderator"; every application
+    of a removed job is in it** (mine, 2026-12-13, after checking the pages by hand; option
+    B; criterion: both sides see the same word, and "Cancelled" does not tell "the employer
+    cancelled" from "a moderator removed"). It follows "Cancelled", in `badge-warning`, and
+    takes its label from `Job.Status.REMOVED`, so there is no new string to translate. The
+    card keeps its line "A moderator removed this job.", as the other tabs keep theirs.
+    Rejected: A, keeping "Cancelled" (D4); C, "Cancelled" with a yellow badge on the card
+    (the worker's card has no badge; the tab would still say "Cancelled"). Revisit when a
+    removed job must look like a cancelled one to the worker (e.g. to keep a dispute quiet).
 
 ## Iterations
 
-1. **Removing a job** (D1–D6): the status and its migration; the 404 of D2 and the notice;
-   contacts and chat (D3); the tabs (D4); the admin action (D6).
+1. **Removing a job** (D1–D7): the status and its migration; the 404 of D2 and the notice;
+   contacts and chat (D3); the tabs (D4, D7); the admin action (D6).
 2. **Blocking a user**: decisions before its tests.
 3. **Search and filters, reviews, one photo**: decisions before its tests.
 4. **Translations** into the 7 languages.
@@ -65,5 +75,5 @@ D6. **An admin action "Remove selected jobs"** (Claude's default, accepted). On 
 
 - **A removed job's text stays visible to its applicants (D2).** They saw it before; the
   notice tells them it was removed.
-- **Nobody is told (D5).** An employer learns it from the tab, a worker from the notice or
-  the "Cancelled" tab.
+- **Nobody is told (D5).** Both learn it from the "Removed by a moderator" tab of their
+  list (D4, D7) or the notice on the job page.
