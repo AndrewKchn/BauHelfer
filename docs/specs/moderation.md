@@ -1,8 +1,9 @@
 # Spec: moderation in the admin panel (#45)
 
 Status: **agreed for iteration 1**, before any tests. I decided D1 and D2 and accepted
-Claude's defaults D3–D6 on 2026-12-13; after checking the pages by hand I decided D7. The decisions of iterations 2 and 3 are added before
-their tests.
+Claude's defaults D3–D6 on 2026-12-13; after checking the pages by hand I decided D7.
+Iteration 2: I decided D8–D10 and accepted Claude's defaults D11–D15 on 2026-12-13. The
+decisions of iteration 3 are added before their tests.
 
 ## Goal
 
@@ -63,13 +64,76 @@ D7. **"My applications" gets the same yellow tab "Removed by a moderator"; every
     (the worker's card has no badge; the tab would still say "Cancelled"). Revisit when a
     removed job must look like a cancelled one to the worker (e.g. to keep a dispute quiet).
 
+### Iteration 2: blocking a user
+
+Today `is_active = False` already stops a user: Django's `ModelBackend` refuses the login,
+and `AuthenticationMiddleware` loads the user again on every request through
+`backend.get_user()`, which returns `None` for an inactive one, so a user who is logged in is
+out at the next click. But `is_active = False` also means "email not confirmed yet" (#81):
+the confirmation link sets it back to `True`, so an unconfirmed account that a moderator
+blocks unblocks itself with its old link.
+
+D8. **A blocked user has `blocked_at` (a date); blocking also sets `is_active = False`**
+    (mine, 2026-12-13; option B; criterion: one field, one meaning). The admin list filters by
+    it, and it shows when. The confirmation link and "Send the link again" (#81) refuse a
+    blocked account, so blocking holds for an unconfirmed one too. Unticking "Active" alone
+    is not blocking: it means what it meant before. Rejected: A, `is_active` alone (the hole
+    above; blocked and unconfirmed users look the same); C, `is_active` with blocking only
+    for confirmed accounts (the meaning lives in a pair of fields). Revisit when a block
+    must end by itself after a time.
+D9. **The reason comes from a fixed list and is shown to the user; a free note is for
+    moderators only** (mine, 2026-12-13, after comparing how Facebook, Google, Reddit and
+    Kleinanzeigen do it; option C with an appeal form in iteration 3). A list can be
+    translated once, like the skills, so the user reads the reason in their language; a
+    text the moderator writes could not be (as D1 C). The EU Digital Services Act asks
+    platforms for a statement of reasons (Art. 17) and a way to complain (Art. 20); this
+    student project is not bound by it, but follows the same shape. Rejected: A, nothing
+    (the user only sees "Wrong email or password." and the password reset stays silent: a
+    dead end); B, the reason and an email address (the site has no public address, #43 is in
+    Stretch); D, a form that emails the moderators (needs a moderators' mailbox, leaves no
+    traces in the admin). Revisit when moderators need a reason the list does not have.
+D10. **Blocking stops the user's effect on the site, and keeps the traces** (mine,
+     2026-12-13; option B). Their open and filled jobs become `REMOVED` (iteration 1); the
+     contacts between them and anyone are hidden (`shows_contacts`); they get no emails;
+     an employer sees "Blocked" on their applications and cannot accept them. Applications,
+     chats and reviews stay. Unblocking gives back the login, the contacts and the emails,
+     not the jobs: the moderator sets a job's status back by hand (as D3). Rejected: A, only
+     the login (a fraud's jobs stay listed and his phone in use; workers apply into the
+     void); C, unblocking brings the jobs back (it must remember which jobs the block
+     removed; unblocking is rare). Revisit when moderators unblock often.
+D11. **The reasons: fraud, illegal work, harassment, spam, fake profile, other** (Claude's
+     default, accepted). "Illegal work" is the case of #45's example ("cash only, no
+     papers"). Revisit as D9.
+D12. **A moderator blocks on the user's admin page by choosing a reason; clearing it
+     unblocks** (Claude's default, accepted). `UserAdmin.save_model()` sets `blocked_at` and
+     `is_active = False` when a reason is chosen, and clears both when it is emptied; the
+     note is a text field next to it. No admin action: an action cannot ask for the reason
+     without a page of its own. Admin's history records the change. Revisit when moderators
+     block many users at once.
+D13. **At login, with the right password, a blocked user reads "Your account was blocked by
+     a moderator. Reason: …"** (Claude's default, accepted). The same way as the hint for
+     an unconfirmed address (#81, email-verification.md D2): only with the right password, so
+     the form still does not show which addresses are registered. Iteration 3 adds the
+     link to the appeal. Revisit with iteration 3.
+D14. **Only `shows_contacts` and the emails read `blocked_at`; the job list does not**
+     (Claude's default, accepted). The jobs are already removed by D10, so the list needs no
+     second rule. Revisit when blocking must not remove jobs.
+D15. **A moderator cannot block themselves** (Claude's default, accepted). The admin form
+     refuses a reason on one's own account, so nobody locks the last moderator out by
+     mistake. Revisit when there are several moderators.
+
 ## Iterations
 
 1. **Removing a job** (D1–D7): the status and its migration; the 404 of D2 and the notice;
    contacts and chat (D3); the tabs (D4, D7); the admin action (D6).
-2. **Blocking a user**: decisions before its tests.
-3. **Search and filters, reviews, one photo**: decisions before its tests.
-4. **Translations** into the 7 languages.
+2. **Blocking a user** (D8–D15): `blocked_at`, the reason and the note, and their
+   migration; the admin page (D12, D15); the login message (D13); the #81 link and resend
+   (D8); jobs, contacts, emails and the "Blocked" badge (D10).
+3. **Appeals**: the page with the form, `Appeal` (for an account or a removed job), its
+   admin list and inline, the count in the header for moderators; decisions before its
+   tests.
+4. **Search and filters, reviews, one photo**: decisions before its tests.
+5. **Translations** into the 7 languages.
 
 ## Known limitations
 
