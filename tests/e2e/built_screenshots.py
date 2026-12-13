@@ -65,10 +65,10 @@ def test_save_built_screenshots(page):
        an accepted, a pending and a past application (#26); Andrii rated three times by
        another employer, both sides (#39); a chat of the employer with the accepted Mehmet
        (#35)
-    2. Open the job list as a guest, the job page as the worker, the chat with Mehmet,
-       "Post a job", "My jobs", the job page with the applications and Andrii's worker page
-       as the employer, "My applications" as Ivan, on a 390 x 844 screen in the light
-       theme
+    2. Open the job list and the job map with "Near me" (#42) as a guest, the job page
+       as the worker, the chat with Mehmet, "Post a job", "My jobs", the job page with
+       the applications and Andrii's worker page as the employer, "My applications" as
+       Ivan, on a 390 x 844 screen in the light theme
     3. Expect: one full-page PNG per screen in docs/mockups/built/
     """
     OUT.mkdir(exist_ok=True)
@@ -294,6 +294,8 @@ def test_save_built_screenshots(page):
     page.emulate_media(color_scheme="light")
     page.set_viewport_size(MOCKUP)
     shoot(page, "/", "jobs-list")
+    # "Near me" in Ludwigsvorstadt, 10 km: the three jobs and "You" (#42); tiles from OSM.
+    shoot(page, "/jobs/map/?near=48.13,11.56&km=10", "map")
     log_in(page, "ana@example.com")
     shoot(page, f"/jobs/{job.pk}/", "job-detail")
     page.context.clear_cookies()
