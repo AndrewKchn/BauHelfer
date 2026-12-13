@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 19:20+0100\n"
+"POT-Creation-Date: 2026-12-14 00:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -31,6 +31,14 @@ msgstr "Uprawnienia"
 msgid "Important dates"
 msgstr "Ważne daty"
 
+#: apps/accounts/admin.py
+msgid "Block"
+msgstr "Blokada"
+
+#: apps/accounts/admin.py templates/jobs/job_detail.html
+msgid "Blocked"
+msgstr "Zablokowany"
+
 #: apps/accounts/forms.py
 msgid "Wrong email or password."
 msgstr "Nieprawidłowy e-mail lub hasło."
@@ -38,6 +46,11 @@ msgstr "Nieprawidłowy e-mail lub hasło."
 #: apps/accounts/forms.py
 msgid "Please confirm your email first. We sent you a link when you signed up."
 msgstr "Najpierw proszę potwierdzić e-mail. Link wysłaliśmy przy rejestracji."
+
+#: apps/accounts/forms.py templates/registration/blocked.html
+#, python-format
+msgid "Your account was blocked by a moderator. Reason: %(reason)s."
+msgstr "Konto zostało zablokowane przez moderatora. Powód: %(reason)s."
 
 #: apps/accounts/forms.py templates/accounts/employer_profile.html
 #: templates/accounts/worker_profile.html
@@ -95,6 +108,30 @@ msgstr "Zleceniodawca"
 msgid "Worker"
 msgstr "Pracownik"
 
+#: apps/accounts/models.py apps/jobs/models.py
+msgid "Fraud"
+msgstr "Oszustwo"
+
+#: apps/accounts/models.py apps/jobs/models.py
+msgid "Illegal work"
+msgstr "Praca nielegalna"
+
+#: apps/accounts/models.py
+msgid "Harassment"
+msgstr "Nękanie"
+
+#: apps/accounts/models.py apps/jobs/models.py
+msgid "Spam"
+msgstr "Spam"
+
+#: apps/accounts/models.py
+msgid "Fake profile"
+msgstr "Fałszywy profil"
+
+#: apps/accounts/models.py apps/jobs/models.py
+msgid "Other"
+msgstr "Inne"
+
 #: apps/accounts/models.py
 msgid "email"
 msgstr "e-mail"
@@ -142,6 +179,26 @@ msgstr "link potwierdzający wysłany"
 #: apps/accounts/models.py
 msgid "work permit confirmed at"
 msgstr "prawo do pracy potwierdzone"
+
+#: apps/accounts/models.py
+msgid "blocked at"
+msgstr "data blokady"
+
+#: apps/accounts/models.py
+msgid "block reason"
+msgstr "powód blokady"
+
+#: apps/accounts/models.py
+msgid "Choose a reason to block the user; clear it to unblock."
+msgstr "Wybierz powód, aby zablokować użytkownika; usuń go, aby odblokować."
+
+#: apps/accounts/models.py
+msgid "moderator's note"
+msgstr "notatka moderatora"
+
+#: apps/accounts/models.py
+msgid "Only moderators see it."
+msgstr "Widzą ją tylko moderatorzy."
 
 #: apps/accounts/models.py
 msgid "Demolition"
@@ -353,10 +410,6 @@ msgid "Private person"
 msgstr "Osoba prywatna"
 
 #: apps/accounts/models.py
-msgid "Other"
-msgstr "Inne"
-
-#: apps/accounts/models.py
 msgid "company name"
 msgstr "nazwa firmy"
 
@@ -392,6 +445,60 @@ msgstr ""
 #: apps/accounts/models.py
 msgid "site settings"
 msgstr "ustawienia strony"
+
+#: apps/accounts/models.py
+msgctxt "appeal"
+msgid "Accepted"
+msgstr "Przyjęte"
+
+#: apps/accounts/models.py
+msgctxt "appeal"
+msgid "Rejected"
+msgstr "Odrzucone"
+
+#: apps/accounts/models.py apps/jobs/models.py
+msgid "job"
+msgstr "zlecenie"
+
+#: apps/accounts/models.py
+msgid "why is this a mistake?"
+msgstr "dlaczego to pomyłka?"
+
+#: apps/accounts/models.py
+msgid "sent at"
+msgstr "data wysłania"
+
+#: apps/accounts/models.py
+msgid "decision"
+msgstr "decyzja"
+
+#: apps/accounts/models.py
+msgid "answer"
+msgstr "odpowiedź"
+
+#: apps/accounts/models.py
+msgid "The user reads it on the site."
+msgstr "Użytkownik przeczyta ją na stronie."
+
+#: apps/accounts/models.py
+msgid "decided at"
+msgstr "data decyzji"
+
+#: apps/accounts/models.py
+msgid "decided by"
+msgstr "kto rozstrzygnął"
+
+#: apps/accounts/models.py
+msgid "appeal"
+msgstr "odwołanie"
+
+#: apps/accounts/models.py
+msgid "appeals"
+msgstr "odwołania"
+
+#: apps/accounts/models.py
+msgid "block"
+msgstr "blokada"
 
 #: apps/accounts/validators.py
 msgid ""
@@ -589,6 +696,18 @@ msgid "Cancelled"
 msgstr "Anulowane"
 
 #: apps/jobs/models.py
+msgid "Removed by a moderator"
+msgstr "Usunięte przez moderatora"
+
+#: apps/jobs/models.py
+msgid "Misleading"
+msgstr "Wprowadza w błąd"
+
+#: apps/jobs/models.py
+msgid "The employer's account was blocked"
+msgstr "Konto zleceniodawcy zostało zablokowane"
+
+#: apps/jobs/models.py
 msgid "employer"
 msgstr "zleceniodawca"
 
@@ -637,8 +756,16 @@ msgid "done at"
 msgstr "data zakończenia"
 
 #: apps/jobs/models.py
-msgid "job"
-msgstr "zlecenie"
+msgid "removal reason"
+msgstr "powód usunięcia"
+
+#: apps/jobs/models.py
+msgid "Choose a reason to remove the job; clear it to bring the job back."
+msgstr "Wybierz powód, aby usunąć zlecenie; usuń go, aby przywrócić zlecenie."
+
+#: apps/jobs/models.py apps/reviews/models.py
+msgid "removed at"
+msgstr "data usunięcia"
 
 #: apps/jobs/models.py
 msgid "jobs"
@@ -786,6 +913,10 @@ msgid "You"
 msgstr "Bieżące położenie"
 
 #: apps/jobs/views.py
+msgid "Appeal sent."
+msgstr "Odwołanie wysłane."
+
+#: apps/jobs/views.py
 msgid "Complete your profile to apply."
 msgstr "Aby wysłać zgłoszenie, proszę uzupełnić profil."
 
@@ -840,6 +971,14 @@ msgstr "Tego zgłoszenia nie można już wycofać."
 #: apps/jobs/views.py
 msgid "Application withdrawn."
 msgstr "Zgłoszenie wycofane."
+
+#: apps/reviews/admin.py
+msgid "Remove from the site"
+msgstr "Usuń ze strony"
+
+#: apps/reviews/admin.py
+msgid "Bring back"
+msgstr "Przywróć"
 
 #: apps/reviews/forms.py
 msgid "Rating"
@@ -912,6 +1051,23 @@ msgstr "opinie"
 #: apps/reviews/views.py
 msgid "Review published."
 msgstr "Opinia opublikowana."
+
+#: templates/_appeal.html
+#, python-format
+msgid "You appealed on %(date)s."
+msgstr "Odwołanie złożono %(date)s."
+
+#: templates/_appeal.html
+msgid "A moderator rejected the appeal:"
+msgstr "Moderator odrzucił odwołanie:"
+
+#: templates/_appeal.html
+msgid "A moderator will answer here."
+msgstr "Moderator odpowie tutaj."
+
+#: templates/_appeal.html
+msgid "Send appeal"
+msgstr "Wyślij odwołanie"
 
 #: templates/_language_switcher.html
 msgid "Change language"
@@ -1107,6 +1263,10 @@ msgstr "Zleceniodawcy widzą to po otrzymaniu zgłoszenia."
 #: templates/base.html
 msgid "Main navigation"
 msgstr "Menu główne"
+
+#: templates/base.html
+msgid "Appeals"
+msgstr "Odwołania"
 
 #: templates/base.html
 msgid "Menu"
@@ -1514,6 +1674,10 @@ msgid "Your message:"
 msgstr "Pana/Pani wiadomość:"
 
 #: templates/jobs/_my_application_card.html
+msgid "A moderator removed this job."
+msgstr "Moderator usunął to zlecenie."
+
+#: templates/jobs/_my_application_card.html
 msgid "The job is over."
 msgstr "Praca zakończona."
 
@@ -1643,6 +1807,18 @@ msgstr "(%(hours)s godz.)"
 #, python-format
 msgid "%(found)s of %(needed)s workers found"
 msgstr "Znaleziono pracowników: %(found)s z %(needed)s"
+
+#: templates/jobs/job_detail.html
+msgid ""
+"A moderator removed this job. Only its employer and the workers who applied "
+"can see it."
+msgstr ""
+"Moderator usunął to zlecenie. Widzą je tylko zleceniodawca i pracownicy, "
+"którzy się zgłosili."
+
+#: templates/jobs/job_detail.html
+msgid "Reason"
+msgstr "Powód"
 
 #: templates/jobs/job_detail.html
 msgid "Address"
@@ -1839,6 +2015,10 @@ msgstr "Znajdź pracę"
 #: templates/jobs/my_jobs.html
 msgid "You have not posted any jobs yet."
 msgstr "Nie dodano jeszcze żadnego zlecenia."
+
+#: templates/registration/blocked.html
+msgid "Account blocked"
+msgstr "Konto zablokowane"
 
 #: templates/registration/login.html
 msgid "Forgot your password?"

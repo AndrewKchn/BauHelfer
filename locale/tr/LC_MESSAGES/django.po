@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 19:20+0100\n"
+"POT-Creation-Date: 2026-12-14 00:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -29,6 +29,14 @@ msgstr "İzinler"
 msgid "Important dates"
 msgstr "Önemli tarihler"
 
+#: apps/accounts/admin.py
+msgid "Block"
+msgstr "Engelleme"
+
+#: apps/accounts/admin.py templates/jobs/job_detail.html
+msgid "Blocked"
+msgstr "Engellendi"
+
 #: apps/accounts/forms.py
 msgid "Wrong email or password."
 msgstr "E-posta veya şifre yanlış."
@@ -38,6 +46,11 @@ msgid "Please confirm your email first. We sent you a link when you signed up."
 msgstr ""
 "Lütfen önce e-postanızı onaylayın. Kayıt olduğunuzda size bir bağlantı "
 "gönderdik."
+
+#: apps/accounts/forms.py templates/registration/blocked.html
+#, python-format
+msgid "Your account was blocked by a moderator. Reason: %(reason)s."
+msgstr "Hesabınız bir moderatör tarafından engellendi. Gerekçe: %(reason)s."
 
 #: apps/accounts/forms.py templates/accounts/employer_profile.html
 #: templates/accounts/worker_profile.html
@@ -94,6 +107,30 @@ msgstr "İşveren"
 msgid "Worker"
 msgstr "İşçi"
 
+#: apps/accounts/models.py apps/jobs/models.py
+msgid "Fraud"
+msgstr "Dolandırıcılık"
+
+#: apps/accounts/models.py apps/jobs/models.py
+msgid "Illegal work"
+msgstr "Kaçak çalışma"
+
+#: apps/accounts/models.py
+msgid "Harassment"
+msgstr "Taciz"
+
+#: apps/accounts/models.py apps/jobs/models.py
+msgid "Spam"
+msgstr "Spam"
+
+#: apps/accounts/models.py
+msgid "Fake profile"
+msgstr "Sahte profil"
+
+#: apps/accounts/models.py apps/jobs/models.py
+msgid "Other"
+msgstr "Diğer"
+
 #: apps/accounts/models.py
 msgid "email"
 msgstr "e-posta"
@@ -141,6 +178,28 @@ msgstr "onay bağlantısı gönderim tarihi"
 #: apps/accounts/models.py
 msgid "work permit confirmed at"
 msgstr "çalışma izni onay tarihi"
+
+#: apps/accounts/models.py
+msgid "blocked at"
+msgstr "engellenme tarihi"
+
+#: apps/accounts/models.py
+msgid "block reason"
+msgstr "engelleme gerekçesi"
+
+#: apps/accounts/models.py
+msgid "Choose a reason to block the user; clear it to unblock."
+msgstr ""
+"Kullanıcıyı engellemek için bir gerekçe seçin; engeli kaldırmak için "
+"gerekçeyi silin."
+
+#: apps/accounts/models.py
+msgid "moderator's note"
+msgstr "moderatör notu"
+
+#: apps/accounts/models.py
+msgid "Only moderators see it."
+msgstr "Bunu yalnızca moderatörler görür."
 
 #: apps/accounts/models.py
 msgid "Demolition"
@@ -350,10 +409,6 @@ msgid "Private person"
 msgstr "Özel kişi"
 
 #: apps/accounts/models.py
-msgid "Other"
-msgstr "Diğer"
-
-#: apps/accounts/models.py
 msgid "company name"
 msgstr "şirket adı"
 
@@ -388,6 +443,60 @@ msgstr ""
 #: apps/accounts/models.py
 msgid "site settings"
 msgstr "site ayarları"
+
+#: apps/accounts/models.py
+msgctxt "appeal"
+msgid "Accepted"
+msgstr "Kabul edildi"
+
+#: apps/accounts/models.py
+msgctxt "appeal"
+msgid "Rejected"
+msgstr "Reddedildi"
+
+#: apps/accounts/models.py apps/jobs/models.py
+msgid "job"
+msgstr "iş"
+
+#: apps/accounts/models.py
+msgid "why is this a mistake?"
+msgstr "bu neden bir hata?"
+
+#: apps/accounts/models.py
+msgid "sent at"
+msgstr "gönderilme tarihi"
+
+#: apps/accounts/models.py
+msgid "decision"
+msgstr "karar"
+
+#: apps/accounts/models.py
+msgid "answer"
+msgstr "yanıt"
+
+#: apps/accounts/models.py
+msgid "The user reads it on the site."
+msgstr "Kullanıcı bunu sitede okur."
+
+#: apps/accounts/models.py
+msgid "decided at"
+msgstr "karar tarihi"
+
+#: apps/accounts/models.py
+msgid "decided by"
+msgstr "karar veren"
+
+#: apps/accounts/models.py
+msgid "appeal"
+msgstr "itiraz"
+
+#: apps/accounts/models.py
+msgid "appeals"
+msgstr "itirazlar"
+
+#: apps/accounts/models.py
+msgid "block"
+msgstr "engelleme"
 
 #: apps/accounts/validators.py
 msgid ""
@@ -582,6 +691,18 @@ msgid "Cancelled"
 msgstr "İptal edildi"
 
 #: apps/jobs/models.py
+msgid "Removed by a moderator"
+msgstr "Moderatör tarafından kaldırıldı"
+
+#: apps/jobs/models.py
+msgid "Misleading"
+msgstr "Yanıltıcı"
+
+#: apps/jobs/models.py
+msgid "The employer's account was blocked"
+msgstr "İşverenin hesabı engellendi"
+
+#: apps/jobs/models.py
 msgid "employer"
 msgstr "işveren"
 
@@ -630,8 +751,17 @@ msgid "done at"
 msgstr "tamamlanma tarihi"
 
 #: apps/jobs/models.py
-msgid "job"
-msgstr "iş"
+msgid "removal reason"
+msgstr "kaldırma gerekçesi"
+
+#: apps/jobs/models.py
+msgid "Choose a reason to remove the job; clear it to bring the job back."
+msgstr ""
+"İşi kaldırmak için bir gerekçe seçin; işi geri getirmek için gerekçeyi silin."
+
+#: apps/jobs/models.py apps/reviews/models.py
+msgid "removed at"
+msgstr "kaldırılma tarihi"
 
 #: apps/jobs/models.py
 msgid "jobs"
@@ -777,6 +907,10 @@ msgid "You"
 msgstr "Bulunduğunuz yer"
 
 #: apps/jobs/views.py
+msgid "Appeal sent."
+msgstr "İtiraz gönderildi."
+
+#: apps/jobs/views.py
 msgid "Complete your profile to apply."
 msgstr "Başvurmak için profilinizi tamamlayın."
 
@@ -829,6 +963,14 @@ msgstr "Bu başvuru artık geri çekilemez."
 #: apps/jobs/views.py
 msgid "Application withdrawn."
 msgstr "Başvuru geri çekildi."
+
+#: apps/reviews/admin.py
+msgid "Remove from the site"
+msgstr "Siteden kaldır"
+
+#: apps/reviews/admin.py
+msgid "Bring back"
+msgstr "Geri getir"
 
 #: apps/reviews/forms.py
 msgid "Rating"
@@ -901,6 +1043,23 @@ msgstr "değerlendirmeler"
 #: apps/reviews/views.py
 msgid "Review published."
 msgstr "Değerlendirme yayınlandı."
+
+#: templates/_appeal.html
+#, python-format
+msgid "You appealed on %(date)s."
+msgstr "%(date)s tarihinde itiraz ettiniz."
+
+#: templates/_appeal.html
+msgid "A moderator rejected the appeal:"
+msgstr "Bir moderatör itirazı reddetti:"
+
+#: templates/_appeal.html
+msgid "A moderator will answer here."
+msgstr "Bir moderatör burada yanıt verecek."
+
+#: templates/_appeal.html
+msgid "Send appeal"
+msgstr "İtirazı gönder"
 
 #: templates/_language_switcher.html
 msgid "Change language"
@@ -1093,6 +1252,10 @@ msgstr "Bir işe başvurduğunuzda işverenler bunu okur."
 #: templates/base.html
 msgid "Main navigation"
 msgstr "Ana menü"
+
+#: templates/base.html
+msgid "Appeals"
+msgstr "İtirazlar"
 
 #: templates/base.html
 msgid "Menu"
@@ -1476,6 +1639,10 @@ msgid "Your message:"
 msgstr "Mesajınız:"
 
 #: templates/jobs/_my_application_card.html
+msgid "A moderator removed this job."
+msgstr "Bir moderatör bu işi kaldırdı."
+
+#: templates/jobs/_my_application_card.html
 msgid "The job is over."
 msgstr "İş sona erdi."
 
@@ -1603,6 +1770,18 @@ msgstr "(%(hours)s sa)"
 #, python-format
 msgid "%(found)s of %(needed)s workers found"
 msgstr "Bulunan işçi: %(found)s / %(needed)s"
+
+#: templates/jobs/job_detail.html
+msgid ""
+"A moderator removed this job. Only its employer and the workers who applied "
+"can see it."
+msgstr ""
+"Bir moderatör bu işi kaldırdı. Yalnızca işveren ve başvuran işçiler "
+"görebilir."
+
+#: templates/jobs/job_detail.html
+msgid "Reason"
+msgstr "Gerekçe"
 
 #: templates/jobs/job_detail.html
 msgid "Address"
@@ -1791,6 +1970,10 @@ msgstr "İş bul"
 #: templates/jobs/my_jobs.html
 msgid "You have not posted any jobs yet."
 msgstr "Henüz hiç iş ilanı vermediniz."
+
+#: templates/registration/blocked.html
+msgid "Account blocked"
+msgstr "Hesap engellendi"
 
 #: templates/registration/login.html
 msgid "Forgot your password?"

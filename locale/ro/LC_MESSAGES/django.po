@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 19:20+0100\n"
+"POT-Creation-Date: 2026-12-14 00:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -30,6 +30,14 @@ msgstr "Permisiuni"
 msgid "Important dates"
 msgstr "Date importante"
 
+#: apps/accounts/admin.py
+msgid "Block"
+msgstr "Blocare"
+
+#: apps/accounts/admin.py templates/jobs/job_detail.html
+msgid "Blocked"
+msgstr "Blocat"
+
 #: apps/accounts/forms.py
 msgid "Wrong email or password."
 msgstr "E-mail sau parolă greșită."
@@ -38,6 +46,11 @@ msgstr "E-mail sau parolă greșită."
 msgid "Please confirm your email first. We sent you a link when you signed up."
 msgstr ""
 "Confirmați mai întâi adresa de e-mail. V-am trimis un link la înregistrare."
+
+#: apps/accounts/forms.py templates/registration/blocked.html
+#, python-format
+msgid "Your account was blocked by a moderator. Reason: %(reason)s."
+msgstr "Contul dumneavoastră a fost blocat de un moderator. Motiv: %(reason)s."
 
 #: apps/accounts/forms.py templates/accounts/employer_profile.html
 #: templates/accounts/worker_profile.html
@@ -94,6 +107,30 @@ msgstr "Angajator"
 msgid "Worker"
 msgstr "Muncitor"
 
+#: apps/accounts/models.py apps/jobs/models.py
+msgid "Fraud"
+msgstr "Fraudă"
+
+#: apps/accounts/models.py apps/jobs/models.py
+msgid "Illegal work"
+msgstr "Muncă ilegală"
+
+#: apps/accounts/models.py
+msgid "Harassment"
+msgstr "Hărțuire"
+
+#: apps/accounts/models.py apps/jobs/models.py
+msgid "Spam"
+msgstr "Spam"
+
+#: apps/accounts/models.py
+msgid "Fake profile"
+msgstr "Profil fals"
+
+#: apps/accounts/models.py apps/jobs/models.py
+msgid "Other"
+msgstr "Altele"
+
 #: apps/accounts/models.py
 msgid "email"
 msgstr "e-mail"
@@ -141,6 +178,27 @@ msgstr "link de confirmare trimis la"
 #: apps/accounts/models.py
 msgid "work permit confirmed at"
 msgstr "dreptul de muncă confirmat la"
+
+#: apps/accounts/models.py
+msgid "blocked at"
+msgstr "blocat la"
+
+#: apps/accounts/models.py
+msgid "block reason"
+msgstr "motivul blocării"
+
+#: apps/accounts/models.py
+msgid "Choose a reason to block the user; clear it to unblock."
+msgstr ""
+"Alegeți un motiv pentru a bloca utilizatorul; ștergeți-l pentru a-l debloca."
+
+#: apps/accounts/models.py
+msgid "moderator's note"
+msgstr "nota moderatorului"
+
+#: apps/accounts/models.py
+msgid "Only moderators see it."
+msgstr "Doar moderatorii o văd."
 
 #: apps/accounts/models.py
 msgid "Demolition"
@@ -352,10 +410,6 @@ msgid "Private person"
 msgstr "Persoană fizică"
 
 #: apps/accounts/models.py
-msgid "Other"
-msgstr "Altele"
-
-#: apps/accounts/models.py
 msgid "company name"
 msgstr "numele firmei"
 
@@ -391,6 +445,60 @@ msgstr ""
 #: apps/accounts/models.py
 msgid "site settings"
 msgstr "setările site-ului"
+
+#: apps/accounts/models.py
+msgctxt "appeal"
+msgid "Accepted"
+msgstr "Acceptată"
+
+#: apps/accounts/models.py
+msgctxt "appeal"
+msgid "Rejected"
+msgstr "Respinsă"
+
+#: apps/accounts/models.py apps/jobs/models.py
+msgid "job"
+msgstr "lucrare"
+
+#: apps/accounts/models.py
+msgid "why is this a mistake?"
+msgstr "de ce este o greșeală?"
+
+#: apps/accounts/models.py
+msgid "sent at"
+msgstr "trimisă la"
+
+#: apps/accounts/models.py
+msgid "decision"
+msgstr "decizie"
+
+#: apps/accounts/models.py
+msgid "answer"
+msgstr "răspuns"
+
+#: apps/accounts/models.py
+msgid "The user reads it on the site."
+msgstr "Utilizatorul îl citește pe site."
+
+#: apps/accounts/models.py
+msgid "decided at"
+msgstr "decis la"
+
+#: apps/accounts/models.py
+msgid "decided by"
+msgstr "decis de"
+
+#: apps/accounts/models.py
+msgid "appeal"
+msgstr "contestație"
+
+#: apps/accounts/models.py
+msgid "appeals"
+msgstr "contestații"
+
+#: apps/accounts/models.py
+msgid "block"
+msgstr "blocare"
 
 #: apps/accounts/validators.py
 msgid ""
@@ -587,6 +695,18 @@ msgid "Cancelled"
 msgstr "Anulată"
 
 #: apps/jobs/models.py
+msgid "Removed by a moderator"
+msgstr "Eliminată de un moderator"
+
+#: apps/jobs/models.py
+msgid "Misleading"
+msgstr "Înșelătoare"
+
+#: apps/jobs/models.py
+msgid "The employer's account was blocked"
+msgstr "Contul angajatorului a fost blocat"
+
+#: apps/jobs/models.py
 msgid "employer"
 msgstr "angajator"
 
@@ -635,8 +755,17 @@ msgid "done at"
 msgstr "data finalizării"
 
 #: apps/jobs/models.py
-msgid "job"
-msgstr "lucrare"
+msgid "removal reason"
+msgstr "motivul eliminării"
+
+#: apps/jobs/models.py
+msgid "Choose a reason to remove the job; clear it to bring the job back."
+msgstr ""
+"Alegeți un motiv pentru a elimina lucrarea; ștergeți-l pentru a o readuce."
+
+#: apps/jobs/models.py apps/reviews/models.py
+msgid "removed at"
+msgstr "eliminat la"
 
 #: apps/jobs/models.py
 msgid "jobs"
@@ -784,6 +913,10 @@ msgid "You"
 msgstr "Poziția dumneavoastră"
 
 #: apps/jobs/views.py
+msgid "Appeal sent."
+msgstr "Contestația a fost trimisă."
+
+#: apps/jobs/views.py
 msgid "Complete your profile to apply."
 msgstr "Completați profilul pentru a candida."
 
@@ -838,6 +971,14 @@ msgstr "Această candidatură nu mai poate fi retrasă."
 #: apps/jobs/views.py
 msgid "Application withdrawn."
 msgstr "Candidatura a fost retrasă."
+
+#: apps/reviews/admin.py
+msgid "Remove from the site"
+msgstr "Eliminați de pe site"
+
+#: apps/reviews/admin.py
+msgid "Bring back"
+msgstr "Restabiliți"
 
 #: apps/reviews/forms.py
 msgid "Rating"
@@ -910,6 +1051,23 @@ msgstr "recenzii"
 #: apps/reviews/views.py
 msgid "Review published."
 msgstr "Recenzie publicată."
+
+#: templates/_appeal.html
+#, python-format
+msgid "You appealed on %(date)s."
+msgstr "Ați depus contestația pe %(date)s."
+
+#: templates/_appeal.html
+msgid "A moderator rejected the appeal:"
+msgstr "Un moderator a respins contestația:"
+
+#: templates/_appeal.html
+msgid "A moderator will answer here."
+msgstr "Un moderator vă va răspunde aici."
+
+#: templates/_appeal.html
+msgid "Send appeal"
+msgstr "Trimiteți contestația"
 
 #: templates/_language_switcher.html
 msgid "Change language"
@@ -1104,6 +1262,10 @@ msgstr "Angajatorii văd acest text când candidați la o lucrare."
 #: templates/base.html
 msgid "Main navigation"
 msgstr "Navigare principală"
+
+#: templates/base.html
+msgid "Appeals"
+msgstr "Contestații"
 
 #: templates/base.html
 msgid "Menu"
@@ -1501,6 +1663,10 @@ msgid "Your message:"
 msgstr "Mesajul dumneavoastră:"
 
 #: templates/jobs/_my_application_card.html
+msgid "A moderator removed this job."
+msgstr "Un moderator a eliminat această lucrare."
+
+#: templates/jobs/_my_application_card.html
 msgid "The job is over."
 msgstr "Lucrarea s-a încheiat."
 
@@ -1629,6 +1795,18 @@ msgstr "(%(hours)s h)"
 #, python-format
 msgid "%(found)s of %(needed)s workers found"
 msgstr "%(found)s din %(needed)s muncitori găsiți"
+
+#: templates/jobs/job_detail.html
+msgid ""
+"A moderator removed this job. Only its employer and the workers who applied "
+"can see it."
+msgstr ""
+"Un moderator a eliminat această lucrare. Doar angajatorul și muncitorii care "
+"au candidat o pot vedea."
+
+#: templates/jobs/job_detail.html
+msgid "Reason"
+msgstr "Motiv"
 
 #: templates/jobs/job_detail.html
 msgid "Address"
@@ -1822,6 +2000,10 @@ msgstr "Găsiți o lucrare"
 #: templates/jobs/my_jobs.html
 msgid "You have not posted any jobs yet."
 msgstr "Nu ați publicat încă nicio lucrare."
+
+#: templates/registration/blocked.html
+msgid "Account blocked"
+msgstr "Cont blocat"
 
 #: templates/registration/login.html
 msgid "Forgot your password?"
