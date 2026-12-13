@@ -1,8 +1,9 @@
-"""Integration tests: the block reason and the employer in the admin lists (#45, iteration 4).
+"""Integration tests: the block reason, the employer and the search in the admin lists
+(#45, iteration 4).
 
-Spec: docs/specs/moderation.md (D27, D28). Django test client: the admin's user list with its
-filter and the admin's job list, with the database. The columns themselves are in
-tests/unit/accounts/test_admin_lists.py and tests/unit/jobs/test_admin.py.
+Spec: docs/specs/moderation.md (D27-D29). Django test client: the admin's user list with its
+filter and the admin's job list with its search, with the database. The columns themselves
+are in tests/unit/accounts/test_admin_lists.py and tests/unit/jobs/test_admin.py.
 """
 
 import pytest
@@ -119,3 +120,39 @@ def test_job_list_loads_the_employers_with_the_jobs(as_moderator):
     with_four = as_moderator.count_queries("admin:jobs_job_changelist")
 
     assert with_four == with_one
+
+
+# The search in the job list (D29)
+
+
+@pytest.fixture
+def two_jobs():
+    """Anna's job on Lindwurmstraße and Bernd's job on Tal."""
+    make_job(make_employer("anna@example.com"), address="Lindwurmstraße 1")
+    make_job(make_employer("bernd@example.com"), address="Tal 5")
+
+
+def test_job_list_is_searched_by_the_employers_email(as_moderator, two_jobs):
+    """A moderator finds an employer's jobs by part of their email.
+
+    1. Anna and Bernd post a job each
+    2. The moderator searches the job list for "anna"
+    3. Expect: Anna's job is listed, Bernd's is not
+    """
+    response = as_moderator.get("admin:jobs_job_changelist", data={"q": "anna"})
+
+    assertContains(response, "anna@example.com")
+    assertNotContains(response, "bernd@example.com")
+
+
+def test_job_list_is_searched_by_the_address(as_moderator, two_jobs):
+    """A moderator finds the jobs at an address by part of it.
+
+    1. Anna posts a job on Lindwurmstraße, Bernd on Tal
+    2. The moderator searches the job list for "lindwurm"
+    3. Expect: Anna's job is listed, Bernd's is not
+    """
+    response = as_moderator.get("admin:jobs_job_changelist", data={"q": "lindwurm"})
+
+    assertContains(response, "anna@example.com")
+    assertNotContains(response, "bernd@example.com")
