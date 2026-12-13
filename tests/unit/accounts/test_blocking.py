@@ -6,6 +6,7 @@ through the browser are in tests/integration/accounts/test_blocking_views.py.
 
 import pytest
 from django.contrib import admin
+from django.contrib.admin.utils import flatten_fieldsets
 from django.test import RequestFactory
 from django.utils import timezone
 
@@ -363,14 +364,14 @@ def test_saving_without_changing_the_reason_keeps_the_date(moderator, employer):
 def test_admin_shows_the_block_fields(moderator, employer):
     """The user's admin page has the reason, the note and the date (D9, D12).
 
-    1. Ask the admin page's fields for Anna
+    1. Ask the sections (fieldsets) of Anna's admin page, as the page shows them
     2. Expect: blocked_reason, blocked_note and blocked_at among them; the date read-only
     """
     model_admin = UserAdmin(User, admin.site)
     request = RequestFactory().get("/")
     request.user = moderator
 
-    fields = model_admin.get_fields(request, employer)
+    fields = flatten_fieldsets(model_admin.get_fieldsets(request, employer))
     readonly = model_admin.get_readonly_fields(request, employer)
 
     assert {"blocked_reason", "blocked_note", "blocked_at"} <= set(fields)
