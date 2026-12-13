@@ -124,8 +124,9 @@ R20. With a place that has a centre, a radius and no `near`, `filter()` keeps th
 R21. With a valid `near` the place is ignored (D13); the "Near me" script empties the
      location before it sends the form.
 R22. `distance_of()` measures from the centre of the radius, the worker's point or the chosen
-     place's centre: with Sendling and 3 km a Sendling-Westpark card says "· 2.0 km".
-     Without a radius it gives `None`. Changes D7.
+     place's centre: with Sendling and 3 km a Sendling-Westpark card says "· 2.0 km"; a
+     Sendling card says nothing ("· 0.0 km" under the chosen place says nothing; found on
+     the screenshots). Without a radius it gives `None`. Changes D7.
 R23. `place_search` answers everyone, guests included (D15). With `for=filter` its last
      button is "Outside the city" instead of "Another place outside the city" (D16).
 R24. With JavaScript the filter's location list is replaced by a search field "Postcode or

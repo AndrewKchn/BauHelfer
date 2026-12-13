@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 09:53+0100\n"
+"POT-Creation-Date: 2026-12-13 10:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -444,9 +444,21 @@ msgstr "повідомлення"
 msgid "messages"
 msgstr "повідомлення"
 
-#: apps/jobs/forms.py templates/jobs/_place_suggestions.html
+#: apps/jobs/forms.py
 msgid "Another place outside the city"
 msgstr "Інше місце за містом"
+
+#: apps/jobs/forms.py
+msgid "Outside the city"
+msgstr "За містом"
+
+#: apps/jobs/forms.py templates/base.html
+msgid "Munich"
+msgstr "Мюнхен"
+
+#: apps/jobs/forms.py
+msgid "Around Munich"
+msgstr "Передмістя Мюнхена"
 
 #: apps/jobs/forms.py
 msgid "Hourly rate, €"
@@ -456,14 +468,6 @@ msgstr "Погодинна ставка, €"
 msgid ""
 "Write in your language, up to 1000 characters. Workers read it in theirs."
 msgstr "Пишіть своєю мовою, до 1000 символів. Робітники прочитають своєю."
-
-#: apps/jobs/forms.py templates/base.html
-msgid "Munich"
-msgstr "Мюнхен"
-
-#: apps/jobs/forms.py
-msgid "Around Munich"
-msgstr "Передмістя Мюнхена"
 
 #: apps/jobs/forms.py
 msgid "The date cannot be in the past."
@@ -503,16 +507,16 @@ msgid "All locations"
 msgstr "Усі райони та міста"
 
 #: apps/jobs/forms.py
-msgid "Outside the city"
-msgstr "За містом"
-
-#: apps/jobs/forms.py
 msgid "Location"
 msgstr "Місце"
 
 #: apps/jobs/forms.py
 msgid "within"
 msgstr "у радіусі"
+
+#: apps/jobs/forms.py
+msgid "Only this place"
+msgstr "Лише це місце"
 
 #: apps/jobs/forms.py templates/jobs/_job_card.html
 #, python-format
@@ -1445,6 +1449,10 @@ msgstr "Оцінити робітників"
 msgid "No photo"
 msgstr "Немає фото"
 
+#: templates/jobs/_place_search.html
+msgid "Postcode or place"
+msgstr "Індекс або назва"
+
 #: templates/jobs/_place_suggestions.html
 msgid "Nothing found"
 msgstr "Нічого не знайдено"
@@ -1612,10 +1620,6 @@ msgid "Job details"
 msgstr "Деталі вакансії"
 
 #: templates/jobs/job_form.html
-msgid "Postcode or place"
-msgstr "Індекс або назва"
-
-#: templates/jobs/job_form.html
 msgid "You can add photos after you publish the job."
 msgstr "Фото можна додати після публікації вакансії."
 
@@ -1667,6 +1671,16 @@ msgstr "Скинути фільтри"
 #: templates/jobs/job_list.html
 msgid "Need workers?"
 msgstr "Потрібні робітники?"
+
+#: templates/jobs/job_list.html
+#, python-format
+msgid "No jobs within %(km)s km. Try a bigger radius or turn off Near me."
+msgstr "У радіусі %(km)s км вакансій немає. Спробуйте більший радіус або вимкніть «Поруч зі мною»."
+
+#: templates/jobs/job_list.html
+#, python-format
+msgid "No jobs within %(km)s km. Try a bigger radius."
+msgstr "У радіусі %(km)s км вакансій немає. Спробуйте більший радіус."
 
 #: templates/jobs/job_list.html
 msgid "No jobs match these filters."

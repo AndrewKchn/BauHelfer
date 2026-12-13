@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 09:53+0100\n"
+"POT-Creation-Date: 2026-12-13 10:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -445,9 +445,21 @@ msgstr "wiadomość"
 msgid "messages"
 msgstr "wiadomości"
 
-#: apps/jobs/forms.py templates/jobs/_place_suggestions.html
+#: apps/jobs/forms.py
 msgid "Another place outside the city"
 msgstr "Inna miejscowość poza miastem"
+
+#: apps/jobs/forms.py
+msgid "Outside the city"
+msgstr "Poza miastem"
+
+#: apps/jobs/forms.py templates/base.html
+msgid "Munich"
+msgstr "Monachium"
+
+#: apps/jobs/forms.py
+msgid "Around Munich"
+msgstr "Miejscowości wokół Monachium"
 
 #: apps/jobs/forms.py
 msgid "Hourly rate, €"
@@ -459,14 +471,6 @@ msgid ""
 msgstr ""
 "Proszę pisać we własnym języku, do 1000 znaków. Pracownicy przeczytają to w "
 "swoim."
-
-#: apps/jobs/forms.py templates/base.html
-msgid "Munich"
-msgstr "Monachium"
-
-#: apps/jobs/forms.py
-msgid "Around Munich"
-msgstr "Miejscowości wokół Monachium"
 
 #: apps/jobs/forms.py
 msgid "The date cannot be in the past."
@@ -506,16 +510,16 @@ msgid "All locations"
 msgstr "Wszystkie lokalizacje"
 
 #: apps/jobs/forms.py
-msgid "Outside the city"
-msgstr "Poza miastem"
-
-#: apps/jobs/forms.py
 msgid "Location"
 msgstr "Lokalizacja"
 
 #: apps/jobs/forms.py
 msgid "within"
 msgstr "w promieniu"
+
+#: apps/jobs/forms.py
+msgid "Only this place"
+msgstr "Tylko ta lokalizacja"
 
 #: apps/jobs/forms.py templates/jobs/_job_card.html
 #, python-format
@@ -1449,6 +1453,10 @@ msgstr "Oceń pracowników"
 msgid "No photo"
 msgstr "Brak zdjęcia"
 
+#: templates/jobs/_place_search.html
+msgid "Postcode or place"
+msgstr "Kod pocztowy lub nazwa"
+
 #: templates/jobs/_place_suggestions.html
 msgid "Nothing found"
 msgstr "Nic nie znaleziono"
@@ -1617,10 +1625,6 @@ msgid "Job details"
 msgstr "Szczegóły zlecenia"
 
 #: templates/jobs/job_form.html
-msgid "Postcode or place"
-msgstr "Kod pocztowy lub nazwa"
-
-#: templates/jobs/job_form.html
 msgid "You can add photos after you publish the job."
 msgstr "Zdjęcia można dodać po opublikowaniu zlecenia."
 
@@ -1659,7 +1663,9 @@ msgstr "Wyłącz"
 
 #: templates/jobs/job_list.html
 msgid "Location not available. Choose a location in the filter instead."
-msgstr "Nie można ustalić położenia. Proszę zamiast tego wybrać lokalizację w filtrze."
+msgstr ""
+"Nie można ustalić położenia. Proszę zamiast tego wybrać lokalizację w "
+"filtrze."
 
 #: templates/jobs/job_list.html
 msgid "Show"
@@ -1672,6 +1678,16 @@ msgstr "Wyczyść filtry"
 #: templates/jobs/job_list.html
 msgid "Need workers?"
 msgstr "Potrzebni pracownicy?"
+
+#: templates/jobs/job_list.html
+#, python-format
+msgid "No jobs within %(km)s km. Try a bigger radius or turn off Near me."
+msgstr "Brak zleceń w promieniu %(km)s km. Proszę wybrać większy promień lub wyłączyć „W pobliżu”."
+
+#: templates/jobs/job_list.html
+#, python-format
+msgid "No jobs within %(km)s km. Try a bigger radius."
+msgstr "Brak zleceń w promieniu %(km)s km. Proszę wybrać większy promień."
 
 #: templates/jobs/job_list.html
 msgid "No jobs match these filters."

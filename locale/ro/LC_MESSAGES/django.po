@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 09:53+0100\n"
+"POT-Creation-Date: 2026-12-13 10:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -444,9 +444,21 @@ msgstr "mesaj"
 msgid "messages"
 msgstr "mesaje"
 
-#: apps/jobs/forms.py templates/jobs/_place_suggestions.html
+#: apps/jobs/forms.py
 msgid "Another place outside the city"
 msgstr "Alt loc în afara orașului"
+
+#: apps/jobs/forms.py
+msgid "Outside the city"
+msgstr "În afara orașului"
+
+#: apps/jobs/forms.py templates/base.html
+msgid "Munich"
+msgstr "München"
+
+#: apps/jobs/forms.py
+msgid "Around Munich"
+msgstr "Localități din jurul Münchenului"
 
 #: apps/jobs/forms.py
 msgid "Hourly rate, €"
@@ -458,14 +470,6 @@ msgid ""
 msgstr ""
 "Scrieți în limba dumneavoastră, până la 1000 de caractere. Muncitorii citesc "
 "în limba lor."
-
-#: apps/jobs/forms.py templates/base.html
-msgid "Munich"
-msgstr "München"
-
-#: apps/jobs/forms.py
-msgid "Around Munich"
-msgstr "Localități din jurul Münchenului"
 
 #: apps/jobs/forms.py
 msgid "The date cannot be in the past."
@@ -505,16 +509,16 @@ msgid "All locations"
 msgstr "Toate locațiile"
 
 #: apps/jobs/forms.py
-msgid "Outside the city"
-msgstr "În afara orașului"
-
-#: apps/jobs/forms.py
 msgid "Location"
 msgstr "Locație"
 
 #: apps/jobs/forms.py
 msgid "within"
 msgstr "pe o rază de"
+
+#: apps/jobs/forms.py
+msgid "Only this place"
+msgstr "Doar această locație"
 
 #: apps/jobs/forms.py templates/jobs/_job_card.html
 #, python-format
@@ -1435,6 +1439,10 @@ msgstr "Evaluați muncitorii"
 msgid "No photo"
 msgstr "Fără fotografie"
 
+#: templates/jobs/_place_search.html
+msgid "Postcode or place"
+msgstr "Cod poștal sau localitate"
+
 #: templates/jobs/_place_suggestions.html
 msgid "Nothing found"
 msgstr "Nu s-a găsit nimic"
@@ -1602,10 +1610,6 @@ msgid "Job details"
 msgstr "Detaliile lucrării"
 
 #: templates/jobs/job_form.html
-msgid "Postcode or place"
-msgstr "Cod poștal sau localitate"
-
-#: templates/jobs/job_form.html
 msgid "You can add photos after you publish the job."
 msgstr "Puteți adăuga fotografii după ce publicați lucrarea."
 
@@ -1643,7 +1647,9 @@ msgstr "Dezactivați"
 
 #: templates/jobs/job_list.html
 msgid "Location not available. Choose a location in the filter instead."
-msgstr "Poziția dumneavoastră nu este disponibilă. Alegeți în schimb o locație din filtru."
+msgstr ""
+"Poziția dumneavoastră nu este disponibilă. Alegeți în schimb o locație din "
+"filtru."
 
 #: templates/jobs/job_list.html
 msgid "Show"
@@ -1656,6 +1662,16 @@ msgstr "Resetați filtrele"
 #: templates/jobs/job_list.html
 msgid "Need workers?"
 msgstr "Aveți nevoie de muncitori?"
+
+#: templates/jobs/job_list.html
+#, python-format
+msgid "No jobs within %(km)s km. Try a bigger radius or turn off Near me."
+msgstr "Nicio lucrare pe o rază de %(km)s km. Încercați o rază mai mare sau dezactivați „Lângă mine”."
+
+#: templates/jobs/job_list.html
+#, python-format
+msgid "No jobs within %(km)s km. Try a bigger radius."
+msgstr "Nicio lucrare pe o rază de %(km)s km. Încercați o rază mai mare."
 
 #: templates/jobs/job_list.html
 msgid "No jobs match these filters."

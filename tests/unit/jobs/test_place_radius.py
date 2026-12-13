@@ -174,15 +174,16 @@ def test_an_invalid_point_leaves_the_place_alone(jobs):
 
 
 def test_distance_is_measured_from_the_chosen_place():
-    """With Sendling and 3 km, Sendling-Westpark is about 2.0 km away.
+    """With Sendling and 3 km, Sendling-Westpark is about 2.0 km away; Sendling itself has
+    no distance ("Sendling · 0.0 km" says nothing, R22).
 
     1. Make the form with Sendling and 3 km
-    2. Expect: Sendling-Westpark about 2.0 km, Sendling 0
+    2. Expect: Sendling-Westpark about 2.0 km, Sendling None
     """
     form = JobFilterForm({"place": "sendling", "km": "3"})
 
     assert form.distance_of(Place.SENDLING_WESTPARK) == pytest.approx(2.0, abs=0.05)
-    assert form.distance_of(Place.SENDLING) == 0
+    assert form.distance_of(Place.SENDLING) is None
 
 
 def test_no_distance_without_a_radius():
@@ -206,3 +207,14 @@ def test_no_distance_from_outside_the_city():
     form = JobFilterForm({"place": "outside_munich", "km": "5"})
 
     assert form.distance_of(Place.SENDLING) is None
+
+
+def test_with_near_me_the_chosen_place_keeps_its_distance():
+    """ "Near me" wins, so a place left in the address is measured like any other (D13).
+
+    1. Make the form with near 48.12,11.55 and the place Sendling
+    2. Expect: Sendling about 0.6 km from the worker
+    """
+    form = JobFilterForm({"near": NEAR_SENDLING, "place": "sendling"})
+
+    assert form.distance_of(Place.SENDLING) == pytest.approx(0.6, abs=0.05)

@@ -36,7 +36,14 @@ from apps.chat.models import with_has_messages
 from apps.reviews.models import NO_RATING, Review
 from apps.translations.services import detect_language, forget, translate
 
-from .forms import ApplicationForm, JobFilterForm, JobForm, JobPhotosForm
+from .forms import (
+    OUTSIDE_IN_FILTER,
+    OUTSIDE_IN_FORM,
+    ApplicationForm,
+    JobFilterForm,
+    JobForm,
+    JobPhotosForm,
+)
 from .models import (
     Application,
     ApplicationStateError,
@@ -111,22 +118,28 @@ class EmployerProfileRequiredMixin:
         return super().dispatch(request, *args, **kwargs)
 
 
-class PlaceSearchView(EmployerRequiredMixin, View):
-    """The suggestions under the job form's search field, asked by HTMX (#41, R14, D17).
+class PlaceSearchView(View):
+    """The suggestions under a place search field, asked by HTMX (#41, R14, D17).
 
     Answers ?q=8136 with an HTML fragment, not a page: one button per place found, then
-    "Another place outside the city". Only the role check of the job form (D18): an
-    employer without a profile never sees the form, so needs no redirect here.
+    "Another place outside the city" for the job form, or "Outside the city" for the job
+    list filter (?for=filter, #42, job-map.md R23, D16). For everyone, guests included,
+    like the job list (#42, D15); its data are public and it asks no database query.
     """
 
     def get(self, request):
         """Render the places that match ?q= with their postcodes."""
         places = find_places(request.GET.get("q", ""))
         suggestions = [(place, " ".join(POSTCODES[place])) for place in places]
+        in_filter = request.GET.get("for") == "filter"
         return render(
             request,
             "jobs/_place_suggestions.html",
-            {"suggestions": suggestions, "outside": Place.OUTSIDE_MUNICH},
+            {
+                "suggestions": suggestions,
+                "outside": Place.OUTSIDE_MUNICH,
+                "outside_label": OUTSIDE_IN_FILTER if in_filter else OUTSIDE_IN_FORM,
+            },
         )
 
 
