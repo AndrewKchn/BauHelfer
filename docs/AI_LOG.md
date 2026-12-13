@@ -3688,3 +3688,24 @@ centre in the marker (Leaflet's own CSS). CI failed on an old E2E test: the filt
 second field labelled "Location"; Claude had run only the screenshot E2E locally, not all.
 The spec and a test named the city where the laptop placed me; found while writing this
 entry and replaced.
+
+## 2026-12-13 · #44 Account deletion and personal-data export (GDPR)
+
+**Task:** I asked to do #44: download one's data as JSON and delete one's account; three
+iterations: the export, the deletion, translations.
+
+**My decisions:** I chose to delete everything by CASCADE instead of anonymising: less code,
+and it fits data minimisation; the other side's loss (chats, both reviews) went into the spec
+as a limitation. I chose the export rule "everything the user sees on the site, no more",
+photos as links, and the password as the confirmation. Claude offered to block the deletion
+while an accepted job is ahead; I asked that the page say why and link to each job, so the
+user can cancel or withdraw there. Asked why tests came after the code, I kept the CLAUDE.md
+order (only unit tests first) instead of writing integration tests before the pages. I
+reviewed RU and UK and agreed to change the English of one ambiguous string.
+
+**What went wrong:** Spec D11 said the URLs work for a user without a role, but
+OnboardingMiddleware redirected them; found while writing the view, fixed in the middleware.
+D6 missed a job marked done on its own day. Mutation checks found four tests that guarded
+nothing (another employer's jobs, the date order, logout, a link the menu also had). The
+worker's page promised to delete "your jobs"; seen on the screenshots. Back-translation found
+"your reviews" ambiguous in the English source itself.
