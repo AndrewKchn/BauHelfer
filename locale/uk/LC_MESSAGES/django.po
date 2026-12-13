@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 10:59+0100\n"
+"POT-Creation-Date: 2026-12-13 19:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -45,6 +45,14 @@ msgstr ""
 #: templates/accounts/worker_profile.html
 msgid "Email"
 msgstr "Email"
+
+#: apps/accounts/forms.py
+msgid "Your password"
+msgstr "Ваш пароль"
+
+#: apps/accounts/forms.py
+msgid "Wrong password."
+msgstr "Неправильний пароль."
 
 #: apps/accounts/forms.py
 msgid ""
@@ -403,6 +411,10 @@ msgstr "Ваш email підтверджено. Ласкаво просимо д�
 #: apps/accounts/views.py
 msgid "Profile saved."
 msgstr "Профіль збережено."
+
+#: apps/accounts/views.py
+msgid "Your account has been deleted."
+msgstr "Ваш акаунт видалено."
 
 #: apps/chat/forms.py
 msgid "Message"
@@ -929,6 +941,26 @@ msgstr[3] "%(counter)s відгуку →"
 msgid "Phone"
 msgstr "Телефон"
 
+#: templates/accounts/_my_data.html
+msgid "My data"
+msgstr "Мої дані"
+
+#: templates/accounts/_my_data.html
+msgid ""
+"Everything we keep about you and your jobs, applications, chats and reviews, "
+"as one file."
+msgstr ""
+"Усе, що ми зберігаємо про вас, ваші вакансії, заявки, чати й відгуки, — "
+"одним файлом."
+
+#: templates/accounts/_my_data.html templates/accounts/account_delete.html
+msgid "Download my data"
+msgstr "Завантажити мої дані"
+
+#: templates/accounts/_my_data.html templates/accounts/account_delete.html
+msgid "Delete account"
+msgstr "Видалити акаунт"
+
 #: templates/accounts/_phone.html templates/accounts/employer_profile.html
 #: templates/accounts/worker_profile.html
 msgid "not given"
@@ -945,6 +977,56 @@ msgstr "Право працювати в Німеччині (підтвердж�
 #: templates/accounts/_worker_profile_card.html templates/jobs/job_detail.html
 msgid "Work permit not confirmed"
 msgstr "Дозвіл на роботу не підтверджено"
+
+#: templates/accounts/account_delete.html
+msgid "Delete your account?"
+msgstr "Видалити акаунт?"
+
+#: templates/accounts/account_delete.html
+msgid "First cancel these jobs. Your accepted workers will get an email."
+msgstr "Спочатку скасуйте ці вакансії. Прийняті робітники отримають лист."
+
+#: templates/accounts/account_delete.html
+msgid "First withdraw from these jobs, so the employer can find someone else."
+msgstr ""
+"Спочатку відкличте заявки на ці вакансії, щоб роботодавець знайшов когось "
+"іншого."
+
+#: templates/accounts/account_delete.html
+msgid ""
+"This deletes your profile, your jobs with their photos, the applications to "
+"them, your chats and reviews. It cannot be undone."
+msgstr ""
+"Буде видалено ваш профіль, ваші вакансії з фото, заявки на них, ваші чати й "
+"відгуки. Цю дію не можна скасувати."
+
+#: templates/accounts/account_delete.html
+msgid ""
+"This deletes your profile, your applications, chats and reviews. It cannot "
+"be undone."
+msgstr ""
+"Буде видалено ваш профіль, ваші заявки, чати й відгуки. Цю дію не можна "
+"скасувати."
+
+#: templates/accounts/account_delete.html
+msgid ""
+"The people you worked with lose their chats with you and the reviews you "
+"gave each other too."
+msgstr ""
+"Люди, з якими ви працювали, теж втратять чати з вами та відгуки, які ви "
+"залишили одне одному."
+
+#: templates/accounts/account_delete.html
+msgid "Nothing can be downloaded afterwards."
+msgstr "Після видалення завантажити нічого не вийде."
+
+#: templates/accounts/account_delete.html
+msgid "Delete my account"
+msgstr "Видалити мій акаунт"
+
+#: templates/accounts/account_delete.html
+msgid "Back to my profile"
+msgstr "Назад до мого профілю"
 
 #: templates/accounts/employer_detail.html
 msgid "Employer profile"

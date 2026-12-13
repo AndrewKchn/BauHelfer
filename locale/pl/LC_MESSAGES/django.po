@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 10:59+0100\n"
+"POT-Creation-Date: 2026-12-13 19:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -43,6 +43,14 @@ msgstr "Najpierw proszę potwierdzić e-mail. Link wysłaliśmy przy rejestracji
 #: templates/accounts/worker_profile.html
 msgid "Email"
 msgstr "E-mail"
+
+#: apps/accounts/forms.py
+msgid "Your password"
+msgstr "Hasło"
+
+#: apps/accounts/forms.py
+msgid "Wrong password."
+msgstr "Nieprawidłowe hasło."
 
 #: apps/accounts/forms.py
 msgid ""
@@ -404,6 +412,10 @@ msgstr "E-mail potwierdzony. Witamy w BauHelfer!"
 #: apps/accounts/views.py
 msgid "Profile saved."
 msgstr "Profil zapisany."
+
+#: apps/accounts/views.py
+msgid "Your account has been deleted."
+msgstr "Konto zostało usunięte."
 
 #: apps/chat/forms.py
 msgid "Message"
@@ -932,6 +944,26 @@ msgstr[3] "%(counter)s opinii →"
 msgid "Phone"
 msgstr "Telefon"
 
+#: templates/accounts/_my_data.html
+msgid "My data"
+msgstr "Moje dane"
+
+#: templates/accounts/_my_data.html
+msgid ""
+"Everything we keep about you and your jobs, applications, chats and reviews, "
+"as one file."
+msgstr ""
+"Wszystko, co przechowujemy o koncie, zleceniach, zgłoszeniach, czatach i "
+"opiniach — w jednym pliku."
+
+#: templates/accounts/_my_data.html templates/accounts/account_delete.html
+msgid "Download my data"
+msgstr "Pobierz moje dane"
+
+#: templates/accounts/_my_data.html templates/accounts/account_delete.html
+msgid "Delete account"
+msgstr "Usuń konto"
+
 #: templates/accounts/_phone.html templates/accounts/employer_profile.html
 #: templates/accounts/worker_profile.html
 msgid "not given"
@@ -948,6 +980,57 @@ msgstr "Prawo do pracy w Niemczech (potwierdzone przez pracownika)"
 #: templates/accounts/_worker_profile_card.html templates/jobs/job_detail.html
 msgid "Work permit not confirmed"
 msgstr "Pozwolenie na pracę niepotwierdzone"
+
+#: templates/accounts/account_delete.html
+msgid "Delete your account?"
+msgstr "Usunąć konto?"
+
+#: templates/accounts/account_delete.html
+msgid "First cancel these jobs. Your accepted workers will get an email."
+msgstr ""
+"Najpierw trzeba anulować te zlecenia. Przyjęci pracownicy dostaną e-mail."
+
+#: templates/accounts/account_delete.html
+msgid "First withdraw from these jobs, so the employer can find someone else."
+msgstr ""
+"Najpierw trzeba wycofać zgłoszenia do tych zleceń, aby zleceniodawca mógł "
+"znaleźć kogoś innego."
+
+#: templates/accounts/account_delete.html
+msgid ""
+"This deletes your profile, your jobs with their photos, the applications to "
+"them, your chats and reviews. It cannot be undone."
+msgstr ""
+"Zostaną usunięte: profil, zlecenia wraz ze zdjęciami i zgłoszenia do nich, "
+"czaty i opinie. Tej operacji nie można cofnąć."
+
+#: templates/accounts/account_delete.html
+msgid ""
+"This deletes your profile, your applications, chats and reviews. It cannot "
+"be undone."
+msgstr ""
+"Zostaną usunięte: profil, zgłoszenia, czaty i opinie. Tej operacji nie można "
+"cofnąć."
+
+#: templates/accounts/account_delete.html
+msgid ""
+"The people you worked with lose their chats with you and the reviews you "
+"gave each other too."
+msgstr ""
+"Osoby, z którymi współpracowano, również stracą wspólne czaty i wzajemnie "
+"wystawione opinie."
+
+#: templates/accounts/account_delete.html
+msgid "Nothing can be downloaded afterwards."
+msgstr "Później nie będzie można niczego pobrać."
+
+#: templates/accounts/account_delete.html
+msgid "Delete my account"
+msgstr "Usuń moje konto"
+
+#: templates/accounts/account_delete.html
+msgid "Back to my profile"
+msgstr "Wróć do mojego profilu"
 
 #: templates/accounts/employer_detail.html
 msgid "Employer profile"

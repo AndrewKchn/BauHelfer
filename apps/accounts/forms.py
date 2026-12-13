@@ -106,6 +106,30 @@ class ResendVerificationForm(forms.Form):
     email = forms.EmailField(label=_("Email"), max_length=254)
 
 
+class AccountDeleteForm(forms.Form):
+    """ "Delete account": the user's own password (#44, account-deletion.md D4).
+
+    Only the password stops someone else holding an unlocked phone; a typed email or a
+    button alone would not. `user` is the logged-in user whose password is checked.
+    """
+
+    password = forms.CharField(
+        label=_("Your password"),
+        strip=False,  # a password may start or end with a space
+        widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
+    )
+
+    def __init__(self, user, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+
+    def clean_password(self):
+        password = self.cleaned_data["password"]
+        if not self.user.check_password(password):
+            raise forms.ValidationError(_("Wrong password."), code="wrong_password")
+        return password
+
+
 class RoleForm(forms.ModelForm):
     """Onboarding: the user picks "employer" or "worker" (#10).
 

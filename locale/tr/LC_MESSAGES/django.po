@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 10:59+0100\n"
+"POT-Creation-Date: 2026-12-13 19:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -43,6 +43,14 @@ msgstr ""
 #: templates/accounts/worker_profile.html
 msgid "Email"
 msgstr "E-posta"
+
+#: apps/accounts/forms.py
+msgid "Your password"
+msgstr "Şifreniz"
+
+#: apps/accounts/forms.py
+msgid "Wrong password."
+msgstr "Şifre yanlış."
 
 #: apps/accounts/forms.py
 msgid ""
@@ -400,6 +408,10 @@ msgstr "E-postanız onaylandı. BauHelfer'e hoş geldiniz!"
 #: apps/accounts/views.py
 msgid "Profile saved."
 msgstr "Profil kaydedildi."
+
+#: apps/accounts/views.py
+msgid "Your account has been deleted."
+msgstr "Hesabınız silindi."
 
 #: apps/chat/forms.py
 msgid "Message"
@@ -919,6 +931,26 @@ msgstr[1] "%(counter)s değerlendirme →"
 msgid "Phone"
 msgstr "Telefon"
 
+#: templates/accounts/_my_data.html
+msgid "My data"
+msgstr "Verilerim"
+
+#: templates/accounts/_my_data.html
+msgid ""
+"Everything we keep about you and your jobs, applications, chats and reviews, "
+"as one file."
+msgstr ""
+"Siz, işleriniz, başvurularınız, sohbetleriniz ve değerlendirmeleriniz "
+"hakkında sakladığımız her şey, tek bir dosyada."
+
+#: templates/accounts/_my_data.html templates/accounts/account_delete.html
+msgid "Download my data"
+msgstr "Verilerimi indir"
+
+#: templates/accounts/_my_data.html templates/accounts/account_delete.html
+msgid "Delete account"
+msgstr "Hesabı sil"
+
 #: templates/accounts/_phone.html templates/accounts/employer_profile.html
 #: templates/accounts/worker_profile.html
 msgid "not given"
@@ -935,6 +967,56 @@ msgstr "Almanya'da çalışma hakkı var (işçi tarafından onaylandı)"
 #: templates/accounts/_worker_profile_card.html templates/jobs/job_detail.html
 msgid "Work permit not confirmed"
 msgstr "Çalışma izni onaylanmadı"
+
+#: templates/accounts/account_delete.html
+msgid "Delete your account?"
+msgstr "Hesabınız silinsin mi?"
+
+#: templates/accounts/account_delete.html
+msgid "First cancel these jobs. Your accepted workers will get an email."
+msgstr "Önce bu işleri iptal edin. Kabul ettiğiniz işçiler bir e-posta alacak."
+
+#: templates/accounts/account_delete.html
+msgid "First withdraw from these jobs, so the employer can find someone else."
+msgstr ""
+"Önce bu işlere yaptığınız başvuruları geri çekin, böylece işveren başka "
+"birini bulabilir."
+
+#: templates/accounts/account_delete.html
+msgid ""
+"This deletes your profile, your jobs with their photos, the applications to "
+"them, your chats and reviews. It cannot be undone."
+msgstr ""
+"Profiliniz, fotoğraflarıyla birlikte işleriniz, bunlara yapılan başvurular, "
+"sohbetleriniz ve değerlendirmeleriniz silinecek. Bu işlem geri alınamaz."
+
+#: templates/accounts/account_delete.html
+msgid ""
+"This deletes your profile, your applications, chats and reviews. It cannot "
+"be undone."
+msgstr ""
+"Profiliniz, başvurularınız, sohbetleriniz ve değerlendirmeleriniz silinecek. "
+"Bu işlem geri alınamaz."
+
+#: templates/accounts/account_delete.html
+msgid ""
+"The people you worked with lose their chats with you and the reviews you "
+"gave each other too."
+msgstr ""
+"Birlikte çalıştığınız kişiler de sizinle olan sohbetlerini ve birbirinize "
+"verdiğiniz değerlendirmeleri kaybedecek."
+
+#: templates/accounts/account_delete.html
+msgid "Nothing can be downloaded afterwards."
+msgstr "Sonrasında hiçbir şey indirilemez."
+
+#: templates/accounts/account_delete.html
+msgid "Delete my account"
+msgstr "Hesabımı sil"
+
+#: templates/accounts/account_delete.html
+msgid "Back to my profile"
+msgstr "Profilime dön"
 
 #: templates/accounts/employer_detail.html
 msgid "Employer profile"

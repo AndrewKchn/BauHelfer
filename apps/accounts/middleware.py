@@ -30,13 +30,16 @@ class OnboardingMiddleware:
 
     @staticmethod
     def is_allowed(path):
-        """Pages open without a role: the role choice, logout, the language and the admin."""
+        """Pages open without a role: the role choice, logout, the language, the admin, and
+        the data export and account deletion (GDPR, #44 account-deletion.md D11)."""
         # Without role_select here the role page would redirect to itself forever.
         # set_language: the role page has the switcher too (#29, i18n.md R5).
         open_pages = (
             reverse("role_select"),
             reverse("logout"),
             reverse("set_language"),
+            reverse("data_export"),
+            reverse("account_delete"),
         )
         return path in open_pages or path.startswith(reverse("admin:index"))
 
