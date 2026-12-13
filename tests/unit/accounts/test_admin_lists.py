@@ -39,15 +39,15 @@ def test_blocked_column_shows_the_reason():
 
 
 def test_blocked_column_is_empty_for_a_user_not_blocked():
-    """A user who is not blocked gets no value, which the list shows as "-".
+    """A user who is not blocked gets an empty value, which the list shows as "-".
 
     1. Make a user without a block reason (not saved)
     2. Ask the admin's "blocked" column for its value
-    3. Expect: None (Django shows it as "-")
+    3. Expect: "" (Django shows it as "-")
     """
     user = User(email="ivan@example.com")
 
-    assert user_admin().blocked(user) is None
+    assert user_admin().blocked(user) == ""
 
 
 def test_blocked_column_title_and_sorting():

@@ -136,8 +136,9 @@ class UserAdmin(BaseUserAdmin):
 
     @admin.display(description=_("Blocked"), ordering="blocked_reason")
     def blocked(self, obj):
-        """The block reason's label in the user list; None (shown as "-") if not blocked."""
-        return obj.get_blocked_reason_display() or None
+        """The block reason's label in the user list; empty if not blocked, which the
+        list shows as "-"."""
+        return obj.get_blocked_reason_display()
 
     @override
     def get_inlines(self, request, obj):
