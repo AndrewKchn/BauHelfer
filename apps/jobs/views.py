@@ -269,6 +269,8 @@ class MyApplicationsView(WorkerRequiredMixin, ListView):
         (Application.Status.CLOSED, "badge-info"),
         (Application.Status.REJECTED, "badge-error"),
         (Application.Status.CANCELLED, "badge-secondary"),
+        # The job's own status, yellow as on "My jobs" (#45, moderation.md D7).
+        (Job.Status.REMOVED, "badge-warning"),
         (Application.Status.WITHDRAWN, "bg-base-300"),
         ("past", "bg-base-300"),
     )
@@ -301,7 +303,12 @@ class MyApplicationsView(WorkerRequiredMixin, ListView):
             add_review_state(context["applications"], self.request.user),
             key=lambda application: application.job.is_over,
         )
-        labels = dict(Application.Status.choices, done=_("Done"), past=_("Past"))
+        labels = dict(
+            Application.Status.choices,
+            done=_("Done"),
+            past=_("Past"),
+            removed=Job.Status.REMOVED.label,  # the employer's word, no new string (D7)
+        )
         context["groups"] = tab_groups(
             applications, self.tabs, labels, lambda application: application.tab
         )

@@ -651,10 +651,10 @@ class Application(models.Model):
         D13); an accepted one of a done job is "done" (#37 D6); a pending or "Job filled"
         one of a job that is over is "past": it is over and did not happen (D3).
         """
-        # Every application of a removed job: as for a cancelled one, nobody will answer it
-        # (#45, moderation.md D4).
+        # Every application of a removed job, in the tab the employer sees too: "Cancelled"
+        # would not tell it from a job the employer cancelled (#45, moderation.md D7).
         if self.job.status == Job.Status.REMOVED:
-            return self.Status.CANCELLED
+            return Job.Status.REMOVED
         waiting = self.status in (self.Status.PENDING, self.Status.CLOSED)
         if waiting and self.job.status == Job.Status.CANCELLED:
             return self.Status.CANCELLED
