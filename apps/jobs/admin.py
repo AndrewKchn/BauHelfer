@@ -37,7 +37,16 @@ class JobAdmin(admin.ModelAdmin):
     """The job list, add, change and delete pages in /admin/ (#15), with photos (#64)
     and appeals (#45)."""
 
-    list_display = ("__str__", "place", "workers_needed", "hourly_rate", "status")
+    # The employer is shown by their email (#45, moderation.md D28). Django loads it in the
+    # same query as the jobs, as it does for every foreign key in list_display.
+    list_display = (
+        "__str__",
+        "employer",
+        "place",
+        "workers_needed",
+        "hourly_rate",
+        "status",
+    )
     list_filter = ("status", "place", "job_type")
     inlines = (JobPhotoInline, JobAppealInline)
 

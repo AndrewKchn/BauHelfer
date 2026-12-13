@@ -68,8 +68,23 @@ class UserAdmin(BaseUserAdmin):
     form = UserAdminChangeForm
     add_form = UserAdminCreationForm
 
-    list_display = ("email", "name", "role", "preferred_language", "is_staff")
-    list_filter = ("role", "preferred_language", "is_staff", "is_active")
+    # Who is blocked and why, at a glance (#45, moderation.md D27): "is_active" also means
+    # "address not confirmed yet" (#81), so it cannot tell the blocked ones apart.
+    list_display = (
+        "email",
+        "blocked",
+        "name",
+        "role",
+        "preferred_language",
+        "is_staff",
+    )
+    list_filter = (
+        "role",
+        "preferred_language",
+        "is_staff",
+        "is_active",
+        "blocked_reason",
+    )
     search_fields = ("email", "name", "phone")
     ordering = ("email",)
 
@@ -118,6 +133,11 @@ class UserAdmin(BaseUserAdmin):
             },
         ),
     )
+
+    @admin.display(description=_("Blocked"), ordering="blocked_reason")
+    def blocked(self, obj):
+        """The block reason's label in the user list; None (shown as "-") if not blocked."""
+        return obj.get_blocked_reason_display() or None
 
     @override
     def get_inlines(self, request, obj):
