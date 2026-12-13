@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 10:59+0100\n"
+"POT-Creation-Date: 2026-12-13 19:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -43,6 +43,14 @@ msgstr "Сначала подтвердите email. Мы отправили в�
 #: templates/accounts/worker_profile.html
 msgid "Email"
 msgstr "Email"
+
+#: apps/accounts/forms.py
+msgid "Your password"
+msgstr "Ваш пароль"
+
+#: apps/accounts/forms.py
+msgid "Wrong password."
+msgstr "Неверный пароль."
 
 #: apps/accounts/forms.py
 msgid ""
@@ -402,6 +410,10 @@ msgstr "Ваш email подтверждён. Добро пожаловать в 
 #: apps/accounts/views.py
 msgid "Profile saved."
 msgstr "Профиль сохранён."
+
+#: apps/accounts/views.py
+msgid "Your account has been deleted."
+msgstr "Ваш аккаунт удалён."
 
 #: apps/chat/forms.py
 msgid "Message"
@@ -928,6 +940,26 @@ msgstr[3] "%(counter)s отзыва →"
 msgid "Phone"
 msgstr "Телефон"
 
+#: templates/accounts/_my_data.html
+msgid "My data"
+msgstr "Мои данные"
+
+#: templates/accounts/_my_data.html
+msgid ""
+"Everything we keep about you and your jobs, applications, chats and reviews, "
+"as one file."
+msgstr ""
+"Всё, что мы храним о вас, ваших вакансиях, заявках, чатах и отзывах, — одним "
+"файлом."
+
+#: templates/accounts/_my_data.html templates/accounts/account_delete.html
+msgid "Download my data"
+msgstr "Скачать мои данные"
+
+#: templates/accounts/_my_data.html templates/accounts/account_delete.html
+msgid "Delete account"
+msgstr "Удалить аккаунт"
+
 #: templates/accounts/_phone.html templates/accounts/employer_profile.html
 #: templates/accounts/worker_profile.html
 msgid "not given"
@@ -944,6 +976,56 @@ msgstr "Право работать в Германии (подтвержден�
 #: templates/accounts/_worker_profile_card.html templates/jobs/job_detail.html
 msgid "Work permit not confirmed"
 msgstr "Разрешение на работу не подтверждено"
+
+#: templates/accounts/account_delete.html
+msgid "Delete your account?"
+msgstr "Удалить аккаунт?"
+
+#: templates/accounts/account_delete.html
+msgid "First cancel these jobs. Your accepted workers will get an email."
+msgstr "Сначала отмените эти вакансии. Принятые рабочие получат письмо."
+
+#: templates/accounts/account_delete.html
+msgid "First withdraw from these jobs, so the employer can find someone else."
+msgstr ""
+"Сначала отзовите заявки на эти вакансии, чтобы работодатель нашёл кого-то "
+"другого."
+
+#: templates/accounts/account_delete.html
+msgid ""
+"This deletes your profile, your jobs with their photos, the applications to "
+"them, your chats and reviews. It cannot be undone."
+msgstr ""
+"Будут удалены ваш профиль, ваши вакансии с фото, заявки на них, ваши чаты и "
+"отзывы. Это действие нельзя отменить."
+
+#: templates/accounts/account_delete.html
+msgid ""
+"This deletes your profile, your applications, chats and reviews. It cannot "
+"be undone."
+msgstr ""
+"Будут удалены ваш профиль, ваши заявки, чаты и отзывы. Это действие нельзя "
+"отменить."
+
+#: templates/accounts/account_delete.html
+msgid ""
+"The people you worked with lose their chats with you and the reviews you "
+"gave each other too."
+msgstr ""
+"Люди, с которыми вы работали, тоже потеряют чаты с вами и отзывы, которые вы "
+"оставили друг другу."
+
+#: templates/accounts/account_delete.html
+msgid "Nothing can be downloaded afterwards."
+msgstr "После удаления скачать ничего не получится."
+
+#: templates/accounts/account_delete.html
+msgid "Delete my account"
+msgstr "Удалить мой аккаунт"
+
+#: templates/accounts/account_delete.html
+msgid "Back to my profile"
+msgstr "Назад к моему профилю"
 
 #: templates/accounts/employer_detail.html
 msgid "Employer profile"
