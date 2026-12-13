@@ -235,15 +235,15 @@ def test_my_applications_tabs_have_removed_after_cancelled():
     assert keys.index("removed") == keys.index("cancelled") + 1
 
 
-# The admin action (D6)
+# The admin action (D6, changed by D20)
 
 
-def test_job_admin_has_the_remove_action():
-    """The admin job list offers "Remove selected jobs" (D6).
+def test_job_admin_has_no_remove_action():
+    """A job is removed on its own page with a reason, not by an action (D20, was D6).
 
     1. Ask the Job admin for its actions
-    2. Expect: remove_jobs is among them
+    2. Expect: remove_jobs is not among them
     """
     job_admin = admin.site.get_model_admin(Job)
 
-    assert "remove_jobs" in job_admin.actions
+    assert "remove_jobs" not in (job_admin.actions or ())
