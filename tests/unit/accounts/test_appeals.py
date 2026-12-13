@@ -276,13 +276,13 @@ def test_a_new_block_allows_a_new_appeal(employer):
 def test_an_appeal_of_a_job_is_not_an_appeal_of_the_block(employer, job):
     """A job's appeal and the block's appeal are counted apart (D24).
 
-    1. Anna appeals her removed job; then she is blocked
+    1. Anna's job is removed; she is blocked; after the block her job's appeal is saved
     2. Expect: she can still appeal the block
     """
     job.remove(Job.RemovalReason.SPAM)
-    Appeal.objects.create(user=employer, job=job, text="The ad is fine.")
-
     employer.block(User.BlockReason.FRAUD)
+
+    Appeal.objects.create(user=employer, job=job, text="The ad is fine.")
 
     assert employer.can_appeal() is True
 
@@ -301,6 +301,22 @@ def test_removed_job_can_be_appealed_once(employer, job):
 
     assert job.removal_appeal() == appeal
     assert job.can_appeal() is False
+
+
+def test_a_new_removal_allows_a_new_appeal(employer, job):
+    """An appeal of an earlier removal does not count for a new one (D22).
+
+    1. Anna appealed her job's removal yesterday; the job came back; today it is removed again
+    2. Expect: can_appeal() True, removal_appeal() None
+    """
+    yesterday = timezone.now() - datetime.timedelta(days=1)
+    appeal = Appeal.objects.create(user=employer, job=job, text="First time.")
+    Appeal.objects.filter(pk=appeal.pk).update(sent_at=yesterday)
+
+    job.remove(Job.RemovalReason.SPAM)
+
+    assert job.can_appeal() is True
+    assert job.removal_appeal() is None
 
 
 def test_open_job_cannot_be_appealed(job):
