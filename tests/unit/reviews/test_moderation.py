@@ -139,13 +139,16 @@ def test_visible_leaves_out_a_removed_review(both_rated):
     1. Anna and Ivan rate each other
     2. Remove Anna's review
     3. Expect: visible() holds only Ivan's review (the hidden one still counts as
-       "the other side has rated")
+       "the other side has rated"); is_visible says the same
     """
     annas, ivans = both_rated
 
     Review.objects.filter(pk=annas.pk).remove()
 
     assert list(Review.objects.visible()) == [ivans]
+    annas.refresh_from_db()
+    assert annas.is_visible is False
+    assert ivans.is_visible is True
 
 
 def test_rating_leaves_out_a_removed_review(both_rated, worker):
