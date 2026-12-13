@@ -6,6 +6,8 @@ Iteration 2: I decided D8–D10 and accepted Claude's defaults D11–D15 on 2026
 Iteration 3: I decided D16, D17, D19, D20, D22, D23 and accepted Claude's defaults D18,
 D21, D24–D26 on 2026-12-13. Its tests and code come in two parts: the model and the
 admin, then the pages.
+Iteration 4: I decided D27 and D28 on 2026-12-13; its other decisions come before their
+tests.
 
 ## Goal
 
@@ -196,6 +198,20 @@ D26. **Only the employer reads a removed job's reason; its workers see the notic
      before** (Claude's default, accepted). The reason is about the employer's ad, not
      about them. Revisit when workers ask why.
 
+### Iteration 4: search and filters, reviews, one photo
+
+D27. **The admin's user list shows who is blocked: a "Blocked" column with the reason and
+     a filter by the reason** (mine, 2026-12-13; the look is Claude's default, accepted).
+     The "active" filter mixes blocked users with those who have not confirmed their
+     address (#81), so a moderator could not find the blocked ones. The column reads the
+     reason, empty for everyone else; the filter shows all blocked users or one reason.
+     Revisit when moderators need the date of the block in the list.
+D28. **The admin's job list shows the employer: a column with their email** (mine,
+     2026-12-13). Before, the list showed the job, the place, the workers, the rate and
+     the status, but not who posted it, so a moderator opened every job to see whose it
+     was. The employer comes in the same query as the jobs. Revisit when moderators need
+     the company name instead.
+
 ## Iterations
 
 1. **Removing a job** (D1–D7): the status and its migration; the 404 of D2 and the notice;
@@ -208,7 +224,8 @@ D26. **Only the employer reads a removed job's reason; its workers see the notic
    `/blocked/` with the session mark (D16, D25); the form on the removed job's page (D22,
    D26); one appeal each (D17, D18); the decision and the answer, unblocking and bringing
    the job back (D19, D22); the admin list, the inlines and the header count (D23).
-4. **Search and filters, reviews, one photo**: decisions before its tests.
+4. **Search and filters, reviews, one photo**: the block in the user list (D27), the
+   employer in the job list (D28); the other decisions before their tests.
 5. **Translations** into the 7 languages.
 
 ## Known limitations
