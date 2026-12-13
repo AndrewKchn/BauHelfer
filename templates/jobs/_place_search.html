@@ -1,0 +1,16 @@
+{% load i18n %}
+{% comment %}
+  The search field that replaces a plain list of places (#41, job-places.md R15-R17; #42,
+  job-map.md R24, D18): in the job form and in the job list filter. Hidden until
+  static/js/place_search.js shows it, so without JavaScript the plain list stays.
+  field: the place field it fills; label: the chosen place's name; for_filter: the
+  suggestions end with "Outside the city" instead of "Another place outside the city" (D16).
+  hx-sync replace: a new request cancels the one in flight, so the latest typing wins (the
+  focus request with an empty field could otherwise answer last, or block it).
+{% endcomment %}
+<div id="place-search" class="hidden" data-place-search="{{ field.id_for_label }}">
+  <label class="input w-full{% if field.errors %} input-error{% endif %}">
+    <input type="search" id="place-search-input" name="q" autocomplete="off" placeholder="{% translate 'Postcode or place' %}" value="{{ label }}" aria-controls="place-suggestions" hx-get="{% url 'place_search' %}"{% if for_filter %} hx-vals='{"for": "filter"}'{% endif %} hx-trigger="input changed delay:200ms, focus" hx-sync="this:replace" hx-target="#place-suggestions">
+  </label>
+  <div id="place-suggestions" data-suggestions aria-live="polite" class="mt-1 max-h-72 overflow-y-auto rounded-box border border-base-300 bg-base-100 empty:hidden"></div>
+</div>

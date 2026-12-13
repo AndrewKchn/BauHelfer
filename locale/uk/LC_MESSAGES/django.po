@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 01:15+0100\n"
+"POT-Creation-Date: 2026-12-13 10:59+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -444,9 +444,21 @@ msgstr "повідомлення"
 msgid "messages"
 msgstr "повідомлення"
 
-#: apps/jobs/forms.py templates/jobs/_place_suggestions.html
+#: apps/jobs/forms.py
 msgid "Another place outside the city"
 msgstr "Інше місце за містом"
+
+#: apps/jobs/forms.py
+msgid "Outside the city"
+msgstr "За містом"
+
+#: apps/jobs/forms.py templates/base.html
+msgid "Munich"
+msgstr "Мюнхен"
+
+#: apps/jobs/forms.py
+msgid "Around Munich"
+msgstr "Передмістя Мюнхена"
 
 #: apps/jobs/forms.py
 msgid "Hourly rate, €"
@@ -456,14 +468,6 @@ msgstr "Погодинна ставка, €"
 msgid ""
 "Write in your language, up to 1000 characters. Workers read it in theirs."
 msgstr "Пишіть своєю мовою, до 1000 символів. Робітники прочитають своєю."
-
-#: apps/jobs/forms.py templates/base.html
-msgid "Munich"
-msgstr "Мюнхен"
-
-#: apps/jobs/forms.py
-msgid "Around Munich"
-msgstr "Передмістя Мюнхена"
 
 #: apps/jobs/forms.py
 msgid "The date cannot be in the past."
@@ -503,12 +507,21 @@ msgid "All locations"
 msgstr "Усі райони та міста"
 
 #: apps/jobs/forms.py
-msgid "Outside the city"
-msgstr "За містом"
-
-#: apps/jobs/forms.py
 msgid "Location"
 msgstr "Місце"
+
+#: apps/jobs/forms.py
+msgid "within"
+msgstr "у радіусі"
+
+#: apps/jobs/forms.py
+msgid "Only this place"
+msgstr "Лише це місце"
+
+#: apps/jobs/forms.py templates/jobs/_job_card.html templates/jobs/job_map.html
+#, python-format
+msgid "%(km)s km"
+msgstr "%(km)s км"
 
 #: apps/jobs/forms.py
 msgid "Photos"
@@ -752,6 +765,10 @@ msgstr "Вакансію скасовано."
 #: apps/jobs/views.py
 msgid "Job marked as done."
 msgstr "Вакансію позначено як завершену."
+
+#: apps/jobs/views.py
+msgid "You"
+msgstr "Ви тут"
 
 #: apps/jobs/views.py
 msgid "Complete your profile to apply."
@@ -1014,8 +1031,8 @@ msgstr "Меню"
 msgid "My applications"
 msgstr "Мої заявки"
 
-#: templates/base.html templates/jobs/job_form.html
-#: templates/jobs/job_list.html templates/jobs/my_jobs.html
+#: templates/base.html templates/jobs/_job_filters.html
+#: templates/jobs/job_form.html templates/jobs/my_jobs.html
 msgid "Post a job"
 msgstr "Розмістити вакансію"
 
@@ -1279,7 +1296,7 @@ msgstr[2] "%(workers)s робітників"
 msgstr[3] "%(workers)s робітника"
 
 #: templates/jobs/_job_card.html templates/jobs/_job_summary.html
-#: templates/jobs/job_detail.html
+#: templates/jobs/job_detail.html templates/jobs/job_map.html
 #, python-format
 msgid "%(rate)s €/h"
 msgstr "%(rate)s €/год"
@@ -1292,6 +1309,30 @@ msgstr[0] "Потрібен %(workers)s робітник"
 msgstr[1] "Потрібні %(workers)s робітники"
 msgstr[2] "Потрібно %(workers)s робітників"
 msgstr[3] "Потрібно %(workers)s робітника"
+
+#: templates/jobs/_job_filters.html
+msgid "Near me"
+msgstr "Поруч зі мною"
+
+#: templates/jobs/_job_filters.html
+msgid "Turn off"
+msgstr "Вимкнути"
+
+#: templates/jobs/_job_filters.html
+msgid "Location not available. Choose a location in the filter instead."
+msgstr "Місцезнаходження недоступне. Виберіть місце у фільтрі."
+
+#: templates/jobs/_job_filters.html
+msgid "Show"
+msgstr "Показати"
+
+#: templates/jobs/_job_filters.html
+msgid "Reset filters"
+msgstr "Скинути фільтри"
+
+#: templates/jobs/_job_filters.html
+msgid "Need workers?"
+msgstr "Потрібні робітники?"
 
 #: templates/jobs/_job_photos.html
 #, python-format
@@ -1337,6 +1378,18 @@ msgstr[0] "%(photos)s фото"
 msgstr[1] "%(photos)s фото"
 msgstr[2] "%(photos)s фото"
 msgstr[3] "%(photos)s фото"
+
+#: templates/jobs/_list_map_tabs.html
+msgid "Show jobs as"
+msgstr "Показ вакансій"
+
+#: templates/jobs/_list_map_tabs.html
+msgid "List"
+msgstr "Список"
+
+#: templates/jobs/_list_map_tabs.html
+msgid "Map"
+msgstr "Мапа"
 
 #: templates/jobs/_my_application_card.html
 msgid "Your crew:"
@@ -1435,6 +1488,10 @@ msgstr "Оцінити робітників"
 #: templates/jobs/_photo_placeholder.html
 msgid "No photo"
 msgstr "Немає фото"
+
+#: templates/jobs/_place_search.html
+msgid "Postcode or place"
+msgstr "Індекс або назва"
 
 #: templates/jobs/_place_suggestions.html
 msgid "Nothing found"
@@ -1603,10 +1660,6 @@ msgid "Job details"
 msgstr "Деталі вакансії"
 
 #: templates/jobs/job_form.html
-msgid "Postcode or place"
-msgstr "Індекс або назва"
-
-#: templates/jobs/job_form.html
 msgid "You can add photos after you publish the job."
 msgstr "Фото можна додати після публікації вакансії."
 
@@ -1622,11 +1675,11 @@ msgstr "Опублікувати вакансію"
 msgid "Back to my jobs"
 msgstr "Назад до моїх вакансій"
 
-#: templates/jobs/job_list.html
+#: templates/jobs/job_list.html templates/jobs/job_map.html
 msgid "Jobs in Munich"
 msgstr "Вакансії в Мюнхені"
 
-#: templates/jobs/job_list.html
+#: templates/jobs/job_list.html templates/jobs/job_map.html
 #, python-format
 msgid "%(counter)s open"
 msgid_plural "%(counter)s open"
@@ -1636,16 +1689,16 @@ msgstr[2] "Відкрито: %(counter)s"
 msgstr[3] "Відкрито: %(counter)s"
 
 #: templates/jobs/job_list.html
-msgid "Show"
-msgstr "Показати"
+#, python-format
+msgid "No jobs within %(km)s km. Try a bigger radius or turn off Near me."
+msgstr ""
+"У радіусі %(km)s км вакансій немає. Спробуйте більший радіус або вимкніть "
+"«Поруч зі мною»."
 
 #: templates/jobs/job_list.html
-msgid "Reset filters"
-msgstr "Скинути фільтри"
-
-#: templates/jobs/job_list.html
-msgid "Need workers?"
-msgstr "Потрібні робітники?"
+#, python-format
+msgid "No jobs within %(km)s km. Try a bigger radius."
+msgstr "У радіусі %(km)s км вакансій немає. Спробуйте більший радіус."
 
 #: templates/jobs/job_list.html
 msgid "No jobs match these filters."
@@ -1671,6 +1724,19 @@ msgstr "Сторінка %(number)s з %(total)s"
 #: templates/jobs/job_list.html
 msgid "Next"
 msgstr "Далі"
+
+#: templates/jobs/job_map.html
+#, python-format
+msgid "%(counter)s job outside the city is only in the list"
+msgid_plural "%(counter)s jobs outside the city are only in the list"
+msgstr[0] "%(counter)s вакансія за містом — лише у списку"
+msgstr[1] "%(counter)s вакансії за містом — лише у списку"
+msgstr[2] "%(counter)s вакансій за містом — лише у списку"
+msgstr[3] "%(counter)s вакансії за містом — лише у списку"
+
+#: templates/jobs/job_map.html
+msgid "Map of the jobs"
+msgstr "Мапа вакансій"
 
 #: templates/jobs/my_applications.html
 msgid "You have not applied to any job yet."

@@ -2,3 +2,4 @@
 tailwind/daisyui.mjs linguist-vendored
 static/js/htmx.min.js linguist-vendored
 tailwind/daisyui-theme.mjs linguist-vendored
+static/leaflet/** linguist-vendored

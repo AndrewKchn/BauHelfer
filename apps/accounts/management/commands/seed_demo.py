@@ -27,7 +27,8 @@ from django.utils import timezone
 from PIL import Image, ImageDraw
 
 from apps.accounts.models import EmployerProfile, User, WorkerProfile
-from apps.jobs.models import Application, Job, JobPhoto
+from apps.jobs.models import Application, Job, JobPhoto, Place
+from apps.jobs.places import TOWNS
 from apps.reviews.models import Review
 
 # Reserved for examples (RFC 2606): no mail can reach it, and the local dev users on
@@ -223,6 +224,22 @@ OPEN_JOBS = [
             "Обязательна защитная обувь."
         ),
     },
+    # A town around Munich (#42): the demo map shows that a town gets a marker of its own.
+    {
+        "employer": "ewa.nowak",
+        "days": 4,
+        "job_type": "scaffolding",
+        "place": "ottobrunn",
+        "start_time": "07:00",
+        "hours": 6,
+        "workers_needed": 2,
+        "hourly_rate": "16.50",
+        "original_language": "pl",
+        "description": (
+            "Pomoc przy stawianiu rusztowania przy domu jednorodzinnym. "
+            "Kask i rękawice są na miejscu."
+        ),
+    },
     {
         "employer": "sergej.wolf",
         "days": 7,
@@ -370,9 +387,14 @@ def photo_bytes(scene):
     return buffer.getvalue()
 
 
-def street_address(district):
-    """A made-up address in the job's district: no real house is named."""
-    return f"{district.replace('_', ' ').title()}, München"
+def street_address(place):
+    """A made-up address in the job's place: no real house is named.
+
+    A town around Munich is not in München (#42): its name alone.
+    """
+    if place in TOWNS:
+        return Place(place).label
+    return f"{place.replace('_', ' ').title()}, München"
 
 
 class Command(BaseCommand):

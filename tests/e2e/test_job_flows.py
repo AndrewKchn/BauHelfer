@@ -172,7 +172,8 @@ def test_worker_filters_the_jobs_and_opens_one_on_a_phone(page):
        apply (profile, work permit)
     2. Set a 360 x 740 phone screen, open the home page
     3. Expect: "3 open"
-    4. Choose "Next 7 days" and the district Sendling, click "Show"
+    4. Choose "Next 7 days", type "Sendling" in Location and tap its suggestion (#42),
+       click "Show"
     5. Expect: the choice is in the address, "1 open", only the carrying job
     6. Open the job
     7. Expect: no exact address, "1 / 3" on the screen
@@ -222,7 +223,10 @@ def test_worker_filters_the_jobs_and_opens_one_on_a_phone(page):
     assert_fits_the_screen(page)
 
     page.get_by_label("Date").select_option(label="Next 7 days")
-    page.get_by_label("Location").select_option("sendling")
+    # The search field of #42 (job-map.md R24) replaces the list: type, tap the suggestion.
+    # Its name is the place and its postcodes; the digits keep out "Sendling-Westpark".
+    page.get_by_role("searchbox", name="Location").fill("Sendling")
+    page.get_by_role("button", name=re.compile(r"^Sendling \d")).click()
     page.get_by_role("button", name="Show").click()
 
     expect(page).to_have_url(re.compile(r"[?&]place=sendling"))

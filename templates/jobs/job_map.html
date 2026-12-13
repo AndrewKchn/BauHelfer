@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% load i18n static %}
+
+{% block title %}{% translate "Jobs in Munich" %} · BauHelfer{% endblock %}
+
+{# Leaflet 1.9.4, from our own server like htmx (static/leaflet/, job-map.md R14): only the #}
+{# map tiles come from OpenStreetMap, and only on this page (D2). #}
+{% block head %}
+  <link rel="stylesheet" href="{% static 'leaflet/leaflet.css' %}">
+  <script src="{% static 'leaflet/leaflet.js' %}" defer></script>
+{% endblock %}
+
+{# As wide as the list: from lg (1024 px) the filters are a column on the left. #}
+{% block main_width %}max-w-6xl{% endblock %}
+
+{% block content %}
+  <div class="flex items-baseline justify-between gap-4">
+    <h1 class="text-2xl font-bold">{% translate "Jobs in Munich" %}</h1>
+    <p class="shrink-0 text-sm text-base-content/70">
+      {% blocktranslate count counter=jobs_count %}{{ counter }} open{% plural %}{{ counter }} open{% endblocktranslate %}
+    </p>
+  </div>
+  {% include "jobs/_list_map_tabs.html" %}
+  <div class="lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-6">
+    <aside class="lg:sticky lg:top-4">
+      {% include "jobs/_job_filters.html" with page="job_map" %}
+    </aside>
+    <div class="mt-4">
+      {# Jobs "outside the city" have no point (job-places.md D5): they are only in the #}
+      {# list, with the same filters (job-map.md R12). #}
+      {% if without_point %}
+        <p class="mb-2 text-sm">
+          <a href="{% url 'home' %}{% querystring %}" class="link">{% blocktranslate count counter=without_point|length %}{{ counter }} job outside the city is only in the list{% plural %}{{ counter }} jobs outside the city are only in the list{% endblocktranslate %}</a>
+        </p>
+      {% endif %}
+      {# The map: Leaflet fills this box. z-0: its panes must stay under the page's menus. #}
+      <div id="job-map" class="z-0 h-[65vh] min-h-80 w-full rounded-box bg-base-300" role="region" aria-label="{% translate 'Map of the jobs' %}"></div>
+      {# One popup per place, rendered here, so its texts are translated and escaped by #}
+      {# Django; the script only hands each to its marker (R13, R15, D3). Hidden until then. #}
+      <div hidden>
+        {% for group in groups %}
+          <div id="popup-{{ group.place.value }}" class="min-w-48">
+            <p class="mb-1 font-semibold">{{ group.place.label }}</p>
+            <ul class="flex flex-col gap-1">
+              {% for job in group.jobs %}
+                <li>
+                  <a href="{% url 'job_detail' job.pk %}" class="link link-hover block">
+                    <span class="font-semibold">{{ job.get_job_type_display }}</span> · {% blocktranslate with rate=job.hourly_rate %}{{ rate }} €/h{% endblocktranslate %}<br>
+                    {{ job.date|date:"D j M" }} · {{ job.start_time|time:"H:i" }}–{{ job.end_time|time:"H:i" }}{% if job.distance_km is not None %} · {% blocktranslate with km=job.distance_km|floatformat:1 %}{{ km }} km{% endblocktranslate %}{% endif %}
+                  </a>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endfor %}
+      </div>
+      {{ map_data|json_script:"map-data" }}
+    </div>
+  </div>
+  <script>
+    // The job map (#42, job-map.md R14, R15): OpenStreetMap tiles, one round marker per
+    // place with the number of its jobs, its popup from the template; "You" with "Near me".
+    // Runs after leaflet.js (both wait for the page: defer and DOMContentLoaded).
+    document.addEventListener("DOMContentLoaded", () => {
+      const data = JSON.parse(document.getElementById("map-data").textContent);
+      const map = L.map("job-map", { scrollWheelZoom: false });  // the page scrolls, not the map
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        // Django sends "same-origin", so the tiles would get no Referer, which the OSM tile
+        // policy asks for: give them our site's address, without the path and filters.
+        referrerPolicy: "strict-origin-when-cross-origin",
+      }).addTo(map);
+      const points = [];
+      for (const place of data.places) {
+        // The number in its own span: leaflet.css makes the icon itself display: block.
+        const icon = L.divIcon({
+          className: "rounded-full border-2 border-base-100 bg-primary font-bold text-primary-content shadow",
+          html: `<span class="grid size-full place-items-center">${place.count}</span>`,
+          iconSize: [36, 36],
+        });
+        L.marker(place.at, { icon, title: place.name })
+          .bindPopup(document.getElementById(`popup-${place.id}`), { maxHeight: 300 })
+          .addTo(map);
+        points.push(place.at);
+      }
+      if (data.you) {
+        L.circleMarker(data.you, { radius: 8, weight: 3, color: "#fff", fillColor: "#2563eb", fillOpacity: 1 })
+          .bindTooltip(data.you_label)
+          .addTo(map);
+        points.push(data.you);
+      }
+      // All markers in view; without any, Munich (Marienplatz).
+      if (points.length) map.fitBounds(points, { padding: [32, 32], maxZoom: 14 });
+      else map.setView([48.137, 11.575], 11);
+    });
+  </script>
+{% endblock %}

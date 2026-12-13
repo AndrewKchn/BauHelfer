@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 01:15+0100\n"
+"POT-Creation-Date: 2026-12-13 10:59+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -441,9 +441,21 @@ msgstr "mesaj"
 msgid "messages"
 msgstr "mesajlar"
 
-#: apps/jobs/forms.py templates/jobs/_place_suggestions.html
+#: apps/jobs/forms.py
 msgid "Another place outside the city"
 msgstr "Şehir dışında başka bir yer"
+
+#: apps/jobs/forms.py
+msgid "Outside the city"
+msgstr "Şehir dışı"
+
+#: apps/jobs/forms.py templates/base.html
+msgid "Munich"
+msgstr "Münih"
+
+#: apps/jobs/forms.py
+msgid "Around Munich"
+msgstr "Münih çevresindeki yerleşim yerleri"
 
 #: apps/jobs/forms.py
 msgid "Hourly rate, €"
@@ -454,14 +466,6 @@ msgid ""
 "Write in your language, up to 1000 characters. Workers read it in theirs."
 msgstr ""
 "Kendi dilinizde yazın, en fazla 1000 karakter. İşçiler kendi dillerinde okur."
-
-#: apps/jobs/forms.py templates/base.html
-msgid "Munich"
-msgstr "Münih"
-
-#: apps/jobs/forms.py
-msgid "Around Munich"
-msgstr "Münih çevresindeki yerleşim yerleri"
 
 #: apps/jobs/forms.py
 msgid "The date cannot be in the past."
@@ -501,12 +505,21 @@ msgid "All locations"
 msgstr "Tüm konumlar"
 
 #: apps/jobs/forms.py
-msgid "Outside the city"
-msgstr "Şehir dışı"
-
-#: apps/jobs/forms.py
 msgid "Location"
 msgstr "Konum"
+
+#: apps/jobs/forms.py
+msgid "within"
+msgstr "Mesafe"
+
+#: apps/jobs/forms.py
+msgid "Only this place"
+msgstr "Yalnızca bu konum"
+
+#: apps/jobs/forms.py templates/jobs/_job_card.html templates/jobs/job_map.html
+#, python-format
+msgid "%(km)s km"
+msgstr "%(km)s km"
 
 #: apps/jobs/forms.py
 msgid "Photos"
@@ -746,6 +759,10 @@ msgstr "İş iptal edildi."
 #: apps/jobs/views.py
 msgid "Job marked as done."
 msgstr "İş tamamlandı olarak işaretlendi."
+
+#: apps/jobs/views.py
+msgid "You"
+msgstr "Bulunduğunuz yer"
 
 #: apps/jobs/views.py
 msgid "Complete your profile to apply."
@@ -1004,8 +1021,8 @@ msgstr "Menü"
 msgid "My applications"
 msgstr "Başvurularım"
 
-#: templates/base.html templates/jobs/job_form.html
-#: templates/jobs/job_list.html templates/jobs/my_jobs.html
+#: templates/base.html templates/jobs/_job_filters.html
+#: templates/jobs/job_form.html templates/jobs/my_jobs.html
 msgid "Post a job"
 msgstr "İş ilanı ver"
 
@@ -1250,7 +1267,7 @@ msgstr[0] "%(workers)s işçi"
 msgstr[1] "%(workers)s işçi"
 
 #: templates/jobs/_job_card.html templates/jobs/_job_summary.html
-#: templates/jobs/job_detail.html
+#: templates/jobs/job_detail.html templates/jobs/job_map.html
 #, python-format
 msgid "%(rate)s €/h"
 msgstr "%(rate)s €/saat"
@@ -1261,6 +1278,32 @@ msgid "Needs %(workers)s worker"
 msgid_plural "Needs %(workers)s workers"
 msgstr[0] "%(workers)s işçi gerekli"
 msgstr[1] "%(workers)s işçi gerekli"
+
+#: templates/jobs/_job_filters.html
+msgid "Near me"
+msgstr "Yakınımda"
+
+#: templates/jobs/_job_filters.html
+msgid "Turn off"
+msgstr "Kapatın"
+
+#: templates/jobs/_job_filters.html
+msgid "Location not available. Choose a location in the filter instead."
+msgstr ""
+"Bulunduğunuz yer belirlenemedi. Lütfen bunun yerine filtreden bir konum "
+"seçin."
+
+#: templates/jobs/_job_filters.html
+msgid "Show"
+msgstr "Göster"
+
+#: templates/jobs/_job_filters.html
+msgid "Reset filters"
+msgstr "Filtreleri sıfırla"
+
+#: templates/jobs/_job_filters.html
+msgid "Need workers?"
+msgstr "İşçi mi lazım?"
 
 #: templates/jobs/_job_photos.html
 #, python-format
@@ -1304,6 +1347,18 @@ msgid "%(photos)s photo"
 msgid_plural "%(photos)s photos"
 msgstr[0] "%(photos)s fotoğraf"
 msgstr[1] "%(photos)s fotoğraf"
+
+#: templates/jobs/_list_map_tabs.html
+msgid "Show jobs as"
+msgstr "İşlerin görünümü"
+
+#: templates/jobs/_list_map_tabs.html
+msgid "List"
+msgstr "Liste"
+
+#: templates/jobs/_list_map_tabs.html
+msgid "Map"
+msgstr "Harita"
 
 #: templates/jobs/_my_application_card.html
 msgid "Your crew:"
@@ -1400,6 +1455,10 @@ msgstr "İşçileri değerlendir"
 #: templates/jobs/_photo_placeholder.html
 msgid "No photo"
 msgstr "Fotoğraf yok"
+
+#: templates/jobs/_place_search.html
+msgid "Postcode or place"
+msgstr "Posta kodu veya yer adı"
 
 #: templates/jobs/_place_suggestions.html
 msgid "Nothing found"
@@ -1565,10 +1624,6 @@ msgid "Job details"
 msgstr "İş ayrıntıları"
 
 #: templates/jobs/job_form.html
-msgid "Postcode or place"
-msgstr "Posta kodu veya yer adı"
-
-#: templates/jobs/job_form.html
 msgid "You can add photos after you publish the job."
 msgstr "İşi yayınladıktan sonra fotoğraf ekleyebilirsiniz."
 
@@ -1584,11 +1639,11 @@ msgstr "İşi yayınla"
 msgid "Back to my jobs"
 msgstr "İlanlarıma dön"
 
-#: templates/jobs/job_list.html
+#: templates/jobs/job_list.html templates/jobs/job_map.html
 msgid "Jobs in Munich"
 msgstr "Münih'te işler"
 
-#: templates/jobs/job_list.html
+#: templates/jobs/job_list.html templates/jobs/job_map.html
 #, python-format
 msgid "%(counter)s open"
 msgid_plural "%(counter)s open"
@@ -1596,16 +1651,16 @@ msgstr[0] "%(counter)s açık"
 msgstr[1] "%(counter)s açık"
 
 #: templates/jobs/job_list.html
-msgid "Show"
-msgstr "Göster"
+#, python-format
+msgid "No jobs within %(km)s km. Try a bigger radius or turn off Near me."
+msgstr ""
+"%(km)s km içinde iş yok. Lütfen daha büyük bir mesafe deneyin veya "
+"“Yakınımda” düğmesini kapatın."
 
 #: templates/jobs/job_list.html
-msgid "Reset filters"
-msgstr "Filtreleri sıfırla"
-
-#: templates/jobs/job_list.html
-msgid "Need workers?"
-msgstr "İşçi mi lazım?"
+#, python-format
+msgid "No jobs within %(km)s km. Try a bigger radius."
+msgstr "%(km)s km içinde iş yok. Lütfen daha büyük bir mesafe deneyin."
 
 #: templates/jobs/job_list.html
 msgid "No jobs match these filters."
@@ -1631,6 +1686,17 @@ msgstr "Sayfa %(number)s / %(total)s"
 #: templates/jobs/job_list.html
 msgid "Next"
 msgstr "Sonraki"
+
+#: templates/jobs/job_map.html
+#, python-format
+msgid "%(counter)s job outside the city is only in the list"
+msgid_plural "%(counter)s jobs outside the city are only in the list"
+msgstr[0] "Şehir dışındaki %(counter)s iş yalnızca listede yer alıyor"
+msgstr[1] "Şehir dışındaki %(counter)s iş yalnızca listede yer alıyor"
+
+#: templates/jobs/job_map.html
+msgid "Map of the jobs"
+msgstr "İş haritası"
 
 #: templates/jobs/my_applications.html
 msgid "You have not applied to any job yet."

@@ -73,6 +73,20 @@ def test_seed_creates_employers_workers_open_and_done_jobs_and_a_rating():
     assert any(rating.count > 0 for rating in ratings)
 
 
+@pytest.mark.story(42)
+def test_seed_has_an_open_job_in_a_town_around_munich():
+    """The demo map shows that a town gets a marker of its own (#42, candidate from #41).
+
+    1. Run seed_demo
+    2. Expect: an open demo job in Ottobrunn, its address without "München"
+    """
+    seed()
+
+    job = Job.objects.get(employer__in=demo_users(), place="ottobrunn")
+    assert job.status == Job.Status.OPEN
+    assert "München" not in job.address
+
+
 # Running it again (R2, D3; AC4, AC5)
 
 

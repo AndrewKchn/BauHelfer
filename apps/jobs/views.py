@@ -18,13 +18,14 @@ from django.http import Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import translation
+from django.utils.translation import gettext, ngettext
 from django.utils.translation import gettext_lazy as _
-from django.utils.translation import ngettext
 from django.views.generic import (
     CreateView,
     DeleteView,
     DetailView,
     ListView,
+    TemplateView,
     UpdateView,
     View,
 )
@@ -36,7 +37,14 @@ from apps.chat.models import with_has_messages
 from apps.reviews.models import NO_RATING, Review
 from apps.translations.services import detect_language, forget, translate
 
-from .forms import ApplicationForm, JobFilterForm, JobForm, JobPhotosForm
+from .forms import (
+    OUTSIDE_IN_FILTER,
+    OUTSIDE_IN_FORM,
+    ApplicationForm,
+    JobFilterForm,
+    JobForm,
+    JobPhotosForm,
+)
 from .models import (
     Application,
     ApplicationStateError,
@@ -51,7 +59,7 @@ from .notifications import (
     notify_new_application,
     notify_review_request,
 )
-from .places import POSTCODES, find_places
+from .places import POSTCODES, find_places, group_by_place
 from .shown_text import description_for, messages_for
 
 # "apps.jobs.views". Ids only, never an email or other personal data (#124).
@@ -111,22 +119,28 @@ class EmployerProfileRequiredMixin:
         return super().dispatch(request, *args, **kwargs)
 
 
-class PlaceSearchView(EmployerRequiredMixin, View):
-    """The suggestions under the job form's search field, asked by HTMX (#41, R14, D17).
+class PlaceSearchView(View):
+    """The suggestions under a place search field, asked by HTMX (#41, R14, D17).
 
     Answers ?q=8136 with an HTML fragment, not a page: one button per place found, then
-    "Another place outside the city". Only the role check of the job form (D18): an
-    employer without a profile never sees the form, so needs no redirect here.
+    "Another place outside the city" for the job form, or "Outside the city" for the job
+    list filter (?for=filter, #42, job-map.md R23, D16). For everyone, guests included,
+    like the job list (#42, D15); its data are public and it asks no database query.
     """
 
     def get(self, request):
         """Render the places that match ?q= with their postcodes."""
         places = find_places(request.GET.get("q", ""))
         suggestions = [(place, " ".join(POSTCODES[place])) for place in places]
+        in_filter = request.GET.get("for") == "filter"
         return render(
             request,
             "jobs/_place_suggestions.html",
-            {"suggestions": suggestions, "outside": Place.OUTSIDE_MUNICH},
+            {
+                "suggestions": suggestions,
+                "outside": Place.OUTSIDE_MUNICH,
+                "outside_label": OUTSIDE_IN_FILTER if in_filter else OUTSIDE_IN_FORM,
+            },
         )
 
 
@@ -481,6 +495,57 @@ class JobListView(ListView):
         """Add the filter form to what ListView gives the template (jobs, page_obj, ...)."""
         context = super().get_context_data(**kwargs)
         context["filter_form"] = self.filter_form
+        # "· 1.2 km" on each card of this page, None without "Near me" (#42, R6, D7).
+        for job in context["jobs"]:
+            job.distance_km = self.filter_form.distance_of(job.place)
+        return context
+
+
+class JobMapView(TemplateView):
+    """The open jobs on a map, one marker per place (#42, docs/specs/job-map.md R10-R16).
+
+    For everyone, guests included, like the list (job-list.md D1). The same filters as the
+    list (JobFilterForm, D2), but all jobs at once, no pages: at most 69 markers.
+    """
+
+    template_name = "jobs/job_map.html"
+
+    @override
+    def get_context_data(self, **kwargs):
+        """The filters, the groups of jobs by place, and the data the map's script reads."""
+        context = super().get_context_data(**kwargs)
+        filter_form = JobFilterForm(self.request.GET)
+        # The list's jobs without its photos and "workers found": the popup shows neither.
+        jobs = list(
+            filter_form.filter(
+                Job.objects.open().upcoming().order_by("date", "start_time")
+            )
+        )
+        for job in jobs:
+            job.distance_km = filter_form.distance_of(job.place)  # in the popup (D7)
+        groups, without_point = group_by_place(jobs)
+        context.update(
+            filter_form=filter_form,
+            jobs_count=len(jobs),
+            groups=groups,
+            without_point=without_point,
+            # Read by the script through json_script: one marker per group, and the
+            # worker's rounded point (R14). Texts and links stay in the template.
+            map_data={
+                "places": [
+                    {
+                        "id": group.place.value,
+                        "name": str(group.place.label),
+                        "at": group.point,
+                        "count": len(group.jobs),
+                    }
+                    for group in groups
+                ],
+                "you": filter_form.cleaned_data.get("near"),
+                # In the data, not in the script's text: json_script escapes it.
+                "you_label": gettext("You"),
+            },
+        )
         return context
 
 
