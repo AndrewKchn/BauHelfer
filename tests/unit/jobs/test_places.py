@@ -282,22 +282,7 @@ def test_job_form_groups_the_places():
     assert str(field.label) == "Location"
 
 
-# The job list filter (R9, R11, AC9)
-
-
-def test_filter_offers_the_districts_and_one_outside_entry():
-    """The filter lists the districts and one "Outside the city" entry, no towns.
-
-    1. Read the choices of the filter's place field
-    2. Expect: "All locations", the 25 districts, "Outside the city"; label "Location"
-    """
-    field = JobFilterForm().fields["place"]
-    choices = [(value, str(label)) for value, label in field.choices]
-
-    assert choices[0] == ("", "All locations")
-    assert [value for value, _ in choices[1:-1]] == DISTRICTS
-    assert choices[-1] == ("outside_munich", "Outside the city")
-    assert str(field.label) == "Location"
+# The job list filter (R9, R11, AC9; its list and a town as value: #42, test_place_radius.py)
 
 
 @pytest.mark.django_db
@@ -316,20 +301,3 @@ def test_outside_filter_keeps_towns_and_outside():
     jobs = JobFilterForm({"place": "outside_munich"}).filter(Job.objects.all())
 
     assert set(jobs) == {ottobrunn, outside}
-
-
-@pytest.mark.django_db
-def test_a_town_as_filter_value_is_ignored():
-    """?place=ottobrunn is not a filter entry, so it filters nothing (job-list.md R16).
-
-    1. Save jobs in Sendling and Ottobrunn
-    2. Filter by "ottobrunn"
-    3. Expect: both jobs
-    """
-    employer = make_employer("e@example.com")
-    sendling = make_job(employer, place="sendling")
-    ottobrunn = make_job(employer, place="ottobrunn")
-
-    jobs = JobFilterForm({"place": "ottobrunn"}).filter(Job.objects.all())
-
-    assert set(jobs) == {sendling, ottobrunn}

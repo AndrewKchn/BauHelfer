@@ -126,21 +126,31 @@ def test_all_districts_lie_within_20_km_of_marienplatz():
 # The form's fields (R3)
 
 
-def test_km_offers_3_5_10_20():
-    """ "within" offers 3, 5, 10 and 20 km, and shows 5 km when none is chosen (D4, R5).
+def test_km_offers_only_this_place_and_3_5_10_20():
+    """ "within" offers "Only this place", 3, 5, 10 and 20 km (D4; changed by D12).
 
-    1. Read the choices of the field km; make the form from an empty query string
-    2. Expect: "3", "5", "10", "20", labelled "3 km" ...; the empty form has km "5"
+    1. Read the choices of the field km
+    2. Expect: "" ("Only this place"), then "3", "5", "10", "20", labelled "3 km" ...
     """
     form = JobFilterForm({})
 
     assert form.fields["km"].choices == [
+        ("", "Only this place"),
         ("3", "3 km"),
         ("5", "5 km"),
         ("10", "10 km"),
         ("20", "20 km"),
     ]
-    assert form["km"].value() == "5"
+
+
+def test_radius_is_5_km_only_with_near_me():
+    """Without "Near me" no radius is chosen; with it the drop-down shows 5 km (R5, R19).
+
+    1. Make the form from an empty query string, then with only a valid near
+    2. Expect: km "" without near; km "5" with near
+    """
+    assert JobFilterForm({})["km"].value() == ""
+    assert JobFilterForm({"near": NEAR_SENDLING})["km"].value() == "5"
 
 
 def test_near_is_a_hidden_field():
