@@ -6,7 +6,7 @@ Iteration 2: I decided D8–D10 and accepted Claude's defaults D11–D15 on 2026
 Iteration 3: I decided D16, D17, D19, D20, D22, D23 and accepted Claude's defaults D18,
 D21, D24–D26 on 2026-12-13. Its tests and code come in two parts: the model and the
 admin, then the pages.
-Iteration 4: I decided D27–D29 on 2026-12-13; its other decisions come before their
+Iteration 4: I decided D27–D29 on 2026-12-13 and D30 on 2026-12-14; its other decisions come before their
 tests.
 
 ## Goal
@@ -220,6 +220,20 @@ D29. **The admin's job list is searched by the employer's email and the address*
      reads may find nothing); C, no search (all jobs of one employer only by sorting and
      scrolling). Revisit when users can report a job, or when moderators search by words of
      the description.
+D30. **A moderator hides a review; the row stays and the author cannot rate again** (mine,
+     2026-12-14; option B). A review has no text, only stars and tags (reviews.md R1), so
+     what breaks the rules is the rating itself: a revenge or a fake one. A `removed_at`
+     date hides it: `visible()` leaves it out, so it is gone from the profile, the job
+     page, the ratings and the "about me" part of the data export at once. The author
+     cannot write a new one, as their review still exists (reviews.md D6). The details are
+     Claude's default, accepted: the review admin has a list with two actions, "Remove
+     from the site" and "Bring back"; its page is read-only and there is no add or delete.
+     Nobody is told (as D5): the author still sees their review in their own lists and
+     export. A hidden review still counts as "the other side has rated", so it does not
+     hide again the fair review the other side wrote (reviews.md R6). Rejected: A,
+     deleting the row (within the 14 days `can_review` lets the author rate again); C,
+     deleting it and remembering who rated (the same trace as B, with more code). Revisit
+     when reviews get a text, or when the author must learn why.
 
 ## Iterations
 
@@ -234,8 +248,8 @@ D29. **The admin's job list is searched by the employer's email and the address*
    D26); one appeal each (D17, D18); the decision and the answer, unblocking and bringing
    the job back (D19, D22); the admin list, the inlines and the header count (D23).
 4. **Search and filters, reviews, one photo**: the block in the user list (D27), the
-   employer in the job list (D28) and the search in it (D29); the other decisions before
-   their tests.
+   employer in the job list (D28) and the search in it (D29); hiding a review (D30); the
+   other decisions before their tests.
 5. **Translations** into the 7 languages.
 
 ## Known limitations
