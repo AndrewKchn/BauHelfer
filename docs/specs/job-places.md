@@ -82,6 +82,7 @@ R9. The job list filter offers the 25 districts and one entry "Outside the city"
     shows the jobs in all towns and those "outside the city" (D12). A town as the filter
     value (`?place=ottobrunn`) is not in the list and is ignored, like any unknown value
     (job-list.md R16).
+    Changed by #42 ([job-map.md D11](job-map.md#decisions)): a town filters to that town.
 R10. The job card, the job page, the employer's jobs and the chat header show the town's name
     as they show a district now (`get_place_display`).
 R11. The label "District" becomes "Location", "All districts" becomes "All locations"; the
@@ -247,6 +248,8 @@ D11. **The form's list has groups "Munich" and "Around Munich"** (Claude's defau
 D12. **The filter folds the towns into one "Outside the city" entry** (mine, 2026-12-10; as
     discussed). 44 more filter entries would bury the districts; a worker who filters for
     "outside" wants everything outside. Revisit when workers ask for one town.
+    Changed by #42 ([job-map.md D11](job-map.md#decisions)): the filter lists every town
+    too; "Outside the city" keeps this meaning.
 D13. **The data stays a Python dict** (Claude's default; the revisit of D8). One line per place
     is still easy to read at 69 places; a data file would need a loader and its own errors.
     Revisit in iteration 3 if the postcodes make it hard to read.
@@ -275,6 +278,7 @@ D18. **`place_search` is for employers only** (Claude's default): only the job f
      message, which makes no sense for a fragment HTMX puts under a field, and an employer
      without a profile never reaches the form. Its data are public; the check only keeps
      the URL from being one more open endpoint.
+     Changed by #42 ([job-map.md D15](job-map.md#decisions)): it answers everyone.
 D19. **A postcode leads to every place it lies in** (mine, 2026-12-11). 34 of about 160
      postcodes cross a border (81369: Sendling-Westpark 69 %, Sendling 28 %; 80689: Laim,
      Hadern, Pasing). I asked whether one postcode could give one place. Rejected: giving

@@ -1,17 +1,20 @@
 # Spec: job map and "Near me" (#42)
 
 Status: **draft**. I decided D1–D3 on 2026-12-13 and accepted Claude's defaults D4–D9 the
-same day, before any tests.
+same day, before any tests. Iteration 2 came from my manual check of iteration 1 (D10): I
+decided D10 and accepted D11–D17 on 2026-12-13, before its tests.
 
 ## Goal
 
 A worker sees the open jobs on a map of Munich and finds the ones near them. Every job stands
 on the centre of its place (#41, [job-places.md D1](job-places.md#decisions)), never on its
-address. The ticket grows in two iterations, one section each:
+address. The ticket grows in three iterations, one section each:
 
 1. **"Near me"** in the job filters: the jobs within 3, 5, 10 or 20 km of the worker, with the
    distance on the card.
-2. **The map** on its own page, `/jobs/map/`: one marker per place, a popup with links to its
+2. **A radius around a place**: the worker finds their district or town by postcode or name
+   in the filters and sees the jobs within 3–20 km of it; a hint when nothing is near.
+3. **The map** on its own page, `/jobs/map/`: one marker per place, a popup with links to its
    jobs.
 
 ## Mockups
@@ -40,7 +43,8 @@ R3. `JobFilterForm` gets two fields (D1):
     - `near`: the worker's point as `"48.15,11.46"`, two numbers with at most 2 decimals
       (about 1 km), latitude −90…90, longitude −180…180. Hidden in the form; filled by the
       button "Near me".
-    - `km`: "within" 3, 5, 10 or 20 km (D4); empty means 5.
+    - `km`: "within" 3, 5, 10 or 20 km (D4); empty means 5. Changed by D12: a first choice
+      "Only this place"; empty means 5 only with `near`.
 R4. With a valid `near`, `filter()` keeps only the jobs whose place is in `places_within(near,
     km)`: one `place__in` in the same database query, so the pagination and the count stay
     right. Jobs "outside the city" drop out (D6). `near` combines with the other filters
@@ -57,14 +61,15 @@ R7. The button "Near me" and the drop-down "within" stand above the filters. The
     filters work (D9). On a tap the script asks the browser for the position
     (`navigator.geolocation`), rounds it to 2 decimals and sends the filter form with
     `near` filled. With `near` on, the button reads "Near me ✓" and a link "Turn off" removes
-    `near` and keeps the other filters.
+    `near` and keeps the other filters. Changed by D12: "within" moves next to the location
+    field (R25).
 R8. When the position is refused or cannot be found, a line under the button says: "Location
     not available. Choose a location in the filter instead." (D9). Nothing is sent.
 R9. The new strings are translated into all 7 languages.
 
 ### Out of scope
 
-- The map: iteration 2.
+- A radius around a chosen place: iteration 2. The map: iteration 3.
 - Sorting by distance (D8); distance by road or public transport (D5).
 - Remembering the position between visits: every visit asks again.
 
@@ -96,7 +101,85 @@ AC8. The list page has the "Near me" script and the "within" drop-down; the butt
 The tap on "Near me" in a browser (permission, position) is checked by hand on screenshots
 and by the M7 test ticket #179.
 
-## Iteration 2: the map
+## Iteration 2: a radius around a place
+
+My manual check of iteration 1 on a laptop: the browser placed me in Berlin, from my IP
+address, and the list was empty without saying why. A phone with GPS is rarely that wrong,
+but a worker at home on a laptop is. So "near" gets a second centre: a place the worker
+finds by postcode or name (D10). Numbered after iteration 3, which was written first.
+
+### Requirements
+
+R18. The filter's location list has all places in the groups of the job form
+     (job-places.md R8): "All locations", "Munich" (the 25 districts), "Around Munich" (the
+     44 towns), and "Outside the city" last (D11). A town filters to that town; "Outside the
+     city" still keeps every job in a town or outside the city (job-places.md D12).
+R19. `km` gets a first choice "Only this place", the empty value (D12). Without a valid
+     `near`, an empty or invalid `km` is "Only this place", so the location filter works as
+     before. With a valid `near`, an empty or invalid `km` is 5 km (R5).
+R20. With a place that has a centre, a radius and no `near`, `filter()` keeps the jobs whose
+     place is in `places_within(the place's centre, km)`, the place itself included: one
+     `place__in`, as in R4. "Outside the city" has no centre: its radius is ignored (D14).
+     A radius without a place filters nothing.
+R21. With a valid `near` the place is ignored (D13); the "Near me" script empties the
+     location before it sends the form.
+R22. `distance_of()` measures from the centre of the radius, the worker's point or the chosen
+     place's centre: with Sendling and 3 km a Sendling-Westpark card says "· 2.0 km".
+     Without a radius it gives `None`. Changes D7.
+R23. `place_search` answers everyone, guests included (D15). With `for=filter` its last
+     button is "Outside the city" instead of "Another place outside the city" (D16).
+R24. With JavaScript the filter's location list is replaced by a search field "Postcode or
+     place", which asks `place_search?for=filter` as the job form does (job-places.md R15,
+     R16). A tap writes the place into the hidden list; an emptied field means "All
+     locations"; after "Show" the field holds the chosen place's name. Without JavaScript
+     the list stays. The script of both forms lives in one file, `static/js/place_search.js`
+     (D18).
+R25. "within" stands next to the location field and is there without JavaScript too; the
+     "Near me" row keeps only the button and "Turn off".
+R26. An empty list with a radius says "No jobs within 5 km. Try a bigger radius.", with
+     `near` on "No jobs within 5 km. Try a bigger radius or turn off Near me.", instead of
+     "No jobs match these filters." (D17).
+R27. The error line of R8 stays: it already sends the worker to the location field. The new
+     strings are translated into all 7 languages.
+
+### Out of scope
+
+- A postcode's own point: a postcode finds its places, the radius starts at a place's
+  centre (job-places.md D4).
+- Remembering the chosen place between visits.
+
+### Acceptance criteria
+
+Unit tests:
+
+AC16. The filter's location values are "", the 25 districts, the 44 towns, "outside_munich",
+      in groups; `km` offers "", 3, 5, 10, 20; the empty form has `km` "", the form with
+      only a valid `near` has `km` "5".
+AC17. `place=sendling&km=3` keeps the jobs in Sendling and Sendling-Westpark and drops those
+      in Bogenhausen and "outside the city"; `place=sendling` alone keeps only Sendling.
+AC18. `place=ottobrunn` keeps only Ottobrunn; `place=outside_munich&km=5` keeps the towns and
+      "outside the city", as without `km`; `km=5` alone filters nothing.
+AC19. `near=48.12,11.55&km=3&place=bogenhausen` keeps Sendling and drops Bogenhausen: `near`
+      wins.
+AC20. `distance_of(sendling_westpark)` with `place=sendling&km=3` is about 2.0 km; with
+      `place=sendling` alone it is `None`. `near=moon&place=sendling` keeps only Sendling.
+
+Integration tests:
+
+AC21. `place_search?q=8136` answers 200 to a guest and a worker; with `for=filter` the last
+      button is "Outside the city", without it "Another place outside the city".
+AC22. The list with `place=sendling&km=3` shows the Sendling-Westpark job with "· 2.0 km".
+AC23. An empty list with `place=sendling&km=3` says "No jobs within 3 km. Try a bigger
+      radius."; with `near` on, the sentence with "turn off Near me"; with only a job type
+      chosen, "No jobs match these filters."
+AC24. The list has the search field with `hx-get` to `place_search` and `for=filter`, the plain
+      location list, "within" outside the hidden "Near me" row, and loads
+      `js/place_search.js`; the job form loads it too, and its inline search script is gone.
+
+The taps (a suggestion, "Near me" emptying the location) are checked by hand on screenshots
+and by #179.
+
+## Iteration 3: the map
 
 ### Requirements
 
@@ -199,3 +282,36 @@ D9. **"Near me" needs JavaScript; refused location gets a line, not an error pag
     default, accepted). Without JavaScript the position cannot be read, so the button is
     added by the script and the other filters keep working. A refused or failed position is
     common, so the line says what to do instead. Revisit with D1.
+D10. **A radius around a place found by postcode or name** (mine, 2026-12-13; option B). My
+     check of iteration 1 on a laptop gave a point in Berlin. The place search of #41
+     already finds districts and towns by postcode or name, so the filter gets it too.
+     Rejected: a radius around a place from the plain list only (A: no postcodes); nothing
+     (C: a worker without a right position cannot find "near"). Costs: `place_search`
+     opens to everyone (D15); the filter takes every town (D11); a second search field
+     needs the same script (D18). Revisit when workers ask for their street or postcode
+     point.
+D11. **The filter lists every place, in the job form's groups** (Claude's default, accepted).
+     The search writes a town into the list, so the list must hold it. "Outside the city"
+     keeps its meaning. Changes job-places.md R9 and D12.
+D12. **"within" has "Only this place" first** (Claude's default, accepted). Without a radius
+     the location filter works as before; with "Near me" the radius is 5 km by default, as
+     in iteration 1. One drop-down for both centres. Changes R3, R7 and D7.
+D13. **One centre: "Near me" wins over a place** (Claude's default, accepted). Two centres at
+     once have no meaning; the button empties the location, and in a hand-made address
+     `near` wins.
+D14. **No radius around "Outside the city"** (Claude's default, accepted). It has no centre
+     (job-places.md D5).
+D15. **`place_search` answers everyone** (Claude's default, accepted). The job list is public,
+     so its search must be. Its data are public and it asks no database query. Changes
+     job-places.md D18.
+D16. **The filter's last suggestion is "Outside the city"** (Claude's default, accepted): in
+     the filter it means every job outside, not "another place". An emptied field means
+     "All locations".
+D17. **A hint for an empty list with a radius** (mine, 2026-12-13, after the Berlin check;
+     Claude's wording, accepted). "No jobs match these filters." does not say that
+     everything is far away. The error line of R8 stays as it is (Claude's default): it
+     already points to the location field.
+D18. **One script file for both search fields** (Claude's default). The job form's inline
+     script (#41) and the filter's would be the same ~25 lines; one file, read by both
+     pages through `data-` attributes, keeps one copy to fix. Revisit when the two fields
+     must behave differently.
