@@ -137,6 +137,14 @@ back-translation (D1). DE "Helfer": what a helper on a building site is called, 
 | hourly rate, €/h | Stundenlohn, €/Std. | ставка в час, €/ч | погодинна ставка, €/год | stawka godzinowa, €/godz. | tarif orar, €/oră | saatlik ücret, €/saat |
 | post a job | Job einstellen | разместить вакансию | розмістити вакансію | dodać zlecenie | publicați o lucrare | iş ilanı vermek |
 | Munich | München | Мюнхен | Мюнхен | Monachium | München | Münih |
+| moderator | Moderator | модератор | модератор | moderator | moderator | moderatör |
+| block / blocked (an account) | sperren / gesperrt | заблокировать / заблокирован | заблокувати / заблокований | zablokować / zablokowane | a bloca / blocat | engellemek / engellendi |
+| appeal | Einspruch | обжалование, обжаловать | оскарження, оскаржити | odwołanie | contestație | itiraz |
+| remove (a job, a review) | entfernen | снять (вакансию), скрыть (отзыв) | зняти (вакансію), приховати (відгук) | usunąć | a elimina | kaldırmak |
+| reason | Grund | причина | причина | powód | motiv | gerekçe |
+
+The last five rows were added in #45 on 2026-12-14 (moderation.md D31): I chose
+"обжалование" / "оскарження" for "appeal"; the other words are Claude's default, accepted.
 
 ## Decisions
 

@@ -6,8 +6,8 @@ Iteration 2: I decided D8–D10 and accepted Claude's defaults D11–D15 on 2026
 Iteration 3: I decided D16, D17, D19, D20, D22, D23 and accepted Claude's defaults D18,
 D21, D24–D26 on 2026-12-13. Its tests and code come in two parts: the model and the
 admin, then the pages.
-Iteration 4: I decided D27–D29 on 2026-12-13 and D30 on 2026-12-14; its other decisions come before their
-tests.
+Iteration 4: I decided D27–D29 on 2026-12-13 and D30 on 2026-12-14.
+Iteration 5: I decided D31 on 2026-12-14.
 
 ## Goal
 
@@ -235,6 +235,17 @@ D30. **A moderator hides a review; the row stays and the author cannot rate agai
      deleting it and remembering who rated (the same trace as B, with more code). Revisit
      when reviews get a text, or when the author must learn why.
 
+### Iteration 5: translations
+
+D31. **The moderation words join the glossary; "appeal" is "обжалование" / "оскарження"**
+     (mine, 2026-12-14; option A; the other new rows are Claude's default, accepted).
+     Five rows in translations.md: moderator, block, appeal, remove, reason. "Appeal"
+     names the button, the form and the moderator's count; the word means contesting a
+     decision. A job is "снята" / "знята", not "удалена": its row stays (D1). Rejected:
+     B, "апелляция" / "апеляція" (sounds like a court to a worker on a building site);
+     C, "жалоба" / "скарга" (taken by the "Report" idea of #99, so two different
+     complaints would share a word). Revisit when the "Report" button is built.
+
 ## Iterations
 
 1. **Removing a job** (D1–D7): the status and its migration; the 404 of D2 and the notice;
@@ -250,7 +261,8 @@ D30. **A moderator hides a review; the row stays and the author cannot rate agai
 4. **Search and filters, reviews, one photo**: the block in the user list (D27), the
    employer in the job list (D28) and the search in it (D29); hiding a review (D30); the
    other decisions before their tests.
-5. **Translations** into the 7 languages.
+5. **Translations** into the 7 languages (D31): the glossary first, then RU and UK, then DE,
+   PL, RO and TR checked by back-translation.
 
 ## Known limitations
 
