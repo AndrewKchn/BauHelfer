@@ -19,6 +19,7 @@ centres, straight along the earth's surface (D5).
 """
 
 from math import asin, cos, radians, sin, sqrt
+from typing import NamedTuple
 
 from apps.jobs.models import Place
 
@@ -392,3 +393,32 @@ def find_places(query):
         for place in POSTCODES  # the order of Place: districts, then towns
         if query in fold(place.label) or any(query in code for code in POSTCODES[place])
     ]
+
+
+class PlaceGroup(NamedTuple):
+    """The jobs of one place on the map: one marker at its centre (#42, R12, D3)."""
+
+    place: Place
+    point: tuple[float, float]
+    jobs: list
+
+
+def group_by_place(jobs):
+    """The jobs grouped by place, and the jobs without a point (#42, job-map.md R12, D3).
+
+    All jobs of a place stand on its centre (D1 of #41), so the map has one marker per
+    place. A group's jobs keep the order of `jobs`; the groups follow their first job.
+    Jobs "outside the city" have no centre (D5 of #41): they come back in the second list,
+    for the line that sends the worker to the job list.
+    """
+    groups = {}
+    without_point = []
+    for job in jobs:
+        if job.place in CENTRES:
+            place = Place(job.place)
+            groups.setdefault(place, PlaceGroup(place, CENTRES[place], [])).jobs.append(
+                job
+            )
+        else:
+            without_point.append(job)
+    return list(groups.values()), without_point

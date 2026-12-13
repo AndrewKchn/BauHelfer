@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 10:42+0100\n"
+"POT-Creation-Date: 2026-12-13 10:59+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -521,7 +521,7 @@ msgstr "w promieniu"
 msgid "Only this place"
 msgstr "Tylko ta lokalizacja"
 
-#: apps/jobs/forms.py templates/jobs/_job_card.html
+#: apps/jobs/forms.py templates/jobs/_job_card.html templates/jobs/job_map.html
 #, python-format
 msgid "%(km)s km"
 msgstr "%(km)s km"
@@ -768,6 +768,10 @@ msgstr "Zlecenie anulowane."
 #: apps/jobs/views.py
 msgid "Job marked as done."
 msgstr "Zlecenie oznaczone jako zakończone."
+
+#: apps/jobs/views.py
+msgid "You"
+msgstr "Bieżące położenie"
 
 #: apps/jobs/views.py
 msgid "Complete your profile to apply."
@@ -1030,8 +1034,8 @@ msgstr "Menu"
 msgid "My applications"
 msgstr "Moje zgłoszenia"
 
-#: templates/base.html templates/jobs/job_form.html
-#: templates/jobs/job_list.html templates/jobs/my_jobs.html
+#: templates/base.html templates/jobs/_job_filters.html
+#: templates/jobs/job_form.html templates/jobs/my_jobs.html
 msgid "Post a job"
 msgstr "Dodaj zlecenie"
 
@@ -1296,7 +1300,7 @@ msgstr[2] "%(workers)s pracowników"
 msgstr[3] "%(workers)s pracownika"
 
 #: templates/jobs/_job_card.html templates/jobs/_job_summary.html
-#: templates/jobs/job_detail.html
+#: templates/jobs/job_detail.html templates/jobs/job_map.html
 #, python-format
 msgid "%(rate)s €/h"
 msgstr "%(rate)s €/godz."
@@ -1309,6 +1313,32 @@ msgstr[0] "Potrzebny %(workers)s pracownik"
 msgstr[1] "Potrzeba %(workers)s pracowników"
 msgstr[2] "Potrzeba %(workers)s pracowników"
 msgstr[3] "Potrzeba %(workers)s pracownika"
+
+#: templates/jobs/_job_filters.html
+msgid "Near me"
+msgstr "W pobliżu"
+
+#: templates/jobs/_job_filters.html
+msgid "Turn off"
+msgstr "Wyłącz"
+
+#: templates/jobs/_job_filters.html
+msgid "Location not available. Choose a location in the filter instead."
+msgstr ""
+"Nie można ustalić położenia. Proszę zamiast tego wybrać lokalizację w "
+"filtrze."
+
+#: templates/jobs/_job_filters.html
+msgid "Show"
+msgstr "Pokaż"
+
+#: templates/jobs/_job_filters.html
+msgid "Reset filters"
+msgstr "Wyczyść filtry"
+
+#: templates/jobs/_job_filters.html
+msgid "Need workers?"
+msgstr "Potrzebni pracownicy?"
 
 #: templates/jobs/_job_photos.html
 #, python-format
@@ -1354,6 +1384,18 @@ msgstr[0] "%(photos)s zdjęcie"
 msgstr[1] "%(photos)s zdjęcia"
 msgstr[2] "%(photos)s zdjęć"
 msgstr[3] "%(photos)s zdjęcia"
+
+#: templates/jobs/_list_map_tabs.html
+msgid "Show jobs as"
+msgstr "Pokaż zlecenia jako"
+
+#: templates/jobs/_list_map_tabs.html
+msgid "List"
+msgstr "Lista"
+
+#: templates/jobs/_list_map_tabs.html
+msgid "Map"
+msgstr "Mapa"
 
 #: templates/jobs/_my_application_card.html
 msgid "Your crew:"
@@ -1640,11 +1682,11 @@ msgstr "Opublikuj zlecenie"
 msgid "Back to my jobs"
 msgstr "Wróć do moich zleceń"
 
-#: templates/jobs/job_list.html
+#: templates/jobs/job_list.html templates/jobs/job_map.html
 msgid "Jobs in Munich"
 msgstr "Zlecenia w Monachium"
 
-#: templates/jobs/job_list.html
+#: templates/jobs/job_list.html templates/jobs/job_map.html
 #, python-format
 msgid "%(counter)s open"
 msgid_plural "%(counter)s open"
@@ -1654,35 +1696,11 @@ msgstr[2] "Otwarte: %(counter)s"
 msgstr[3] "Otwarte: %(counter)s"
 
 #: templates/jobs/job_list.html
-msgid "Near me"
-msgstr "W pobliżu"
-
-#: templates/jobs/job_list.html
-msgid "Turn off"
-msgstr "Wyłącz"
-
-#: templates/jobs/job_list.html
-msgid "Location not available. Choose a location in the filter instead."
-msgstr ""
-"Nie można ustalić położenia. Proszę zamiast tego wybrać lokalizację w "
-"filtrze."
-
-#: templates/jobs/job_list.html
-msgid "Show"
-msgstr "Pokaż"
-
-#: templates/jobs/job_list.html
-msgid "Reset filters"
-msgstr "Wyczyść filtry"
-
-#: templates/jobs/job_list.html
-msgid "Need workers?"
-msgstr "Potrzebni pracownicy?"
-
-#: templates/jobs/job_list.html
 #, python-format
 msgid "No jobs within %(km)s km. Try a bigger radius or turn off Near me."
-msgstr "Brak zleceń w promieniu %(km)s km. Proszę wybrać większy promień lub wyłączyć „W pobliżu”."
+msgstr ""
+"Brak zleceń w promieniu %(km)s km. Proszę wybrać większy promień lub "
+"wyłączyć „W pobliżu”."
 
 #: templates/jobs/job_list.html
 #, python-format
@@ -1713,6 +1731,19 @@ msgstr "Strona %(number)s z %(total)s"
 #: templates/jobs/job_list.html
 msgid "Next"
 msgstr "Następna"
+
+#: templates/jobs/job_map.html
+#, python-format
+msgid "%(counter)s job outside the city is only in the list"
+msgid_plural "%(counter)s jobs outside the city are only in the list"
+msgstr[0] "%(counter)s zlecenie poza miastem jest tylko na liście"
+msgstr[1] "%(counter)s zlecenia poza miastem są tylko na liście"
+msgstr[2] "%(counter)s zleceń poza miastem jest tylko na liście"
+msgstr[3] "%(counter)s zlecenia poza miastem jest tylko na liście"
+
+#: templates/jobs/job_map.html
+msgid "Map of the jobs"
+msgstr "Mapa zleceń"
 
 #: templates/jobs/my_applications.html
 msgid "You have not applied to any job yet."

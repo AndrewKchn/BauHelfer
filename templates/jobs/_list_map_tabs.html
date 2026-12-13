@@ -1,0 +1,11 @@
+{% load i18n %}
+{% comment %}
+  The tabs "List" / "Map" above the job list and the job map (#42, docs/specs/job-map.md
+  R11, R16, D2): two links that keep the filters of the address; only the page number is
+  dropped, the map has no pages. aria-current marks the page the reader is on.
+{% endcomment %}
+{% url 'home' as list_url %}{% url 'job_map' as map_url %}
+<nav class="tabs tabs-box mt-4" aria-label="{% translate 'Show jobs as' %}">
+  <a href="{{ list_url }}{% querystring page=None %}" class="tab flex-1{% if request.path == list_url %} tab-active{% endif %}"{% if request.path == list_url %} aria-current="page"{% endif %}>{% translate "List" %}</a>
+  <a href="{{ map_url }}{% querystring page=None %}" class="tab flex-1{% if request.path == map_url %} tab-active{% endif %}"{% if request.path == map_url %} aria-current="page"{% endif %}>{% translate "Map" %}</a>
+</nav>

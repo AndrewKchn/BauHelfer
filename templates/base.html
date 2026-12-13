@@ -8,6 +8,8 @@
   {# Both files come from our own server, not a CDN: no visitor IPs go to third parties (GDPR). #}
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   <script src="{% static 'js/htmx.min.js' %}" defer></script>
+  {# A page's own files, e.g. the map's Leaflet (#42): only on the page that needs them. #}
+  {% block head %}{% endblock %}
 </head>
 <body class="flex min-h-screen flex-col bg-base-200">
   <header class="navbar bg-base-100 shadow-sm">

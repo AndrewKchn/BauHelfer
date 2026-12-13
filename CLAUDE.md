@@ -51,13 +51,16 @@ Copy `.env.example` to `.env` before the first run.
 - `templates/` — Django templates; every page extends `base.html` (a test checks it)
 - `tailwind/` — `input.css` (with our light/dark themes) + `daisyui.mjs` + `daisyui-theme.mjs`,
   built into `static/css/app.css` (not in git)
-- `static/` — `js/htmx.min.js` (downloaded, served by WhiteNoise, no CDN)
+- `static/` — `js/htmx.min.js` and `leaflet/` (downloaded, served by WhiteNoise, no CDN);
+  `js/place_search.js` (ours: the place search of the job form and the job filters, #42)
 - `locale/<lang>/LC_MESSAGES/` — `django.po` (translations, edited) and `django.mo` (compiled,
   also in git, so Render needs no gettext) for DE, RU, UK, PL, RO, TR; none for English,
   the language of the code (`docs/specs/i18n.md`)
 - Downloaded third-party files, never edited by hand: `tailwind/daisyui.mjs` and
   `tailwind/daisyui-theme.mjs` (daisyUI 5.7.47, both from the same release, used only while
-  building CSS) and `static/js/htmx.min.js` (HTMX 2.0.10). Marked
+  building CSS), `static/js/htmx.min.js` (HTMX 2.0.10) and `static/leaflet/` (Leaflet
+  1.9.4: `leaflet.js` with its `.js.map`, which collectstatic needs, `leaflet.css`,
+  `images/`, `LICENSE`; from the npm package, checked against its sha512, #42). Marked
   `linguist-vendored` in `.gitattributes`. To update: download the new release file over the
   old one, change the version here and in `docs/PLAN.md`, rebuild CSS, run the tests.
 - `docs/PLAN.md` — plan; `docs/AI_LOG.md` — log of AI-assisted work; `docs/SECURITY.md` —

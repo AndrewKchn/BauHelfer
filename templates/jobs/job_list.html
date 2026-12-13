@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n static %}
+{% load i18n %}
 
 {% block title %}{% translate "Jobs in Munich" %} · BauHelfer{% endblock %}
 
@@ -14,68 +14,12 @@
       {% blocktranslate count counter=page_obj.paginator.count %}{{ counter }} open{% plural %}{{ counter }} open{% endblocktranslate %}
     </p>
   </div>
+  {% include "jobs/_list_map_tabs.html" %}
   {# Phone: filters above the list. From lg: filters in a left column that stays in place #}
   {# while the list scrolls, the fields one under the other (D13). #}
   <div class="lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-6">
     <aside class="lg:sticky lg:top-4">
-      {# Filters (spec R12-R19): a plain GET form, "Show" reloads the page with the choice in #}
-      {# the address (D9); no csrf_token, a GET changes nothing. The fields are drawn here and #}
-      {# not with _form_field.html: that one shows field errors, but a value that is not in a #}
-      {# list is ignored without a message (R16). Phone: layout A, date | job type, then #}
-      {# district + button (D11). #}
-      <form method="get" class="mt-4 flex flex-col gap-3">
-        {# "Near me" (#42, job-map.md R7, R8): hidden until the script below shows it, so #}
-        {# without JavaScript there is no button that cannot work (D9). The point goes in #}
-        {# the hidden field "near"; "within" stands next to the location (R25). #}
-        <div id="near-me" class="flex flex-wrap items-center gap-2" hidden>
-          {{ filter_form.near }}
-          {# cleaned_data: the form was checked by filter() in the view, so near is the #}
-          {# point when it is valid and None otherwise. #}
-          <button type="button" id="near-me-button" class="btn btn-primary btn-sm" aria-pressed="{% if filter_form.cleaned_data.near %}true{% else %}false{% endif %}">
-            {% translate "Near me" %}{% if filter_form.cleaned_data.near %} ✓{% endif %}
-          </button>
-          {% if filter_form.cleaned_data.near %}
-            {# Removes only the point; the other filters stay. #}
-            <a href="{% querystring near=None page=None %}" class="link text-sm">{% translate "Turn off" %}</a>
-          {% endif %}
-        </div>
-        <p id="near-me-error" class="text-sm text-error" role="status" hidden>{% translate "Location not available. Choose a location in the filter instead." %}</p>
-        <div class="grid grid-cols-2 gap-3 lg:grid-cols-1">
-          <div class="min-w-0">
-            <label class="label text-sm" for="{{ filter_form.date.id_for_label }}">{{ filter_form.date.label }}</label>
-            <label class="select w-full">{{ filter_form.date }}</label>
-          </div>
-          <div class="min-w-0">
-            <label class="label text-sm" for="{{ filter_form.job_type.id_for_label }}">{{ filter_form.job_type.label }}</label>
-            <label class="select w-full">{{ filter_form.job_type }}</label>
-          </div>
-        </div>
-        {# The location (#42, job-map.md R24): the plain list works without JavaScript; #}
-        {# static/js/place_search.js swaps it for the search field by postcode or name, #}
-        {# as in the job form. Then "within" (R25) and the button on one row. #}
-        <div class="min-w-0">
-          <label class="label text-sm" for="{{ filter_form.place.id_for_label }}">{{ filter_form.place.label }}</label>
-          <label class="select w-full">{{ filter_form.place }}</label>
-          {% include "jobs/_place_search.html" with field=filter_form.place label=filter_form.place_label for_filter=True %}
-        </div>
-        <div class="flex items-end gap-3">
-          <div class="min-w-0 flex-1">
-            <label class="label text-sm" for="{{ filter_form.km.id_for_label }}">{{ filter_form.km.label }}</label>
-            <label class="select w-full">{{ filter_form.km }}</label>
-          </div>
-          <button type="submit" class="btn btn-primary">{% translate "Show" %}</button>
-        </div>
-      </form>
-      {% if filter_form.has_filters %}
-        <p class="mt-2 text-sm"><a href="{% url 'home' %}" class="link">{% translate "Reset filters" %}</a></p>
-      {% endif %}
-      {# Employers find the site through the same page (spec D4); under the filters (R20). #}
-      {% if not user.is_authenticated %}
-        <p class="mt-2 text-sm">
-          {% translate "Need workers?" %}
-          <a href="{% url 'register' %}" class="link font-semibold">{% translate "Post a job" %}</a>
-        </p>
-      {% endif %}
+      {% include "jobs/_job_filters.html" with page="home" %}
     </aside>
     <div>
       <ul class="mt-4 flex flex-col gap-3">
@@ -117,34 +61,4 @@
       {% endif %}
     </div>
   </div>
-  {# The location's search field (#42, R24, D18): the same file as the job form's. #}
-  <script src="{% static 'js/place_search.js' %}"></script>
-  <script>
-    // "Near me" (#42, job-map.md R7, R8): ask the browser for the position, round it to
-    // 2 decimals (about 1 km) before it leaves the phone (D1), and send the filters with it.
-    (() => {
-      const box = document.getElementById("near-me");
-      const error = document.getElementById("near-me-error");
-      const form = box.closest("form");
-      box.hidden = false;  // shown here, not in the HTML: without JavaScript it cannot work
-      document.getElementById("near-me-button").addEventListener("click", () => {
-        error.hidden = true;
-        // No geolocation: an old browser, or a page not served over HTTPS.
-        if (!navigator.geolocation) {
-          error.hidden = false;
-          return;
-        }
-        navigator.geolocation.getCurrentPosition(
-          (position) => {
-            const { latitude, longitude } = position.coords;
-            form.elements.near.value = `${latitude.toFixed(2)},${longitude.toFixed(2)}`;
-            form.elements.place.value = "";  // one centre: the worker's point (R21, D13)
-            form.submit();
-          },
-          () => { error.hidden = false; },  // refused, not found or too slow: nothing is sent
-          { timeout: 10000, maximumAge: 60000 },
-        );
-      });
-    })();
-  </script>
 {% endblock %}

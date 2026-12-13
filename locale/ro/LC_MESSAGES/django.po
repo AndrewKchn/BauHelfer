@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 10:42+0100\n"
+"POT-Creation-Date: 2026-12-13 10:59+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -520,7 +520,7 @@ msgstr "pe o rază de"
 msgid "Only this place"
 msgstr "Doar această locație"
 
-#: apps/jobs/forms.py templates/jobs/_job_card.html
+#: apps/jobs/forms.py templates/jobs/_job_card.html templates/jobs/job_map.html
 #, python-format
 msgid "%(km)s km"
 msgstr "%(km)s km"
@@ -766,6 +766,10 @@ msgstr "Lucrarea a fost anulată."
 #: apps/jobs/views.py
 msgid "Job marked as done."
 msgstr "Lucrarea a fost marcată ca finalizată."
+
+#: apps/jobs/views.py
+msgid "You"
+msgstr "Poziția dumneavoastră"
 
 #: apps/jobs/views.py
 msgid "Complete your profile to apply."
@@ -1027,8 +1031,8 @@ msgstr "Meniu"
 msgid "My applications"
 msgstr "Candidaturile mele"
 
-#: templates/base.html templates/jobs/job_form.html
-#: templates/jobs/job_list.html templates/jobs/my_jobs.html
+#: templates/base.html templates/jobs/_job_filters.html
+#: templates/jobs/job_form.html templates/jobs/my_jobs.html
 msgid "Post a job"
 msgstr "Publicați o lucrare"
 
@@ -1285,7 +1289,7 @@ msgstr[1] "%(workers)s muncitori"
 msgstr[2] "%(workers)s de muncitori"
 
 #: templates/jobs/_job_card.html templates/jobs/_job_summary.html
-#: templates/jobs/job_detail.html
+#: templates/jobs/job_detail.html templates/jobs/job_map.html
 #, python-format
 msgid "%(rate)s €/h"
 msgstr "%(rate)s €/oră"
@@ -1297,6 +1301,32 @@ msgid_plural "Needs %(workers)s workers"
 msgstr[0] "Necesar: %(workers)s muncitor"
 msgstr[1] "Necesari: %(workers)s muncitori"
 msgstr[2] "Necesari: %(workers)s de muncitori"
+
+#: templates/jobs/_job_filters.html
+msgid "Near me"
+msgstr "Lângă mine"
+
+#: templates/jobs/_job_filters.html
+msgid "Turn off"
+msgstr "Dezactivați"
+
+#: templates/jobs/_job_filters.html
+msgid "Location not available. Choose a location in the filter instead."
+msgstr ""
+"Poziția dumneavoastră nu este disponibilă. Alegeți în schimb o locație din "
+"filtru."
+
+#: templates/jobs/_job_filters.html
+msgid "Show"
+msgstr "Afișați"
+
+#: templates/jobs/_job_filters.html
+msgid "Reset filters"
+msgstr "Resetați filtrele"
+
+#: templates/jobs/_job_filters.html
+msgid "Need workers?"
+msgstr "Aveți nevoie de muncitori?"
 
 #: templates/jobs/_job_photos.html
 #, python-format
@@ -1341,6 +1371,18 @@ msgid_plural "%(photos)s photos"
 msgstr[0] "%(photos)s fotografie"
 msgstr[1] "%(photos)s fotografii"
 msgstr[2] "%(photos)s de fotografii"
+
+#: templates/jobs/_list_map_tabs.html
+msgid "Show jobs as"
+msgstr "Afișați lucrările ca"
+
+#: templates/jobs/_list_map_tabs.html
+msgid "List"
+msgstr "Listă"
+
+#: templates/jobs/_list_map_tabs.html
+msgid "Map"
+msgstr "Hartă"
 
 #: templates/jobs/_my_application_card.html
 msgid "Your crew:"
@@ -1625,11 +1667,11 @@ msgstr "Publicați lucrarea"
 msgid "Back to my jobs"
 msgstr "Înapoi la lucrările mele"
 
-#: templates/jobs/job_list.html
+#: templates/jobs/job_list.html templates/jobs/job_map.html
 msgid "Jobs in Munich"
 msgstr "Lucrări în München"
 
-#: templates/jobs/job_list.html
+#: templates/jobs/job_list.html templates/jobs/job_map.html
 #, python-format
 msgid "%(counter)s open"
 msgid_plural "%(counter)s open"
@@ -1638,35 +1680,11 @@ msgstr[1] "%(counter)s deschise"
 msgstr[2] "%(counter)s de lucrări deschise"
 
 #: templates/jobs/job_list.html
-msgid "Near me"
-msgstr "Lângă mine"
-
-#: templates/jobs/job_list.html
-msgid "Turn off"
-msgstr "Dezactivați"
-
-#: templates/jobs/job_list.html
-msgid "Location not available. Choose a location in the filter instead."
-msgstr ""
-"Poziția dumneavoastră nu este disponibilă. Alegeți în schimb o locație din "
-"filtru."
-
-#: templates/jobs/job_list.html
-msgid "Show"
-msgstr "Afișați"
-
-#: templates/jobs/job_list.html
-msgid "Reset filters"
-msgstr "Resetați filtrele"
-
-#: templates/jobs/job_list.html
-msgid "Need workers?"
-msgstr "Aveți nevoie de muncitori?"
-
-#: templates/jobs/job_list.html
 #, python-format
 msgid "No jobs within %(km)s km. Try a bigger radius or turn off Near me."
-msgstr "Nicio lucrare pe o rază de %(km)s km. Încercați o rază mai mare sau dezactivați „Lângă mine”."
+msgstr ""
+"Nicio lucrare pe o rază de %(km)s km. Încercați o rază mai mare sau "
+"dezactivați „Lângă mine”."
 
 #: templates/jobs/job_list.html
 #, python-format
@@ -1697,6 +1715,18 @@ msgstr "Pagina %(number)s din %(total)s"
 #: templates/jobs/job_list.html
 msgid "Next"
 msgstr "Înainte"
+
+#: templates/jobs/job_map.html
+#, python-format
+msgid "%(counter)s job outside the city is only in the list"
+msgid_plural "%(counter)s jobs outside the city are only in the list"
+msgstr[0] "%(counter)s lucrare din afara orașului este doar în listă"
+msgstr[1] "%(counter)s lucrări din afara orașului sunt doar în listă"
+msgstr[2] "%(counter)s de lucrări din afara orașului sunt doar în listă"
+
+#: templates/jobs/job_map.html
+msgid "Map of the jobs"
+msgstr "Harta lucrărilor"
 
 #: templates/jobs/my_applications.html
 msgid "You have not applied to any job yet."

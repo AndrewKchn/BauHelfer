@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 10:42+0100\n"
+"POT-Creation-Date: 2026-12-13 10:59+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -519,7 +519,7 @@ msgstr "im Umkreis von"
 msgid "Only this place"
 msgstr "Nur dieser Ort"
 
-#: apps/jobs/forms.py templates/jobs/_job_card.html
+#: apps/jobs/forms.py templates/jobs/_job_card.html templates/jobs/job_map.html
 #, python-format
 msgid "%(km)s km"
 msgstr "%(km)s km"
@@ -763,6 +763,10 @@ msgstr "Job abgesagt."
 #: apps/jobs/views.py
 msgid "Job marked as done."
 msgstr "Job als erledigt markiert."
+
+#: apps/jobs/views.py
+msgid "You"
+msgstr "Ihr Standort"
 
 #: apps/jobs/views.py
 msgid "Complete your profile to apply."
@@ -1022,8 +1026,8 @@ msgstr "Menü"
 msgid "My applications"
 msgstr "Meine Bewerbungen"
 
-#: templates/base.html templates/jobs/job_form.html
-#: templates/jobs/job_list.html templates/jobs/my_jobs.html
+#: templates/base.html templates/jobs/_job_filters.html
+#: templates/jobs/job_form.html templates/jobs/my_jobs.html
 msgid "Post a job"
 msgstr "Job einstellen"
 
@@ -1276,7 +1280,7 @@ msgstr[0] "%(workers)s Helfer"
 msgstr[1] "%(workers)s Helfer"
 
 #: templates/jobs/_job_card.html templates/jobs/_job_summary.html
-#: templates/jobs/job_detail.html
+#: templates/jobs/job_detail.html templates/jobs/job_map.html
 #, python-format
 msgid "%(rate)s €/h"
 msgstr "%(rate)s €/Std."
@@ -1287,6 +1291,31 @@ msgid "Needs %(workers)s worker"
 msgid_plural "Needs %(workers)s workers"
 msgstr[0] "%(workers)s Helfer gesucht"
 msgstr[1] "%(workers)s Helfer gesucht"
+
+#: templates/jobs/_job_filters.html
+msgid "Near me"
+msgstr "In meiner Nähe"
+
+#: templates/jobs/_job_filters.html
+msgid "Turn off"
+msgstr "Ausschalten"
+
+#: templates/jobs/_job_filters.html
+msgid "Location not available. Choose a location in the filter instead."
+msgstr ""
+"Standort nicht verfügbar. Bitte wählen Sie stattdessen einen Ort im Filter."
+
+#: templates/jobs/_job_filters.html
+msgid "Show"
+msgstr "Anzeigen"
+
+#: templates/jobs/_job_filters.html
+msgid "Reset filters"
+msgstr "Filter zurücksetzen"
+
+#: templates/jobs/_job_filters.html
+msgid "Need workers?"
+msgstr "Helfer gesucht?"
 
 #: templates/jobs/_job_photos.html
 #, python-format
@@ -1330,6 +1359,18 @@ msgid "%(photos)s photo"
 msgid_plural "%(photos)s photos"
 msgstr[0] "%(photos)s Foto"
 msgstr[1] "%(photos)s Fotos"
+
+#: templates/jobs/_list_map_tabs.html
+msgid "Show jobs as"
+msgstr "Jobs anzeigen als"
+
+#: templates/jobs/_list_map_tabs.html
+msgid "List"
+msgstr "Liste"
+
+#: templates/jobs/_list_map_tabs.html
+msgid "Map"
+msgstr "Karte"
 
 #: templates/jobs/_my_application_card.html
 msgid "Your crew:"
@@ -1614,11 +1655,11 @@ msgstr "Job veröffentlichen"
 msgid "Back to my jobs"
 msgstr "Zurück zu meinen Jobs"
 
-#: templates/jobs/job_list.html
+#: templates/jobs/job_list.html templates/jobs/job_map.html
 msgid "Jobs in Munich"
 msgstr "Jobs in München"
 
-#: templates/jobs/job_list.html
+#: templates/jobs/job_list.html templates/jobs/job_map.html
 #, python-format
 msgid "%(counter)s open"
 msgid_plural "%(counter)s open"
@@ -1626,39 +1667,17 @@ msgstr[0] "%(counter)s offen"
 msgstr[1] "%(counter)s offen"
 
 #: templates/jobs/job_list.html
-msgid "Near me"
-msgstr "In meiner Nähe"
-
-#: templates/jobs/job_list.html
-msgid "Turn off"
-msgstr "Ausschalten"
-
-#: templates/jobs/job_list.html
-msgid "Location not available. Choose a location in the filter instead."
-msgstr ""
-"Standort nicht verfügbar. Bitte wählen Sie stattdessen einen Ort im Filter."
-
-#: templates/jobs/job_list.html
-msgid "Show"
-msgstr "Anzeigen"
-
-#: templates/jobs/job_list.html
-msgid "Reset filters"
-msgstr "Filter zurücksetzen"
-
-#: templates/jobs/job_list.html
-msgid "Need workers?"
-msgstr "Helfer gesucht?"
-
-#: templates/jobs/job_list.html
 #, python-format
 msgid "No jobs within %(km)s km. Try a bigger radius or turn off Near me."
-msgstr "Keine Jobs im Umkreis von %(km)s km. Versuchen Sie einen größeren Umkreis oder schalten Sie „In meiner Nähe“ aus."
+msgstr ""
+"Keine Jobs im Umkreis von %(km)s km. Versuchen Sie einen größeren Umkreis "
+"oder schalten Sie „In meiner Nähe“ aus."
 
 #: templates/jobs/job_list.html
 #, python-format
 msgid "No jobs within %(km)s km. Try a bigger radius."
-msgstr "Keine Jobs im Umkreis von %(km)s km. Versuchen Sie einen größeren Umkreis."
+msgstr ""
+"Keine Jobs im Umkreis von %(km)s km. Versuchen Sie einen größeren Umkreis."
 
 #: templates/jobs/job_list.html
 msgid "No jobs match these filters."
@@ -1684,6 +1703,17 @@ msgstr "Seite %(number)s von %(total)s"
 #: templates/jobs/job_list.html
 msgid "Next"
 msgstr "Weiter"
+
+#: templates/jobs/job_map.html
+#, python-format
+msgid "%(counter)s job outside the city is only in the list"
+msgid_plural "%(counter)s jobs outside the city are only in the list"
+msgstr[0] "%(counter)s Job außerhalb der Stadt steht nur in der Liste"
+msgstr[1] "%(counter)s Jobs außerhalb der Stadt stehen nur in der Liste"
+
+#: templates/jobs/job_map.html
+msgid "Map of the jobs"
+msgstr "Karte der Jobs"
 
 #: templates/jobs/my_applications.html
 msgid "You have not applied to any job yet."
