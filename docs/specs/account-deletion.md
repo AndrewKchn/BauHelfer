@@ -47,8 +47,8 @@ D5. **The confirmation page lists what goes and links to the export first** (Cla
     downloaded afterwards. Revisit when users ask to restore a deleted account.
 D6. **No deletion while an accepted job is still ahead; the page says why and links to each
     one** (mine, 2026-12-13; option B; criterion: the people it touches get an email,
-    notifications.md D13). "Ahead" = an accepted application whose job is not over
-    (`Job.is_over`). Instead of the password field the page says "First cancel these jobs"
+    notifications.md D13). "Ahead" = an accepted application whose job is open or
+    filled and not over (`Job.is_over`); a job marked done is behind, even on its day. Instead of the password field the page says "First cancel these jobs"
     (an employer) or "First withdraw from these jobs" (a worker) and lists them, date and
     place, each a link: an employer to the job's page with its "Cancel" button
     (`job_detail`), a worker to "My applications" with "Withdraw" (`my_applications`).
