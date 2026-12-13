@@ -159,7 +159,8 @@ D19. **The moderator decides "Accepted" or "Rejected" and writes a short answer;
 D20. **A moderator removes a job on its admin page by choosing a reason; the action "Remove
      selected jobs" goes** (mine, 2026-12-13; changes D6). As blocking (D12): one place,
      the reason is always there, one way to learn. `JobAdmin.save_model()` sets `REMOVED`
-     when a reason is chosen; admin's history records it. Many jobs at once are one
+     when a reason is chosen; admin's history records it. Clearing the reason brings the
+     job back, as clearing the block's reason unblocks (D12). Many jobs at once are one
      spammer's, and blocking them removes all their jobs (D10). Rejected: B, keep the
      action and add the reason on the job page afterwards (two steps, a removal without a
      reason when the second is forgotten); C, the action with a page asking the reason
