@@ -1,6 +1,6 @@
 # Spec: job map and "Near me" (#42)
 
-Status: **draft**. I decided D1–D3 on 2026-12-13 and accepted Claude's defaults D4–D9 the
+Status: **agreed**, all three iterations built. I decided D1–D3 on 2026-12-13 and accepted Claude's defaults D4–D9 the
 same day, before any tests. Iteration 2 came from my manual check of iteration 1 (D10): I
 decided D10 and accepted D11–D17 on 2026-12-13, before its tests.
 
@@ -29,6 +29,7 @@ address. The ticket grows in three iterations, one section each:
 | Map | "Schwabing-West · 1,2 km" | the distance to the centre of the job's place, not its address | D5 |
 | Map | "Near me", "within 5 km" and "6 jobs" above the map | the same, plus the other filters of the list (date, type, location) | D2 |
 | Map | tabs "List" / "Map" | two links that keep the filters | D2 |
+| Map | the map right under "Near me" | on a phone the map stands under all the filters and is reached by scrolling; from 1024 px the filters are a column on its left (found on the screenshots, kept: one filter template for both pages) | D2 |
 
 ## Iteration 1: "Near me"
 
