@@ -125,12 +125,12 @@ def test_an_empty_near_me_also_offers_to_turn_it_off(employer):
     """Nothing within 5 km of the worker: the hint also names "Near me".
 
     1. Make a job in Bogenhausen
-    2. Open the job list with near 52.52,13.41 (Berlin), no km
+    2. Open the job list with near 53.55,10.00 (Hamburg), no km
     3. Expect: "No jobs within 5 km. Try a bigger radius or turn off Near me."
     """
     make_job(employer, place="bogenhausen")
 
-    response = Visitor().get("home", data={"near": "52.52,13.41"})
+    response = Visitor().get("home", data={"near": "53.55,10.00"})
 
     assertContains(
         response, "No jobs within 5 km. Try a bigger radius or turn off Near me."

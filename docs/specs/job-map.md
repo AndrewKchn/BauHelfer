@@ -104,7 +104,7 @@ and by the M7 test ticket #179.
 
 ## Iteration 2: a radius around a place
 
-My manual check of iteration 1 on a laptop: the browser placed me in Berlin, from my IP
+My manual check of iteration 1 on a laptop: the browser placed me in another city, from my IP
 address, and the list was empty without saying why. A phone with GPS is rarely that wrong,
 but a worker at home on a laptop is. So "near" gets a second centre: a place the worker
 finds by postcode or name (D10). Numbered after iteration 3, which was written first.
@@ -285,7 +285,7 @@ D9. **"Near me" needs JavaScript; refused location gets a line, not an error pag
     added by the script and the other filters keep working. A refused or failed position is
     common, so the line says what to do instead. Revisit with D1.
 D10. **A radius around a place found by postcode or name** (mine, 2026-12-13; option B). My
-     check of iteration 1 on a laptop gave a point in Berlin. The place search of #41
+     check of iteration 1 on a laptop gave a point in another city. The place search of #41
      already finds districts and towns by postcode or name, so the filter gets it too.
      Rejected: a radius around a place from the plain list only (A: no postcodes); nothing
      (C: a worker without a right position cannot find "near"). Costs: `place_search`
@@ -309,7 +309,7 @@ D15. **`place_search` answers everyone** (Claude's default, accepted). The job l
 D16. **The filter's last suggestion is "Outside the city"** (Claude's default, accepted): in
      the filter it means every job outside, not "another place". An emptied field means
      "All locations".
-D17. **A hint for an empty list with a radius** (mine, 2026-12-13, after the Berlin check;
+D17. **A hint for an empty list with a radius** (mine, 2026-12-13, after the laptop check;
      Claude's wording, accepted). "No jobs match these filters." does not say that
      everything is far away. The error line of R8 stays as it is (Claude's default): it
      already points to the location field.
