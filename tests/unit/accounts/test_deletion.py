@@ -189,15 +189,29 @@ def test_employers_job_without_accepted_workers_is_not_in_the_way(employer, work
     assert jobs_in_the_way(employer) == []
 
 
+def test_other_employers_job_is_not_in_the_way(employer, worker):
+    """Only the employer's own jobs count (D6).
+
+    1. Another employer's job next week has Ivan accepted; Anna has no job
+    2. Expect: nothing in Anna's way
+    """
+    other = make_employer("office@huber.example")
+    accepted(make_job(other, date=timezone.localdate() + 7 * DAY), worker)
+
+    assert jobs_in_the_way(employer) == []
+
+
 def test_jobs_in_the_way_are_in_date_order(employer, worker):
     """The page lists the jobs soonest first (D6).
 
-    1. Ivan is accepted for a job in two weeks and one next week
-    2. Expect: next week's first
+    1. Ivan is accepted for jobs in two weeks, next week and in three weeks, saved in
+       that order
+    2. Expect: next week, two weeks, three weeks
     """
-    later = make_job(employer, date=timezone.localdate() + 14 * DAY)
+    middle = make_job(employer, date=timezone.localdate() + 14 * DAY)
     sooner = make_job(employer, date=timezone.localdate() + 7 * DAY)
-    accepted(later, worker)
-    accepted(sooner, worker)
+    latest = make_job(employer, date=timezone.localdate() + 21 * DAY)
+    for job in (middle, sooner, latest):
+        accepted(job, worker)
 
-    assert jobs_in_the_way(worker) == [sooner, later]
+    assert jobs_in_the_way(worker) == [sooner, middle, latest]
