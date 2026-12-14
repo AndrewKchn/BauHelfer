@@ -173,6 +173,7 @@ D17. **Where icons go in this iteration** (Claude's default, accepted, from D5):
     icons come with the landing page (iteration 3). The cards of "My jobs" and "My
     applications" keep text only. Revisit when one of them looks bare next to the job list.
     **Changed by D19**: every item of the menu gets an icon, not only "Chats".
+    **Changed by D21**: the district gets `map-pin` on those cards too.
 D18. **Tabler Icons 3.58.0, from its npm package, checked against the package's sha512**
     (Claude's default, accepted, as Leaflet in #42): only the 15 icons we use and Tabler's `LICENSE`
     go to `templates/icons/`, listed in `CLAUDE.md` as downloaded files never edited by
@@ -184,6 +185,19 @@ D19. **Every item of the menu starts with an icon** (mine, 2026-12-14; option A,
     `logout`; 21 icons in all. A worker who reads little German finds an item by its
     icon (the Goal). Rejected: B, no icon in the menu at all (one line less, but against
     D5). Revisit when the menu gets an item no icon fits.
+D20. **The "No photo" placeholder shows our logo's mark** (mine, 2026-12-14; option B):
+    the hard hat with crossed sledgehammers of `logo.svg` (D12), in one colour, pale in the
+    text's colour (`fill-current`), with "No photo" under it as before. Only the outline
+    layer of the logo is used: alone it is the whole mark. It replaces the hard hat drawn in
+    #64 (job-photos.md D26), so the placeholder matches the brand. Rejected: A, the job
+    type's icon (says what the job is, but the card shows that icon twice); C, keep the
+    hand-drawn hard hat (drawn in another style than the logo and Tabler). Revisit when a
+    job without photos needs to say more than "no photo".
+D21. **The district starts with the `map-pin` icon** (mine, 2026-12-14): wherever a job's
+    district is shown (the job list card, the job page, the job summary of "My jobs", "My
+    applications", the cancel and review pages), the same icon as "Near me", 16 px, in the
+    text's colour. One icon for "place" on every page. Revisit when an address is shown
+    next to the district on a public page.
 
 ## Tests (iteration 2)
 
@@ -195,3 +209,7 @@ D19. **Every item of the menu starts with an icon** (mine, 2026-12-14; option A,
 - Integration (D17): the menu button shows `menu-2` and no "☰"; a guest sees the "Log in"
   and "Register" icons; "Near me" and "Chats" have theirs; a job card shows its job type's
   icon.
+- Unit (D20): the placeholder has the logo's mark (`aria-hidden`, `fill-current`), "No
+  photo", and no hand-drawn hard hat.
+- Integration (D21): the district on the job list card, the job page and "My jobs" starts
+  with the `map-pin` icon.
