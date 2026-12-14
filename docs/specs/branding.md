@@ -6,6 +6,7 @@ on 2026-12-14. **Iteration 3 agreed** on 2026-12-14: D22 and D24 mine, D23 Claud
 that I accepted, D25 and D26 Claude's defaults, accepted. After the first screenshots
 on 2026-12-14: D27 and D28 mine. **Iteration 4 agreed** on 2026-12-14: D29 and D30
 Claude's defaults, accepted; D31 mine.
+**#193 agreed** on 2026-12-14: D32–D35 mine, the sizes of D34 Claude's default, accepted.
 
 ## Goal
 
@@ -118,6 +119,7 @@ D9. **Header: the logo (28 px) and then the word "BauHelfer", together one link 
     home page** (Claude's default, accepted). The logo's `alt` is empty, as the word next to it
     already names the link; screen readers read "BauHelfer" once. Revisit when the header
     has no room for both on a phone.
+    **Changed by D34**: the logo is 40 px, 48 px from 640 px, in a bigger button.
 D10. **Favicon as SVG only** (Claude's default, accepted): `<link rel="icon" type="image/svg+xml">`
     in `base.html`. A browser that has this link no longer asks for `/favicon.ico`, so the
     404 in the log is gone. Safari before 26 shows no SVG favicon; the PNG icons of #183
@@ -132,11 +134,13 @@ D12. **The mark is a hard hat with two crossed sledgehammers on the navy rounded
     background #F4F6F8) on the whole site locally and went back to ours: I did not like how
     the site looked in them. The JPEGs are not in the repo. Revisit when the mark has to
     work in one colour (print, a stamp).
+    **Changed by D32**: the mark is the hard hat alone; the sledgehammers are gone.
 D13. **The word in the header in two theme colours: "Bau" in the text colour, "Helfer" in
     the accent** (mine, 2026-12-14), as in the Gemini images but with our colours, so no
     new colour (D11). One word for screen readers (`Bau<span>Helfer</span>`, no space).
     The light theme's orange on cream is below 4.5:1, which WCAG allows for a logotype.
     Revisit when the word is shown anywhere but next to the logo.
+    **Changed by D35**: "Bau" above "Helfer", in two lines; the colours stay.
 D14. **The login page shows the worker with a shovel above the form** (mine, 2026-12-14):
     the first Gemini image, traced, without its text and Russian tagline, as an inline SVG
     `templates/illustrations/worker.svg`. It is coloured by theme classes only (the text
@@ -201,6 +205,7 @@ D20. **The "No photo" placeholder shows our logo's mark** (mine, 2026-12-14; opt
     type's icon (says what the job is, but the card shows that icon twice); C, keep the
     hand-drawn hard hat (drawn in another style than the logo and Tabler). Revisit when a
     job without photos needs to say more than "no photo".
+    **Changed by D33**: the mark there is the hard hat alone too.
 D21. **The district starts with the `map-pin` icon** (mine, 2026-12-14): wherever a job's
     district is shown (the job list card, the job page, the job summary of "My jobs", "My
     applications", the cancel and review pages), the same icon as "Near me", 16 px, in the
@@ -367,3 +372,58 @@ D31. **The README section is two lines, not a table of files** (mine, 2026-12-14
 
 - Unit (D29): every file in `static/img/` is at most 200 KB.
 - No test for the README section (D30): it is text; I read it in the PR.
+
+### #193: the hard hat alone
+
+D32. **The mark is the hard hat alone, scaled up to fill the navy square** (mine,
+    2026-12-14). At 16–40 px the white sledgehammers of D12 merge with the orange hard hat
+    into one spot: on a laptop it was not clear that it is a hard hat. The hard hat path of
+    D12 is kept as it is (the same tracing), only the four sledgehammer pieces and the
+    white layer are removed, and it is scaled to about 75% of the square's width, centred.
+    D12 chose the hammers to stand apart from other helmet logos; the word "BauHelfer" next
+    to the mark (D9, D13) does that now. I tried locally first: the hard hat alone in the
+    browser tab and the header only, then a bigger header with the old mark (D34), and
+    chose the hard hat alone everywhere. Rejected: keep the sledgehammers and only make the
+    header bigger (tried with a 56 px logo: still hard to tell on a laptop); the hard hat alone in
+    the tab only (two marks on one site). Revisit when the mark has to stand without the
+    word (an app icon, a social preview).
+D33. **The "No photo" placeholder shows the hard hat alone as well** (mine, 2026-12-14):
+    `logo-mark.svg` keeps only the hard hat piece of the outline, and its viewBox is cut to
+    it, so the hard hat fills the same 36 px. One mark on the whole site (D20). Revisit
+    with D20.
+D34. **The header's home button is bigger: `btn-lg` with a 40 px logo on a phone,
+    `btn-xl` with a 48 px logo from 640 px (`sm:`); the word stays `text-xl` (20 px) on a
+    phone and is `text-2xl` (24 px) from 640 px** (mine, 2026-12-14: a bigger button, logo
+    and word; the sizes Claude's default, accepted). The logo is 8 px lower than its button,
+    so it does not touch the edges (at 56 px it did). At 360 px a logged-in user's header
+    did not fit: the logo went 3 px past the left edge and the word ran into "EN". So the
+    block with the logo keeps its full width (`min-w-fit`) and the email next to the menu
+    is cut shorter instead (`andrii…` instead of `andrii@e…`, mine, 2026-12-14): who is
+    logged in is in the menu too. Rejected: a 36 px logo on a phone to keep more of the
+    email. Revisit when the header gets one more item at 360 px.
+    **Changed by D35**: the word is in two lines, 18 px on a phone and 24 px from 640 px;
+    with it the German guest header fits 360 px, and the email is cut less.
+D35. **The word is in two lines, "Bau" above "Helfer", on every width, without a hyphen**
+    (mine, 2026-12-14): 18 px each on a phone (`text-lg`, `leading-none`), 24 px from
+    640 px, so on a laptop the two lines are as high as the 48 px logo. With the 40 px logo
+    of D34 and the word in one line, the German guest header ("Anmelden", "Registrieren")
+    was 12 px wider than 360 px in the E2E test, which keeps 15 px for the scroll bar.
+    The two lines need less width and leave room for the other languages. No hyphen: the
+    two lines are the logo's shape, not a word broken at the line's end; I compared both
+    on screenshots. A screen reader may read "Bau" and "Helfer" with a pause (two blocks);
+    the name stays readable. Rejected: the logo back at 28 px on a phone (too small); only
+    the logo on a phone, the word for screen readers only (the name is not seen); "BH" on a
+    phone (in German the short form of "Büstenhalter"); "Anmelden" as an icon only (changes
+    D27, worse for a worker who reads little German); smaller guest buttons (harder to tap);
+    letting the E2E test take a phone's overlay scroll bar (`is_mobile`: only 3 px left).
+    Revisit when the header gets one more item at 360 px.
+
+## Tests (#193)
+
+- Unit (D32): `logo.svg` has one path with one outer contour (one absolute `M`): the hard
+  hat, no sledgehammers.
+- Unit (D33): the placeholder's path has one outer contour too, and is still the logo's
+  path (the test of D20).
+- No test for the sizes of D34 and D35: they are looks; I check them on the 360 px
+  screenshot and on a laptop. The E2E test "every page fits a phone in German" (#40)
+  already fails when the header is too wide at 360 px.

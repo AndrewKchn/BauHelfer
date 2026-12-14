@@ -3787,3 +3787,24 @@ text); a mutation check found it. The 400 test showed the 400 page crashing into
 two context processors read `request.user`, which a request with a foreign `Host` never
 gets. Running the error tests with others showed a German form label in a unit test: a
 language left on by an earlier test, also by the #47 footer test.
+
+## 2026-12-14 · #193 Logo: the hard hat alone, without the sledgehammers
+
+**Task:** the logo in the browser tab was so small that it was hard to tell it is a hard
+hat; remove the sledgehammers and make the hard hat bigger.
+
+**My decisions:** I looked at every step locally before deciding. I rejected changing
+only the favicon, tried a bigger header with the old logo, and then chose the hard hat
+alone everywhere, the "No photo" placeholder included: even at 56 px the hammers made it
+hard to read on a laptop. The 28 px logo on a phone was too small for me, so I kept 40 px
+and put the word in two lines, "Bau" above "Helfer", without a hyphen (I compared both),
+on every width, so the logo is the same on every screen. "BH" on a phone was just an
+experiment; Claude pointed out that in German it means a bra. I asked for a smaller logo
+on the laptop when it touched the button's edges.
+
+**What went wrong:** I asked to check the phone; the screenshots showed that with the
+40 px logo a logged-in user's header did not fit at 360 px: the logo went past the left
+edge and the word ran into "EN". The E2E test then showed the German guest header 12 px
+too wide: the desktop browser in the test keeps 15 px for the scroll bar, which a phone
+does not. The test of D20 found a stray space at the end of the logo's path that made it
+differ from the placeholder's.

@@ -16,13 +16,14 @@
 </head>
 <body class="flex min-h-screen flex-col bg-base-200">
   <header class="navbar bg-base-100 shadow-sm">
-    <div class="flex-1">
+    <div class="min-w-fit flex-1">
       {# The logo and the word, one link (#84, D9). alt="": the word already names the link. #}
       {# To the landing page; a logged-in user goes on from there to the job list (D25). #}
-      <a href="{% url 'landing' %}" class="btn btn-ghost gap-2 px-2 text-xl sm:px-4">
-        <img src="{% static 'img/logo.svg' %}" alt="" class="size-7">
-        {# The word in two theme colours, "Helfer" in the accent like the helmet (D13); one word for screen readers. #}
-        <span>Bau<span class="text-accent">Helfer</span></span>
+      {# Bigger since #193 (D34); min-w-fit: at 360 px the email is cut shorter, not the logo. #}
+      <a href="{% url 'landing' %}" class="btn btn-ghost btn-lg sm:btn-xl gap-2 px-2 sm:px-4">
+        <img src="{% static 'img/logo.svg' %}" alt="" class="size-10 sm:size-12">
+        {# The word in two theme colours, "Helfer" in the accent like the helmet (D13), "Bau" above "Helfer" (D35). #}
+        <span class="flex flex-col text-start text-lg leading-none sm:text-2xl"><span>Bau</span><span class="text-accent">Helfer</span></span>
       </a>
     </div>
     {# For guests and logged-in users alike, as on the mockup (#29, D7). #}
