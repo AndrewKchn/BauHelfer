@@ -149,6 +149,12 @@ The whole path, employer and worker on two phones, step by step:
 
 Why each part was chosen: [Plan → Stack](docs/PLAN.md#stack) and the [ADRs](docs/adr/README.md).
 
+## Images and icons
+
+The logo, the worker drawing and the landing page photo are my own, generated with Google
+Gemini. Icons: [Tabler Icons](https://tabler.io/icons) (MIT); map markers:
+[Leaflet](https://leafletjs.com) (BSD-2-Clause); each licence lies next to its files.
+
 ## Tests
 
 ```bash
