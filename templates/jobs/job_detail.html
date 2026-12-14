@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n icons %}
 
 {# One job for everyone (#19, docs/specs/job-detail.md), laid out as the UI mockup #}
 {# "Job detail": title and rate, place and time, badges, description, who hires, the button. #}
@@ -67,9 +67,10 @@
     <p class="shrink-0 text-2xl font-bold">{% blocktranslate with rate=job.hourly_rate %}{{ rate }} €/h{% endblocktranslate %}</p>
   </div>
   {# The district may wrap: the longest name has 52 characters. The time and the hours #}
-  {# stay together, so "(8 h)" never starts a line of its own. #}
+  {# stay together, so "(8 h)" never starts a line of its own. The pin before the district #}
+  {# (#84, D21) sits in the text line, so a long name still wraps under it. #}
   <p class="mt-1 text-base-content/70">
-    {{ job.get_place_display }} · {{ job.date|date:"D j M" }} ·
+    {% icon "map-pin" class="me-1 inline size-4 align-[-0.125em]" %}{{ job.get_place_display }} · {{ job.date|date:"D j M" }} ·
     <span class="whitespace-nowrap">{{ job.start_time|time:"H:i" }}–{{ job.end_time|time:"H:i" }} {% blocktranslate with hours=job.hours %}({{ hours }} h){% endblocktranslate %}</span>
   </p>
 

@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n icons %}
 {# One job as in the UI mockup "My jobs", but the date on a line of its own under the job #}
 {# type (#20): next to a long type it broke in the middle. Then one line of details. #}
 {# The title links to the job page (#19, job-detail.md D6). #}
@@ -20,5 +20,6 @@
   {% if with_address %}
     <p class="text-base-content sm:basis-full">{{ job.address }}</p>
   {% endif %}
-  <p>{{ job.get_place_display }}</p>
+  {# The pin before the district (#84, D21), in the text line, so a long name wraps under it. #}
+  <p>{% icon "map-pin" class="me-1 inline size-4 align-[-0.125em]" %}{{ job.get_place_display }}</p>
 </div>

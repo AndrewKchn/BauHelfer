@@ -19,7 +19,9 @@
     {# job page (#19), linked from the job type (job-detail.md D6). Spec D8. #}
     {# With "Near me" the distance follows the place and is never cut: only the name is #}
     {# (#42, job-map.md R6, D7). floatformat writes 1,2 in German, 1.2 in English. #}
-    <p class="flex gap-1 text-sm text-base-content/70">
+    {# The pin before the district (#84, D21), kept whole while the name is cut. #}
+    <p class="flex items-center gap-1 text-sm text-base-content/70">
+      {% icon "map-pin" class="size-4 shrink-0" %}
       <span class="truncate">{{ job.get_place_display }}</span>
       {% if job.distance_km is not None %}
         <span class="shrink-0">· {% blocktranslate with km=job.distance_km|floatformat:1 %}{{ km }} km{% endblocktranslate %}</span>
