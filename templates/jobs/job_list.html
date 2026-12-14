@@ -1,24 +1,37 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 
 {% block title %}{% translate "Jobs in Munich" %} · BauHelfer{% endblock %}
 
 {# Wider than other pages: from lg (1024 px) the filters are a column on the left (D13). #}
-{% block main_width %}max-w-6xl{% endblock %}
+{# From wide (1366 px) the whole window: filters | list | map (#191, job-map.md D19). #}
+{% block main_width %}max-w-6xl wide:max-w-none{% endblock %}
+
+{# Leaflet for the map next to the list, from our own server (job-map.md R14). Loaded on #}
+{# every screen; below wide the map box is hidden and its script stops (R22). #}
+{% block head %}
+  <link rel="stylesheet" href="{% static 'leaflet/leaflet.css' %}">
+  <script src="{% static 'leaflet/leaflet.js' %}" defer></script>
+{% endblock %}
 
 {% block content %}
-  <div class="flex items-baseline justify-between gap-4">
+  {# From wide the title and the count stand over the list, not at the screen's edges (D24). #}
+  <div class="flex items-baseline justify-between gap-4 wide:mx-auto wide:max-w-184">
     <h1 class="text-2xl font-bold">{% translate "Jobs in Munich" %}</h1>
     {# All jobs found, on every page: "jobs" holds only this page's 20. #}
     <p class="shrink-0 text-sm text-base-content/70">
       {% blocktranslate count counter=page_obj.paginator.count %}{{ counter }} open{% plural %}{{ counter }} open{% endblocktranslate %}
     </p>
   </div>
-  {% include "jobs/_list_map_tabs.html" %}
+  {# No tabs from wide: the map is next to the list (D24). #}
+  <div class="wide:hidden">{% include "jobs/_list_map_tabs.html" %}</div>
   {# Phone: filters above the list. From lg: filters in a left column that stays in place #}
-  {# while the list scrolls, the fields one under the other (D13). #}
-  <div class="lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-6">
-    <aside class="lg:sticky lg:top-4">
+  {# while the list scrolls, the fields one under the other (D13). From wide: the list in #}
+  {# the middle at the site's standard width (46rem = max-w-3xl minus its padding), the two #}
+  {# sides share the rest, so the list stands where every other page stands (D20). #}
+  <div class="lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] wide:grid-cols-[minmax(16rem,1fr)_46rem_minmax(0,1fr)] lg:items-start lg:gap-6 wide:mt-4">
+    {# From wide the filters keep 16rem and stand next to the list. #}
+    <aside class="lg:sticky lg:top-4 wide:w-64 wide:justify-self-end">
       {% include "jobs/_job_filters.html" with page="home" %}
     </aside>
     <div>
@@ -60,5 +73,9 @@
         </nav>
       {% endif %}
     </div>
+    {# The map of this page's jobs (D21), from wide only; it stays while the list scrolls (D22). #}
+    <aside class="hidden wide:sticky wide:top-4 wide:mt-4 wide:block">
+      {% include "jobs/_job_map.html" with map_class="h-[60vh] min-h-80" %}
+    </aside>
   </div>
 {% endblock %}
