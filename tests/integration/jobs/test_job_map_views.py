@@ -1,7 +1,9 @@
-"""Integration tests: the job map page, through the Django test client (#42, iteration 3).
+"""Integration tests: the job map page, through the Django test client (#42, iteration 3),
+and the map next to the list on laptops (#191, iteration 4).
 
-Spec: docs/specs/job-map.md (R10-R16, AC10-AC15, decisions D2, D3). The map itself (tiles,
-taps on markers, popups opening) runs JavaScript, so it is checked by hand and by #179.
+Spec: docs/specs/job-map.md (R10-R16, AC10-AC15, decisions D2, D3; R18-R24, AC17-AC20,
+decisions D19, D21, D26). The map itself (tiles, taps on markers, popups opening) runs
+JavaScript, so it is checked by hand and by #179.
 """
 
 import datetime
@@ -14,7 +16,7 @@ from django.utils import timezone
 from pytest_django.asserts import assertContains, assertNotContains
 
 from apps.jobs.models import Job
-from tests.support.factories import make_employer, make_job, make_worker
+from tests.support.factories import NEXT_WEEK, make_employer, make_job, make_worker
 from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(42)]
@@ -246,16 +248,70 @@ def test_map_loads_leaflet_from_our_server_and_tiles_from_osm():
     assertContains(response, 'referrerPolicy: "strict-origin-when-cross-origin"')
 
 
-def test_list_does_not_load_leaflet():
-    """Leaflet and the tiles load only on the map page (D2).
+# The map next to the list from 1366 px (#191, iteration 4, R18-R24, AC17-AC20)
 
-    1. As a guest, open the job list
-    2. Expect: no leaflet.js, no OpenStreetMap tiles
+
+@pytest.mark.story(191)
+def test_list_has_the_map_of_its_jobs(jobs):
+    """The list loads Leaflet and holds the map of its jobs (D19 changes D2).
+
+    1. As a guest, open the job list with two jobs in Sendling and one in Moosach
+    2. Expect: leaflet.js and leaflet.css from our server, the map box, the OSM tiles in
+       its script; the map's data holds Sendling (2) and Moosach (1)
     """
     response = Visitor().get("home")
 
-    assertNotContains(response, "leaflet.js")
-    assertNotContains(response, "tile.openstreetmap.org")
+    assertContains(response, "/static/leaflet/leaflet.js")
+    assertContains(response, "/static/leaflet/leaflet.css")
+    assertContains(response, 'id="job-map"')
+    assertContains(response, "https://tile.openstreetmap.org/{z}/{x}/{y}.png")
+    assert [
+        (place["id"], place["count"]) for place in map_data(response)["places"]
+    ] == [
+        ("sendling", 2),
+        ("moosach", 1),
+    ]
+
+
+@pytest.mark.story(191)
+def test_map_next_to_the_list_shows_only_its_page(employer):
+    """The map next to the list shows the jobs of the list's current page (D21).
+
+    1. Make 20 jobs in Sendling next week and one in Moosach a day later (21: two pages)
+    2. As a guest, open page 1 and page 2 of the list
+    3. Expect: page 1's map has only Sendling with 20 jobs; page 2's only Moosach with 1
+    """
+    for _ in range(20):
+        make_job(employer, place="sendling")
+    make_job(employer, place="moosach", date=NEXT_WEEK + datetime.timedelta(days=1))
+
+    first = Visitor().get("home")
+    second = Visitor().get("home", data={"page": 2})
+
+    assert [(p["id"], p["count"]) for p in map_data(first)["places"]] == [
+        ("sendling", 20)
+    ]
+    assert [(p["id"], p["count"]) for p in map_data(second)["places"]] == [
+        ("moosach", 1)
+    ]
+
+
+@pytest.mark.story(191)
+def test_map_only_from_1366_px_and_tabs_only_below(jobs):
+    """Below 1366 px the list's map is hidden and builds nothing; the tabs only there.
+
+    1. As a guest, open the job list
+    2. Expect: the map's column is hidden until wide: (1366 px) and its script stops when
+       the box is hidden (no tiles on a phone, R22); the tabs are hidden from wide:
+    """
+    response = Visitor().get("home")
+
+    assertContains(
+        response, '<aside class="hidden wide:sticky wide:top-4 wide:mt-4 wide:block">'
+    )
+    assertContains(response, "if (!box.offsetParent) return;")
+    assertContains(response, '<div class="wide:hidden">')
+    assertContains(response, 'aria-label="Show jobs as"')
 
 
 def test_map_is_in_the_readers_language(jobs):
@@ -268,3 +324,20 @@ def test_map_is_in_the_readers_language(jobs):
 
     assertContains(response, 'aria-current="page">Карта</a>')
     assert map_data(response)["you_label"] == "Вы здесь"
+
+
+@pytest.mark.story(191)
+@pytest.mark.parametrize("page", ["landing", "home", "job_map"])
+def test_header_spans_the_list_columns_on_every_page(page):
+    """From 1366 px the header starts over the filters and ends at the map's edge (D26).
+
+    1. As a guest, open the landing page, the job list and the map page
+    2. Expect: the header's content has the left padding of the list's filters column and
+       the right padding of the map's edge, both only from wide: (1366 px)
+    """
+    response = Visitor().get(page)
+
+    assertContains(
+        response,
+        '<div class="flex w-full items-center wide:pr-2 wide:pl-[calc(50%-41.5rem)]">',
+    )

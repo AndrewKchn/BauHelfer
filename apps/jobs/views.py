@@ -491,6 +491,34 @@ class LandingView(TemplateView):
         return super().get_context_data(**kwargs) | {"job_types": Skill.choices}
 
 
+def map_context(filter_form, jobs):
+    """The groups by place and the data the map's script reads, for these jobs (#191, R23).
+
+    Shared by the map page (all found jobs) and the list (its page's jobs, job-map.md D21).
+    """
+    groups, without_point = group_by_place(jobs)
+    return {
+        "groups": groups,
+        "without_point": without_point,
+        # Read by the script through json_script: one marker per group, and the
+        # worker's rounded point (R14). Texts and links stay in the template.
+        "map_data": {
+            "places": [
+                {
+                    "id": group.place.value,
+                    "name": str(group.place.label),
+                    "at": group.point,
+                    "count": len(group.jobs),
+                }
+                for group in groups
+            ],
+            "you": filter_form.cleaned_data.get("near"),
+            # In the data, not in the script's text: json_script escapes it.
+            "you_label": gettext("You"),
+        },
+    }
+
+
 class JobListView(ListView):
     """The job list at /jobs/: open jobs that have not started yet, for everyone (#18, R1-R4).
 
@@ -530,6 +558,8 @@ class JobListView(ListView):
         # "· 1.2 km" on each card of this page, None without "Near me" (#42, R6, D7).
         for job in context["jobs"]:
             job.distance_km = self.filter_form.distance_of(job.place)
+        # The map next to the list from 1366 px shows this page's jobs (#191, D21).
+        context.update(map_context(self.filter_form, list(context["jobs"])))
         return context
 
 
@@ -555,28 +585,10 @@ class JobMapView(TemplateView):
         )
         for job in jobs:
             job.distance_km = filter_form.distance_of(job.place)  # in the popup (D7)
-        groups, without_point = group_by_place(jobs)
         context.update(
             filter_form=filter_form,
             jobs_count=len(jobs),
-            groups=groups,
-            without_point=without_point,
-            # Read by the script through json_script: one marker per group, and the
-            # worker's rounded point (R14). Texts and links stay in the template.
-            map_data={
-                "places": [
-                    {
-                        "id": group.place.value,
-                        "name": str(group.place.label),
-                        "at": group.point,
-                        "count": len(group.jobs),
-                    }
-                    for group in groups
-                ],
-                "you": filter_form.cleaned_data.get("near"),
-                # In the data, not in the script's text: json_script escapes it.
-                "you_label": gettext("You"),
-            },
+            **map_context(filter_form, jobs),
         )
         return context
 

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 18:42+0100\n"
+"POT-Creation-Date: 2026-12-14 23:07+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -640,7 +640,8 @@ msgstr "w promieniu"
 msgid "Only this place"
 msgstr "Tylko ta lokalizacja"
 
-#: apps/jobs/forms.py templates/jobs/_job_card.html templates/jobs/job_map.html
+#: apps/jobs/forms.py templates/jobs/_job_card.html
+#: templates/jobs/_job_map.html
 #, python-format
 msgid "%(km)s km"
 msgstr "%(km)s km"
@@ -1602,8 +1603,8 @@ msgstr[1] "%(workers)s pracowników"
 msgstr[2] "%(workers)s pracowników"
 msgstr[3] "%(workers)s pracownika"
 
-#: templates/jobs/_job_card.html templates/jobs/_job_summary.html
-#: templates/jobs/job_detail.html templates/jobs/job_map.html
+#: templates/jobs/_job_card.html templates/jobs/_job_map.html
+#: templates/jobs/_job_summary.html templates/jobs/job_detail.html
 #, python-format
 msgid "%(rate)s €/h"
 msgstr "%(rate)s €/godz."
@@ -1642,6 +1643,10 @@ msgstr "Wyczyść filtry"
 #: templates/jobs/_job_filters.html
 msgid "Need workers?"
 msgstr "Potrzebni pracownicy?"
+
+#: templates/jobs/_job_map.html
+msgid "Map of the jobs"
+msgstr "Mapa zleceń"
 
 #: templates/jobs/_job_photos.html
 #, python-format
@@ -2059,10 +2064,6 @@ msgstr[0] "%(counter)s zlecenie poza miastem jest tylko na liście"
 msgstr[1] "%(counter)s zlecenia poza miastem są tylko na liście"
 msgstr[2] "%(counter)s zleceń poza miastem jest tylko na liście"
 msgstr[3] "%(counter)s zlecenia poza miastem jest tylko na liście"
-
-#: templates/jobs/job_map.html
-msgid "Map of the jobs"
-msgstr "Mapa zleceń"
 
 #: templates/jobs/landing.html
 msgid "Construction jobs in Munich"

@@ -1,13 +1,16 @@
-"""Unit tests: the jobs of the map grouped by place (#42, iteration 3).
+"""Unit tests: the jobs of the map grouped by place (#42, iteration 3; #191, iteration 4).
 
-Spec: docs/specs/job-map.md (R12, AC9, decision D3). All jobs of a place stand on its centre
-(job-places.md D1), so the map shows one marker per place with the number of its jobs.
+Spec: docs/specs/job-map.md (R12, AC9, decision D3; R23, AC16). All jobs of a place stand on
+its centre (job-places.md D1), so the map shows one marker per place with the number of its
+jobs. The list and the map page build the map's context with one function (#191).
 """
 
 import pytest
 
+from apps.jobs.forms import JobFilterForm
 from apps.jobs.models import Job, Place
 from apps.jobs.places import CENTRES, group_by_place
+from apps.jobs.views import map_context
 from tests.support.factories import make_employer, make_job
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(42)]
@@ -66,3 +69,30 @@ def test_no_jobs_no_groups():
     2. Expect: no groups, no jobs without a point
     """
     assert group_by_place(Job.objects.none()) == ([], [])
+
+
+@pytest.mark.story(191)
+def test_map_context_holds_the_places_and_the_workers_point(employer):
+    """The map's context: one point per place with its count, and "You" with "Near me".
+
+    1. Make two jobs in Sendling and one in Moosach; read the filters with "Near me" on
+    2. Build the map's context for these jobs (the list and the map page share it)
+    3. Expect: Sendling with 2 jobs and Moosach with 1, each at its centre; the worker's
+       point as "you"
+    """
+    make_job(employer, place="sendling")
+    make_job(employer, place="sendling")
+    make_job(employer, place="moosach")
+    filter_form = JobFilterForm({"near": "48.12,11.55"})
+    filter_form.is_valid()
+
+    context = map_context(filter_form, list(Job.objects.order_by("pk")))
+
+    assert [
+        (place["id"], place["at"], place["count"])
+        for place in context["map_data"]["places"]
+    ] == [
+        (Place.SENDLING, CENTRES[Place.SENDLING], 2),
+        (Place.MOOSACH, CENTRES[Place.MOOSACH], 1),
+    ]
+    assert context["map_data"]["you"] == (48.12, 11.55)

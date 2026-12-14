@@ -3808,3 +3808,24 @@ edge and the word ran into "EN". The E2E test then showed the German guest heade
 too wide: the desktop browser in the test keeps 15 px for the scroll bar, which a phone
 does not. The test of D20 found a stray space at the end of the logo's path that made it
 differ from the placeholder's.
+
+## 2026-12-14 · #191 Job list on laptops: the map next to the list
+
+**Task:** on a laptop the job list stood shifted to the right of where every other page
+stands, and the map was a tab away; put the map next to the list.
+
+**My decisions:** I noticed the shift myself, comparing the list with "My jobs" and "My
+applications". I rejected the filters above the list (half of the screen empty) and came
+up with filters on the left and the map on the right, so a laptop needs no tabs. In the
+local draft I asked for the middle column to stay fixed at the standard width of the
+other pages and the sides to adapt, chose 1366 px as the threshold and made the map
+lower. I chose the map of the current page, not of all found jobs. Then I wanted the
+header's logo aligned too: I tried the header at the content's width, then over the
+filters, and asked for the menu to end at the map's edge, so the logo does not jump
+between pages.
+
+**What went wrong:** in the draft the map ended up under the filters: Tailwind puts
+`min-[1366px]:` before `lg:` in the CSS (px and rem are sorted apart), found on the
+screenshots; a named breakpoint in rem fixed it. CI failed on the translation check: the
+map's strings had moved to a new partial, so the `.po` files' locations changed, which
+the local test run does not check.

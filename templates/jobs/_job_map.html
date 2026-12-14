@@ -1,0 +1,69 @@
+{% load i18n %}
+{# The map box, its popups, its data and its script (#42, job-map.md R13-R15), shared by #}
+{# the map page and the list from 1366 px (#191, R23). map_class sets the box's height. #}
+      {# The map: Leaflet fills this box. z-0: its panes must stay under the page's menus. #}
+      <div id="job-map" class="z-0 {{ map_class|default:"h-[65vh] min-h-80" }} w-full rounded-box bg-base-300" role="region" aria-label="{% translate 'Map of the jobs' %}"></div>
+      {# One popup per place, rendered here, so its texts are translated and escaped by #}
+      {# Django; the script only hands each to its marker (R13, R15, D3). Hidden until then. #}
+      <div hidden>
+        {% for group in groups %}
+          <div id="popup-{{ group.place.value }}" class="min-w-48">
+            <p class="mb-1 font-semibold">{{ group.place.label }}</p>
+            <ul class="flex flex-col gap-1">
+              {% for job in group.jobs %}
+                <li>
+                  <a href="{% url 'job_detail' job.pk %}" class="link link-hover block">
+                    <span class="font-semibold">{{ job.get_job_type_display }}</span> · {% blocktranslate with rate=job.hourly_rate %}{{ rate }} €/h{% endblocktranslate %}<br>
+                    {{ job.date|date:"D j M" }} · {{ job.start_time|time:"H:i" }}–{{ job.end_time|time:"H:i" }}{% if job.distance_km is not None %} · {% blocktranslate with km=job.distance_km|floatformat:1 %}{{ km }} km{% endblocktranslate %}{% endif %}
+                  </a>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endfor %}
+      </div>
+      {{ map_data|json_script:"map-data" }}
+  <script>
+    // The job map (#42, job-map.md R14, R15): OpenStreetMap tiles, one round marker per
+    // place with the number of its jobs, its popup from the template; "You" with "Near me".
+    // Runs after leaflet.js (both wait for the page: defer and DOMContentLoaded).
+    document.addEventListener("DOMContentLoaded", () => {
+      const box = document.getElementById("job-map");
+      if (!box.offsetParent) return;  // hidden (the list below 1366 px): no map, no tiles (R22)
+      const data = JSON.parse(document.getElementById("map-data").textContent);
+      const map = L.map("job-map", { scrollWheelZoom: false });  // the page scrolls, not the map
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        // Django sends "same-origin", so the tiles would get no Referer, which the OSM tile
+        // policy asks for: give them our site's address, without the path and filters.
+        referrerPolicy: "strict-origin-when-cross-origin",
+      }).addTo(map);
+      const points = [];
+      for (const place of data.places) {
+        // The number in its own span: leaflet.css makes the icon itself display: block.
+        const icon = L.divIcon({
+          className: "rounded-full border-2 border-base-100 bg-primary font-bold text-primary-content shadow",
+          html: `<span class="grid size-full place-items-center">${place.count}</span>`,
+          iconSize: [36, 36],
+        });
+        L.marker(place.at, { icon, title: place.name })
+          .bindPopup(document.getElementById(`popup-${place.id}`), { maxHeight: 300 })
+          .addTo(map);
+        points.push(place.at);
+      }
+      if (data.you) {
+        // "You are here" in theme colours, read from the page, so it follows the dark
+        // theme too (#84, branding.md D11: no colours outside the theme).
+        const theme = getComputedStyle(document.documentElement);
+        const colour = (name) => theme.getPropertyValue(`--color-${name}`).trim();
+        L.circleMarker(data.you, { radius: 8, weight: 3, color: colour("base-100"), fillColor: colour("info"), fillOpacity: 1 })
+          .bindTooltip(data.you_label)
+          .addTo(map);
+        points.push(data.you);
+      }
+      // All markers in view; without any, Munich (Marienplatz).
+      if (points.length) map.fitBounds(points, { padding: [32, 32], maxZoom: 14 });
+      else map.setView([48.137, 11.575], 11);
+    });
+  </script>

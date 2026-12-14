@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 18:42+0100\n"
+"POT-Creation-Date: 2026-12-14 23:07+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -638,7 +638,8 @@ msgstr "в радиусе"
 msgid "Only this place"
 msgstr "Только это место"
 
-#: apps/jobs/forms.py templates/jobs/_job_card.html templates/jobs/job_map.html
+#: apps/jobs/forms.py templates/jobs/_job_card.html
+#: templates/jobs/_job_map.html
 #, python-format
 msgid "%(km)s km"
 msgstr "%(km)s км"
@@ -1598,8 +1599,8 @@ msgstr[1] "%(workers)s рабочих"
 msgstr[2] "%(workers)s рабочих"
 msgstr[3] "%(workers)s рабочего"
 
-#: templates/jobs/_job_card.html templates/jobs/_job_summary.html
-#: templates/jobs/job_detail.html templates/jobs/job_map.html
+#: templates/jobs/_job_card.html templates/jobs/_job_map.html
+#: templates/jobs/_job_summary.html templates/jobs/job_detail.html
 #, python-format
 msgid "%(rate)s €/h"
 msgstr "%(rate)s €/ч"
@@ -1636,6 +1637,10 @@ msgstr "Сбросить фильтры"
 #: templates/jobs/_job_filters.html
 msgid "Need workers?"
 msgstr "Нужны рабочие?"
+
+#: templates/jobs/_job_map.html
+msgid "Map of the jobs"
+msgstr "Карта вакансий"
 
 #: templates/jobs/_job_photos.html
 #, python-format
@@ -2053,10 +2058,6 @@ msgstr[0] "%(counter)s вакансия за городом — только в 
 msgstr[1] "%(counter)s вакансии за городом — только в списке"
 msgstr[2] "%(counter)s вакансий за городом — только в списке"
 msgstr[3] "%(counter)s вакансии за городом — только в списке"
-
-#: templates/jobs/job_map.html
-msgid "Map of the jobs"
-msgstr "Карта вакансий"
 
 #: templates/jobs/landing.html
 msgid "Construction jobs in Munich"

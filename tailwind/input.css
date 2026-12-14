@@ -116,3 +116,10 @@
 
 /* Built in templates as alert-{{ message.level_tag }}, so the scanner cannot see them. */
 @source inline("alert-info alert-success alert-warning alert-error");
+
+/* "wide:" from 1366 px (#191, job-map.md D23): the job list's three columns, filters | list |
+ * map. In rem like Tailwind's own breakpoints, so it sorts after lg: and xl: in app.css; an
+ * arbitrary min-[1366px]: would come before them and lose to lg:. */
+@theme {
+  --breakpoint-wide: 85.375rem;
+}
