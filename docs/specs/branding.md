@@ -4,7 +4,8 @@ Status: **agreed for iteration 1**, before any tests; **iteration 2 agreed** (D1
 2026-12-14 and accepted Claude's recommendation D3 and defaults D7–D10. I decided D19–D21
 on 2026-12-14. **Iteration 3 agreed** on 2026-12-14: D22 and D24 mine, D23 Claude's draft
 that I accepted, D25 and D26 Claude's defaults, accepted. After the first screenshots
-on 2026-12-14: D27 and D28 mine.
+on 2026-12-14: D27 and D28 mine. **Iteration 4 agreed** on 2026-12-14: D29 and D30
+Claude's defaults, accepted.
 
 ## Goal
 
@@ -318,3 +319,43 @@ D28. **A block "Speak your language" between "Jobs by type" and "How it works"**
 - Integration (D27): the "Log in" and "Register" icons in the header carry the class that
   hides them below 400 px.
 - The existing translation test: every new string is translated into the 6 languages.
+
+### Iteration 4: page weight and licences
+
+D29. **The page weight is checked once and guarded by one test: no file in `static/img/`
+    is over 200 KB** (Claude's default, accepted). Measured on 2026-12-14 at 360 px, first
+    visit, as Render serves it (WhiteNoise compresses CSS, JS and HTML; the CSS is built
+    with `--minify`):
+
+| | `/` (landing) | `/jobs/` | `/accounts/login/` |
+| --- | --- | --- | --- |
+| HTML (gzip) | 3.6 KB | 7.9 KB | 4.1 KB (with the worker drawing) |
+| CSS (minified, gzip) | 18 KB | 18 KB | 18 KB |
+| htmx (gzip) | 16.6 KB | 16.6 KB | 16.6 KB |
+| `logo.svg` | about 2 KB | about 2 KB | about 2 KB |
+| `hero.webp` | 108 KB | — | — |
+| **Total** | **about 148 KB** | **about 45 KB** and the job photos | **about 41 KB** |
+
+The only image on every page is the logo (5 KB before compression); the hero loads on
+the landing page only; the icons are inline SVG in the HTML, not files; job photos
+are made smaller on upload (#64). No budget per page: nothing could break it today.
+Revisit when a page gets a second photo, or the CSS grows past 30 KB compressed.
+
+D30. **`README.md` gets a section "Images and icons" after "Stack": every image file, its
+    source and its licence** (Claude's default, accepted). The logo and its mark
+    (`static/img/logo.svg`, `templates/illustrations/logo-mark.svg`), the worker
+    (`templates/illustrations/worker.svg`) and the hero (`static/img/hero.webp`): my own
+    images generated with Google Gemini, traced with potrace or converted to WebP, made for
+    this project, no real person in them. Tabler Icons 3.58.0 (`templates/icons/`): MIT,
+    `templates/icons/LICENSE`. Leaflet 1.9.4 map markers (`static/leaflet/images/`):
+    BSD-2-Clause, `static/leaflet/LICENSE`. The section states facts only (who made an
+    image, with what) and no legal claim about AI images; the repo has no `LICENSE`, so it
+    grants no reuse. daisyUI and htmx are not images and stay in "Stack". The row about
+    the "No photo" placeholder (now the logo's mark, D20) in `docs/mockups/README.md` is not
+    edited here: that file changes in Docs sync, so it goes to #100 as a comment.
+    Revisit when an image from someone else is added.
+
+## Tests (iteration 4)
+
+- Unit (D29): every file in `static/img/` is at most 200 KB.
+- No test for the README section (D30): it is text; I read it in the PR.
