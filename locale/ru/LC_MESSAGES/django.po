@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 16:04+0100\n"
+"POT-Creation-Date: 2026-12-14 18:03+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1051,6 +1051,26 @@ msgstr "отзывы"
 msgid "Review published."
 msgstr "Отзыв опубликован."
 
+#: templates/404.html
+msgid "Page not found"
+msgstr "Страница не найдена"
+
+#: templates/404.html
+msgid "This page does not exist or has been removed. The link may be old."
+msgstr "Такой страницы нет, или она была удалена. Возможно, ссылка устарела."
+
+#: templates/404.html templates/500.html
+msgid "Back to the job list"
+msgstr "Назад к списку вакансий"
+
+#: templates/500.html
+msgid "Something went wrong"
+msgstr "Что-то пошло не так"
+
+#: templates/500.html
+msgid "An error happened on our side. Please try again in a few minutes."
+msgstr "На нашей стороне произошла ошибка. Пожалуйста, попробуйте ещё раз через несколько минут."
+
 #: templates/_appeal.html
 #, python-format
 msgid "You appealed on %(date)s."
@@ -2021,8 +2041,12 @@ msgid "Speak your language"
 msgstr "Говорите на своём языке"
 
 #: templates/jobs/landing.html
-msgid "Write in your language: BauHelfer translates the job and the chat for the other side. The original is always one tap away."
-msgstr "Пишите на своём языке: BauHelfer переводит вакансию и чат для другой стороны. Оригинал всегда в одно касание."
+msgid ""
+"Write in your language: BauHelfer translates the job and the chat for the "
+"other side. The original is always one tap away."
+msgstr ""
+"Пишите на своём языке: BauHelfer переводит вакансию и чат для другой "
+"стороны. Оригинал всегда в одно касание."
 
 #: templates/jobs/landing.html
 msgid "How it works"

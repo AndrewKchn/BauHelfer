@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# Django's own server_error view shows this page when a view fails and DEBUG is off (#132). #}
+{# It renders with an empty context on purpose (the database may be down): no request, no #}
+{# user, no CSRF token. So the header keeps only the logo: the menu would show "Log in" to #}
+{# a logged-in user, and the language form would fail without its token (error-pages.md D1). #}
+
+{% block title %}{% translate "Something went wrong" %} · BauHelfer{% endblock %}
+
+{% block language %}{% endblock %}
+{% block nav %}{% endblock %}
+
+{% block content %}
+  <div class="card bg-base-100 shadow-sm">
+    <div class="card-body">
+      <h1 class="card-title text-2xl">{% translate "Something went wrong" %}</h1>
+      <p>{% translate "An error happened on our side. Please try again in a few minutes." %}</p>
+      <a href="{% url 'home' %}" class="btn btn-primary mt-4 w-full">{% translate "Back to the job list" %}</a>
+    </div>
+  </div>
+{% endblock %}

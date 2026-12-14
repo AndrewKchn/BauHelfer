@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 16:04+0100\n"
+"POT-Creation-Date: 2026-12-14 18:03+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1052,6 +1052,26 @@ msgstr "recenzii"
 msgid "Review published."
 msgstr "Recenzie publicată."
 
+#: templates/404.html
+msgid "Page not found"
+msgstr "Pagina nu a fost găsită"
+
+#: templates/404.html
+msgid "This page does not exist or has been removed. The link may be old."
+msgstr "Această pagină nu există sau a fost eliminată. Este posibil ca linkul să fie vechi."
+
+#: templates/404.html templates/500.html
+msgid "Back to the job list"
+msgstr "Înapoi la lista de lucrări"
+
+#: templates/500.html
+msgid "Something went wrong"
+msgstr "Ceva nu a funcționat"
+
+#: templates/500.html
+msgid "An error happened on our side. Please try again in a few minutes."
+msgstr "A apărut o eroare la noi. Vă rugăm să încercați din nou peste câteva minute."
+
 #: templates/_appeal.html
 #, python-format
 msgid "You appealed on %(date)s."
@@ -2012,8 +2032,12 @@ msgid "Speak your language"
 msgstr "În limba dumneavoastră"
 
 #: templates/jobs/landing.html
-msgid "Write in your language: BauHelfer translates the job and the chat for the other side. The original is always one tap away."
-msgstr "Scrieți în limba dumneavoastră: BauHelfer traduce lucrarea și chatul pentru cealaltă parte. Originalul este mereu la o atingere distanță."
+msgid ""
+"Write in your language: BauHelfer translates the job and the chat for the "
+"other side. The original is always one tap away."
+msgstr ""
+"Scrieți în limba dumneavoastră: BauHelfer traduce lucrarea și chatul pentru "
+"cealaltă parte. Originalul este mereu la o atingere distanță."
 
 #: templates/jobs/landing.html
 msgid "How it works"

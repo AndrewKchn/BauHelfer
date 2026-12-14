@@ -26,7 +26,10 @@
       </a>
     </div>
     {# For guests and logged-in users alike, as on the mockup (#29, D7). #}
-    <div class="flex-none">{% include "_language_switcher.html" %}</div>
+    {# A block, so the 500 page can leave it out: it has no CSRF token for the form (#132, D1). #}
+    {% block language %}
+      <div class="flex-none">{% include "_language_switcher.html" %}</div>
+    {% endblock %}
     {# min-w-0 here, on the div and on the email: the email may shrink to the space that is left #}
     {# (cut with "…"), so the logo, the language and the menu button always fit (#29). #}
     <nav class="min-w-0" aria-label="{% translate 'Main navigation' %}">
