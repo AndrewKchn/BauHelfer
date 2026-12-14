@@ -218,7 +218,7 @@ def test_worker_filters_the_jobs_and_opens_one_on_a_phone(page):
     page.set_viewport_size(PHONE)
     main = page.get_by_role("main")
 
-    page.goto("/")
+    page.goto("/jobs/")  # the job list; since #84 a guest gets the landing page at /
     expect(main.get_by_text("3 open")).to_be_visible()
     assert_fits_the_screen(page)
 
@@ -266,6 +266,6 @@ def test_worker_filters_the_jobs_and_opens_one_on_a_phone(page):
     expect(main.get_by_text("You applied")).to_be_visible()
     assert_fits_the_screen(page)
 
-    page.goto("/?date=7&place=sendling")
+    page.goto("/jobs/?date=7&place=sendling")
     page.get_by_role("link", name="Reset filters").click()
     expect(main.get_by_text("3 open")).to_be_visible()

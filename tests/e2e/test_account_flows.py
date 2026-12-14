@@ -32,7 +32,8 @@ def sign_up(page, email):
     The live server runs in this process, so its emails land in Django's mail.outbox.
     """
     page.goto("/")
-    page.get_by_role("link", name="Register").click()
+    # The header's link: since #84 the landing page at / has a second "Register".
+    page.get_by_role("navigation").get_by_role("link", name="Register").click()
     page.get_by_label("Email").fill(email)
     page.get_by_label("Password", exact=True).fill(PASSWORD)
     page.get_by_label("Password confirmation").fill(PASSWORD)
