@@ -202,12 +202,12 @@ def test_jobs_that_are_over_go_last_in_their_tab(as_worker, ivan, employer):
         ("closed", TODAY + DAY, "badge-info"),
         ("rejected", TODAY + DAY, "badge-error"),
         ("cancelled", TODAY + DAY, "badge-secondary"),
-        ("pending", TODAY - DAY, "bg-base-300"),
+        ("pending", TODAY - DAY, "badge-secondary"),
     ],
     ids=["accepted", "pending", "closed", "rejected", "cancelled", "past"],
 )
 def test_each_tab_knows_its_colour(as_worker, ivan, employer, status, date, colour):
-    """A tab is filled with the colour of its status badge; "Past" is grey (D20).
+    """A tab is filled with the colour of its status badge; "Past" is grey (D20, #84 D11).
 
     1. Save an application of Ivan for this tab
     2. Open "My applications"

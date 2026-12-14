@@ -6,6 +6,8 @@
 {% block content %}
   <div class="card mx-auto max-w-md bg-base-100 shadow-sm">
     <div class="card-body">
+      {# The worker from the logo family, above the form (#84, branding.md D14). #}
+      {% include "illustrations/worker.svg" with class="mx-auto mb-2 w-48" %}
       <h1 class="card-title text-2xl">{% translate "Log in" %}</h1>
       <form method="post" novalidate>
         {% csrf_token %}

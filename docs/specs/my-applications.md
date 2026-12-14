@@ -223,6 +223,8 @@ D20. **Colours** (Claude's default, accepted): the tabs of "My applications" in 
      `badge-ghost` has the card's own background, so the badge and the active tab looked like
      plain text. **Revisit when** the buttons get the colours of their statuses (my idea,
      posted to #96): the colours of all statuses are decided there together.
+     **Changed by #84** (`branding.md` D11): "Withdrawn" and "Past" are `badge-secondary`,
+     the grey of everything finished; only the five status colours, a test checks it.
 D21. **Jobs that are over go to the end of their tab** (Claude's default, accepted after
      seeing the page): soonest first put yesterday's accepted job above tomorrow's, the one
      the worker opens the page for. The same on "My jobs" for the filled jobs (iteration 3).

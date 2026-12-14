@@ -7,6 +7,9 @@
   <title>{% block title %}BauHelfer{% endblock %}</title>
   {# Both files come from our own server, not a CDN: no visitor IPs go to third parties (GDPR). #}
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {# The helmet logo in the browser tab; with this link no browser asks for /favicon.ico #}
+  {# (#84, branding.md D10). SVG only: Safari before 26 shows none until #183's PNGs. #}
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/logo.svg' %}">
   <script src="{% static 'js/htmx.min.js' %}" defer></script>
   {# A page's own files, e.g. the map's Leaflet (#42): only on the page that needs them. #}
   {% block head %}{% endblock %}
@@ -14,7 +17,12 @@
 <body class="flex min-h-screen flex-col bg-base-200">
   <header class="navbar bg-base-100 shadow-sm">
     <div class="flex-1">
-      <a href="{% url 'home' %}" class="btn btn-ghost px-2 text-xl sm:px-4">BauHelfer</a>
+      {# The logo and the word, one link (#84, D9). alt="": the word already names the link. #}
+      <a href="{% url 'home' %}" class="btn btn-ghost gap-2 px-2 text-xl sm:px-4">
+        <img src="{% static 'img/logo.svg' %}" alt="" class="size-7">
+        {# The word in two theme colours, "Helfer" in the accent like the helmet (D13); one word for screen readers. #}
+        <span>Bau<span class="text-accent">Helfer</span></span>
+      </a>
     </div>
     {# For guests and logged-in users alike, as on the mockup (#29, D7). #}
     <div class="flex-none">{% include "_language_switcher.html" %}</div>

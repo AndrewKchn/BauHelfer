@@ -85,7 +85,11 @@
         points.push(place.at);
       }
       if (data.you) {
-        L.circleMarker(data.you, { radius: 8, weight: 3, color: "#fff", fillColor: "#2563eb", fillOpacity: 1 })
+        // "You are here" in theme colours, read from the page, so it follows the dark
+        // theme too (#84, branding.md D11: no colours outside the theme).
+        const theme = getComputedStyle(document.documentElement);
+        const colour = (name) => theme.getPropertyValue(`--color-${name}`).trim();
+        L.circleMarker(data.you, { radius: 8, weight: 3, color: colour("base-100"), fillColor: colour("info"), fillOpacity: 1 })
           .bindTooltip(data.you_label)
           .addTo(map);
         points.push(data.you);
