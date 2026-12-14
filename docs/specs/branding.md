@@ -103,6 +103,8 @@ D8. **The logo is the A2 helmet of #96: an orange helmet on a navy rounded squar
     The square brings its own background, so the same file is readable on a light and a
     dark page (drawn in #96 for both). Revisit when the logo needs a version without the
     square.
+    **Changed by D12**: the mark is now the hard hat with crossed sledgehammers; the rest of D8
+    (one file, navy square, favicon and header) stays.
 D9. **Header: the logo (28 px) and then the word "BauHelfer", together one link to the
     home page** (Claude's default, accepted). The logo's `alt` is empty, as the word next to it
     already names the link; screen readers read "BauHelfer" once. Revisit when the header
@@ -111,11 +113,35 @@ D10. **Favicon as SVG only** (Claude's default, accepted): `<link rel="icon" typ
     in `base.html`. A browser that has this link no longer asks for `/favicon.ico`, so the
     404 in the log is gone. Safari before 26 shows no SVG favicon; the PNG icons of #183
     would cover it. Revisit when the PWA step of #183 is built.
+D12. **The mark is a hard hat with two crossed sledgehammers on the navy rounded square,
+    traced from an image I generated with Gemini** (mine, 2026-12-14). A2 was only a
+    helmet, and many sites use one; the hammers make it ours. I generated three images in
+    Gemini (a worker with a shovel, a helmet with hammers on white, the same on navy) and
+    chose the third: it reads best at 16 and 28 px and needs no background change between
+    themes. potrace turns it into SVG paths (5 KB instead of a 337 KB JPEG), in the theme's
+    navy, orange and white. I tried Gemini's own palette (navy #172B44, amber #F5A623, grey
+    background #F4F6F8) on the whole site locally and went back to ours. The JPEGs are not
+    in the repo. Revisit when the mark has to
+    work in one colour (print, a stamp).
+D13. **The word in the header in two theme colours: "Bau" in the text colour, "Helfer" in
+    the accent** (mine, 2026-12-14), as in the Gemini images but with our colours, so no
+    new colour (D11). One word for screen readers (`Bau<span>Helfer</span>`, no space).
+    The light theme's orange on cream is below 4.5:1, which WCAG allows for a logotype.
+    Revisit when the word is shown anywhere but next to the logo.
+D14. **The login page shows the worker with a shovel above the form** (mine, 2026-12-14):
+    the first Gemini image, traced, without its text and Russian tagline, as an inline SVG
+    `templates/illustrations/worker.svg`. It is coloured by theme classes only (the text
+    colour and the accent), so it follows the theme; the white parts are transparent, so in
+    the dark theme it reads as a light outline. Decorative: `aria-hidden`, no translation.
+    Revisit when the landing page of iteration 3 needs an image too.
 
 ## Tests (iteration 1)
 
 - Integration: every page links the favicon `logo.svg`, and the static file exists.
 - Integration: the header has the logo image with an empty `alt`, inside the home link.
+- Integration (D13): in the header, "Helfer" is inside `text-accent`, "Bau" is not.
+- Integration (D14): the login page has an inline SVG before the heading, `aria-hidden`,
+  theme classes only (no hex).
 - Unit: `logo.svg` is a valid SVG with a `viewBox` (it scales to any size).
 - Unit (D11): no `#hex` or Tailwind palette colour in `templates/` and our JavaScript;
   `tab_groups` uses only `badge-success`, `badge-warning`, `badge-error`, `badge-info`,
