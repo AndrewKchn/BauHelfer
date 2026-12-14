@@ -172,10 +172,18 @@ D17. **Where icons go in this iteration** (Claude's default, accepted, from D5):
     colour (`currentColor`), 16 px in small buttons and 20 px on the card. The landing page
     icons come with the landing page (iteration 3). The cards of "My jobs" and "My
     applications" keep text only. Revisit when one of them looks bare next to the job list.
+    **Changed by D19**: every item of the menu gets an icon, not only "Chats".
 D18. **Tabler Icons 3.58.0, from its npm package, checked against the package's sha512**
     (Claude's default, accepted, as Leaflet in #42): only the 15 icons we use and Tabler's `LICENSE`
     go to `templates/icons/`, listed in `CLAUDE.md` as downloaded files never edited by
     hand. Revisit when Tabler is updated: the same download over the old files.
+D19. **Every item of the menu starts with an icon** (mine, 2026-12-14; option A, after the
+    screenshot of D17 where "Chats" alone had one and the rows looked uneven): "My
+    profile" `user`, "My applications" `clipboard-list`, "My company" `building`, "Post a
+    job" `square-plus`, "My jobs" `briefcase`, "Chats" `message-circle`, "Log out"
+    `logout`; 21 icons in all. A worker who reads little German finds an item by its
+    icon (the Goal). Rejected: B, no icon in the menu at all (one line less, but against
+    D5). Revisit when the menu gets an item no icon fits.
 
 ## Tests (iteration 2)
 
