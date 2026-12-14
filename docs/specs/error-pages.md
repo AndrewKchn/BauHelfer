@@ -1,6 +1,7 @@
-# Spec: own 404 and 500 pages (#132)
+# Spec: own error pages: 404, 500, 403, 400 (#132)
 
-Status: **agreed**. I decided the question on 2026-12-14, before any tests.
+Status: **agreed**. I decided the questions on 2026-12-14, before any tests. Iteration 1:
+404 and 500 (R1–R6, D1); iteration 2: 403, the CSRF failure page and 400 (R7–R10, D2).
 
 ## Goal
 
@@ -26,9 +27,36 @@ R4. Django's own handlers are used; no `handler404` / `handler500` in `config/ur
 R5. Every UI string is wrapped in `{% translate %}` and translated into all 7 languages.
 R6. Each page sets its `{% block title %}`.
 
+### Iteration 2: 403, CSRF failure and 400 pages (D2)
+
+R7. `templates/403.html` extends `base.html`: a heading, one line that the page is meant for
+    the other kind of account (worker or employer), the link to the job list. Django's
+    `permission_denied` shows it, e.g. when `RoleRequiredMixin` refuses a worker an
+    employer's page. It renders with the request, so the header is the usual one.
+R8. `templates/403_csrf.html` extends `base.html`: a heading, one line that the form is out
+    of date and should be opened and sent again, the link to the job list. Django's
+    `csrf_failure` shows it instead of its technical English page; in our Django 5.2 it
+    renders with the request too, so the header is the usual one.
+R9. `templates/400.html` extends `base.html`: a heading, one line that the request could
+    not be read and the page should be opened again, the link to the job list. Django's
+    `bad_request` shows it for a `SuspiciousOperation` (e.g. a foreign `Host`, more than
+    1000 form fields); in our Django 5.2 it renders with the request, so the header is the
+    usual one.
+R10. R5 and R6 hold for all three pages. With them every exception Django turns into an
+     error answer (`Http404`, `PermissionDenied`, `SuspiciousOperation`, any other) shows
+     our page.
+
 ## Out of scope
 
-- 403 and 400 pages: Django's defaults stay (rare: a CSRF failure, a bad request).
+- 403 and 400 were out of scope here first; changed by D2.
+- 405 for a GET on a POST-only URL (`/jobs/<id>/apply/` after a form error, then the
+  phone reloads the tab): Django answers with an empty page and has no template for it;
+  fixing it needs code in each view. An idea for the Docs sync — M8 issue.
+- An error answer to an HTMX request (chat, translation button, place search): HTMX does
+  not swap it in, so nothing changes on the screen and our page is not shown. An idea for
+  the Docs sync — M8 issue.
+- 502 / 503 / 504 from Render (waking up, a deploy, gunicorn's 30 s timeout): the request
+  does not reach Django, or Django does not answer in time; Render shows its own page.
 - Reporting errors anywhere but Render's log (#124 already logs the traceback).
 
 ## Acceptance criteria (→ tests)
@@ -41,6 +69,14 @@ AC4. The 500 page has no menu, no "Log in" / "Register" and no language switcher
 AC5. Both templates start with `extends "base.html"` (the existing check of every page,
      `tests/integration/project/test_base_layout.py`).
 AC6. The 404 page is shown in the visitor's language (German as an example).
+AC7. A logged-in worker who opens an employer's page (My jobs) gets 403 with our page: its
+     heading, a link to the job list and the usual header (the menu is there).
+AC8. A form sent without a valid CSRF token (the login form, with CSRF checks on in the test
+     client) answers 403 with our CSRF page: its heading and a link to the job list.
+AC9. A request with a foreign `Host` header answers 400 with our page: its heading and a
+     link to the job list.
+AC10. The three new templates start with `extends "base.html"` (the existing check, as
+      AC5).
 
 ## Limitations
 
@@ -61,3 +97,12 @@ D1. **The 500 page hides the menu and the language switcher and keeps the logo (
     `handler500` with the request (a full header, but it reads the user from the database,
     so when the database is down the error page fails too). Revisit when the 500 page
     needs something from the request.
+D2. **Own 403, CSRF failure and 400 pages too (C + 400), added during the ticket.** A
+    worker who opens an employer's link gets Django's bare "403 Forbidden", and an outdated
+    form gets Django's technical English CSRF page: the scariest error page for a worker
+    on a phone. 400 costs the same (one template, rendered with the request) and closes
+    the set: all four error handlers Django has show our pages. Rejected: A, leave
+    Django's pages (no header, no way back); B, `403.html` only (the CSRF page stays
+    technical). 405 and errors in HTMX requests stay out: they need code, not templates
+    (Out of scope). Revisit when a 403 can have another cause than the role or the CSRF
+    token, and the text no longer fits.
