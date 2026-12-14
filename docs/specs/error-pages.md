@@ -1,7 +1,7 @@
 # Spec: own error pages: 404, 500, 403, 400 (#132)
 
 Status: **agreed**. I decided the questions on 2026-12-14, before any tests. Iteration 1:
-404 and 500 (R1–R6, D1); iteration 2: 403, the CSRF failure page and 400 (R7–R10, D2).
+404 and 500 (R1–R6, D1); iteration 2: 403, the CSRF failure page and 400 (R7–R11, D2, D3).
 
 ## Goal
 
@@ -38,13 +38,17 @@ R8. `templates/403_csrf.html` extends `base.html`: a heading, one line that the 
     `csrf_failure` shows it instead of its technical English page; in our Django 5.2 it
     renders with the request too, so the header is the usual one.
 R9. `templates/400.html` extends `base.html`: a heading, one line that the request could
-    not be read and the page should be opened again, the link to the job list. Django's
+    not be processed, e.g. because it had too many files, and the page should be opened
+    again (D3), the link to the job list. Django's
     `bad_request` shows it for a `SuspiciousOperation` (e.g. a foreign `Host`, more than
     1000 form fields); in our Django 5.2 it renders with the request, so the header is the
     usual one.
 R10. R5 and R6 hold for all three pages. With them every exception Django turns into an
      error answer (`Http404`, `PermissionDenied`, `SuspiciousOperation`, any other) shows
      our page.
+R11. Our context processors (`unread_messages`, `open_appeals`) work for a request without
+     `request.user`: they return 0, as Django's own `auth` processor gives an anonymous
+     user (D3).
 
 ## Out of scope
 
@@ -77,6 +81,7 @@ AC9. A request with a foreign `Host` header answers 400 with our page: its headi
      link to the job list.
 AC10. The three new templates start with `extends "base.html"` (the existing check, as
       AC5).
+AC11. Unit: `unread_messages` and `open_appeals` return 0 for a request without `user`.
 
 ## Limitations
 
@@ -106,3 +111,14 @@ D2. **Own 403, CSRF failure and 400 pages too (C + 400), added during the ticket
     technical). 405 and errors in HTMX requests stay out: they need code, not templates
     (Out of scope). Revisit when a 403 can have another cause than the role or the CSRF
     token, and the text no longer fits.
+D3. **The context processors check for `request.user` (A), found by the 400 test.** A
+    foreign `Host` stops the request in `CommonMiddleware`, before
+    `AuthenticationMiddleware` sets `request.user`; `bad_request` still renders `400.html`
+    with the request, so both our processors raised `AttributeError` and the 400 page
+    became a 500 with a traceback in the log for every such bot request. Django's own
+    `auth` processor already checks with `hasattr`. The one case an ordinary user can hit
+    is more than 100 files in one form (`TooManyFilesSent`, e.g. photos picked from the
+    gallery), so the 400 text names that instead of "your browser sent a request we could
+    not read". Rejected: B, empty header blocks as on the 500 page (the processors run
+    anyway); C, no 400 page (Django's bare text, the bug stays asleep). Revisit when a new
+    context processor is added: it needs the same check.
