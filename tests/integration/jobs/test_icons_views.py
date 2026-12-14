@@ -1,4 +1,4 @@
-"""Integration tests: the Tabler icons on the pages (#84, docs/specs/branding.md D17).
+"""Integration tests: the Tabler icons on the pages (#84, docs/specs/branding.md D17, D21).
 
 The icon tag marks each icon with Tabler's class icon-tabler-<name>, so a test finds it in
 the HTML. Every icon stands left of its text and is hidden from screen readers (D15).
@@ -108,3 +108,30 @@ def test_every_menu_item_starts_with_an_icon(make_user, icons):
     items = re.findall(r"<li>.*?</li>", menu, re.DOTALL)
     found = [re.findall(r"icon-tabler-([a-z0-9-]+)", item) for item in items]
     assert found == [[name] for name in icons]
+
+
+@pytest.mark.parametrize(
+    ("who", "page"),
+    [("guest", "home"), ("guest", "job_detail"), ("employer", "my_jobs")],
+)
+def test_district_starts_with_the_pin_icon(who, page):
+    """The district starts with the map-pin icon on every page that shows it (D21).
+
+    1. An employer posts a job in Sendling
+    2. Open the job list, the job page (as a guest) or "My jobs" (as the employer)
+    3. Expect: the map-pin icon, hidden from screen readers, right before "Sendling";
+       the icon's own </svg> closes it, so the "Near me" pin cannot stand in for it
+    """
+    employer = make_employer("anna@example.com")
+    job = make_job(employer, place="sendling")
+    args = (job.pk,) if page == "job_detail" else ()
+
+    html = Visitor(employer if who == "employer" else None).get(page, *args).text
+
+    pin_and_district = re.search(
+        r"<svg\b[^>]*icon-tabler-map-pin[^>]*>(?:(?!</svg>).)*</svg>\s*(?:<span[^>]*>)?Sendling",
+        html,
+        re.DOTALL,
+    )
+    assert pin_and_district, "no pin icon right before the district"
+    assert 'aria-hidden="true"' in pin_and_district.group()
