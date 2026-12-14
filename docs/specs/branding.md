@@ -6,7 +6,7 @@ on 2026-12-14. **Iteration 3 agreed** on 2026-12-14: D22 and D24 mine, D23 Claud
 that I accepted, D25 and D26 Claude's defaults, accepted. After the first screenshots
 on 2026-12-14: D27 and D28 mine. **Iteration 4 agreed** on 2026-12-14: D29 and D30
 Claude's defaults, accepted; D31 mine.
-**#193 agreed** on 2026-12-14: D32–D34 mine, the sizes of D34 Claude's default, accepted.
+**#193 agreed** on 2026-12-14: D32–D35 mine, the sizes of D34 Claude's default, accepted.
 
 ## Goal
 
@@ -140,6 +140,7 @@ D13. **The word in the header in two theme colours: "Bau" in the text colour, "H
     new colour (D11). One word for screen readers (`Bau<span>Helfer</span>`, no space).
     The light theme's orange on cream is below 4.5:1, which WCAG allows for a logotype.
     Revisit when the word is shown anywhere but next to the logo.
+    **Changed by D35**: "Bau" above "Helfer", in two lines; the colours stay.
 D14. **The login page shows the worker with a shovel above the form** (mine, 2026-12-14):
     the first Gemini image, traced, without its text and Russian tagline, as an inline SVG
     `templates/illustrations/worker.svg`. It is coloured by theme classes only (the text
@@ -400,6 +401,22 @@ D34. **The header's home button is bigger: `btn-lg` with a 40 px logo on a phone
     is cut shorter instead (`andrii…` instead of `andrii@e…`, mine, 2026-12-14): who is
     logged in is in the menu too. Rejected: a 36 px logo on a phone to keep more of the
     email. Revisit when the header gets one more item at 360 px.
+    **Changed by D35**: the word is in two lines, 18 px on a phone and 24 px from 640 px;
+    with it the German guest header fits 360 px, and the email is cut less.
+D35. **The word is in two lines, "Bau" above "Helfer", on every width, without a hyphen**
+    (mine, 2026-12-14): 18 px each on a phone (`text-lg`, `leading-none`), 24 px from
+    640 px, so on a laptop the two lines are as high as the 48 px logo. With the 40 px logo
+    of D34 and the word in one line, the German guest header ("Anmelden", "Registrieren")
+    was 12 px wider than 360 px in the E2E test, which keeps 15 px for the scroll bar.
+    The two lines need less width and leave room for the other languages. No hyphen: the
+    two lines are the logo's shape, not a word broken at the line's end; I compared both
+    on screenshots. A screen reader may read "Bau" and "Helfer" with a pause (two blocks);
+    the name stays readable. Rejected: the logo back at 28 px on a phone (too small); only
+    the logo on a phone, the word for screen readers only (the name is not seen); "BH" on a
+    phone (in German the short form of "Büstenhalter"); "Anmelden" as an icon only (changes
+    D27, worse for a worker who reads little German); smaller guest buttons (harder to tap);
+    letting the E2E test take a phone's overlay scroll bar (`is_mobile`: only 3 px left).
+    Revisit when the header gets one more item at 360 px.
 
 ## Tests (#193)
 
@@ -407,5 +424,6 @@ D34. **The header's home button is bigger: `btn-lg` with a 40 px logo on a phone
   hat, no sledgehammers.
 - Unit (D33): the placeholder's path has one outer contour too, and is still the logo's
   path (the test of D20).
-- No test for the sizes of D34: they are looks; I check them on the 360 px screenshot and
-  on a laptop.
+- No test for the sizes of D34 and D35: they are looks; I check them on the 360 px
+  screenshot and on a laptop. The E2E test "every page fits a phone in German" (#40)
+  already fails when the header is too wide at 360 px.
