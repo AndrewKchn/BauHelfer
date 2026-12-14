@@ -10,8 +10,10 @@ from .models import Appeal
 def open_appeals(request):
     """`open_appeals`: the appeals without a decision for staff, 0 for anyone else.
 
-    Anyone who is not staff gets 0 without asking the database.
+    Anyone who is not staff gets 0 without asking the database, and so does a request
+    without `user` (a foreign Host stops it before the login middleware; #132, D3).
     """
-    if request.user.is_staff:
+    user = getattr(request, "user", None)
+    if user is not None and user.is_staff:
         return {"open_appeals": Appeal.objects.filter(decision="").count()}
     return {"open_appeals": 0}
