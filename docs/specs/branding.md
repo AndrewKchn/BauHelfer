@@ -5,7 +5,7 @@ Status: **agreed for iteration 1**, before any tests; **iteration 2 agreed** (D1
 on 2026-12-14. **Iteration 3 agreed** on 2026-12-14: D22 and D24 mine, D23 Claude's draft
 that I accepted, D25 and D26 Claude's defaults, accepted. After the first screenshots
 on 2026-12-14: D27 and D28 mine. **Iteration 4 agreed** on 2026-12-14: D29 and D30
-Claude's defaults, accepted.
+Claude's defaults, accepted; D31 mine.
 
 ## Goal
 
@@ -354,6 +354,14 @@ D30. **`README.md` gets a section "Images and icons" after "Stack": every image 
     the "No photo" placeholder (now the logo's mark, D20) in `docs/mockups/README.md` is not
     edited here: that file changes in Docs sync, so it goes to #100 as a comment.
     Revisit when an image from someone else is added.
+    **Changed by D31**: two lines instead of a table.
+D31. **The README section is two lines, not a table of files** (mine, 2026-12-14; option
+    A, after I saw the table in `README.md`: too long next to its other sections). Who
+    made our images, and the two licences of others (Tabler MIT, Leaflet BSD-2-Clause),
+    each `LICENSE` next to its files; the file paths stay in D30. Rejected: B, a separate
+    `docs/CREDITS.md` with a link from the README (one more document to keep up, and the
+    "Done when…" item names `README.md`); C, the table of D30. Revisit when an image from
+    someone else is added.
 
 ## Tests (iteration 4)
 
