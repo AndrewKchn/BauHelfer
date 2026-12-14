@@ -279,8 +279,10 @@ AC17. The job list loads `leaflet.js` and `leaflet.css` and has the map box with
 AC18. With 21 open jobs, page 2 of the list has in its map data only the job of page 2.
 AC19. The map box on the list is hidden below 1366 px and the tabs are hidden from 1366 px
       (their classes); `/jobs/map/` still passes AC10–AC15.
+AC20. The landing page, the job list and the map page have the header's paddings of D26, only
+      from 1366 px (their classes).
 
-No tile on a phone (R22) and the layout (R19) are checked by hand on screenshots at 360 and
+No tile on a phone (R22) and the layout (R19, R24) are checked by hand on screenshots at 360 and
 1440 px.
 
 ## Decisions
