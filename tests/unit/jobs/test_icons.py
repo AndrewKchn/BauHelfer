@@ -62,7 +62,7 @@ def test_icon_tag_hides_the_icon_and_sizes_it_by_class():
     assert html.count("<svg") == 1
     assert 'aria-hidden="true"' in svg
     assert re.search(r'class="[^"]*\bsize-4\b', svg)
-    assert not re.search(r"\b(?:width|height)=", svg)
+    assert not re.search(r"(?<![\w-])(?:width|height)=", svg)  # stroke-width stays
     assert 'stroke="currentColor"' in svg
     assert "icon-tabler-map-pin" in html
 

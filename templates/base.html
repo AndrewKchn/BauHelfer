@@ -1,4 +1,4 @@
-{% load i18n static %}<!doctype html>
+{% load i18n static icons %}<!doctype html>
 {% get_current_language as LANGUAGE_CODE %}
 <html lang="{{ LANGUAGE_CODE }}">
 <head>
@@ -43,7 +43,8 @@
             {# One menu button on every screen width, so the header fits in 360px and looks the same everywhere. #}
             <details class="dropdown dropdown-end">
               <summary class="btn btn-ghost btn-sm" aria-label="{% translate 'Menu' %}">
-                <span aria-hidden="true" class="text-xl">☰</span>
+                {# Tabler icon instead of "☰", which looks different on every phone (#84, D17). #}
+                {% icon "menu-2" class="size-5" %}
                 {# Unread chat messages, from chat.context_processors (#35, chat.md R23). #}
                 {% if unread_messages %}
                   {% include "chat/_unread_badge.html" with count=unread_messages %}
@@ -51,14 +52,15 @@
               </summary>
               <ul class="menu dropdown-content z-10 mt-2 w-48 rounded-box bg-base-100 p-2 shadow">
                 {# Only pages that exist; #16, #18, #20 and #26 add their own links (spec decision D4). #}
+                {# Every item starts with an icon, daisyUI's menu puts the gap (#84, branding.md D19). #}
                 {% if user.role == "worker" %}
-                  <li><a href="{% url 'worker_profile' %}">{% translate "My profile" %}</a></li>
-                  <li><a href="{% url 'my_applications' %}">{% translate "My applications" %}</a></li>
+                  <li><a href="{% url 'worker_profile' %}">{% icon "user" class="size-4" %}{% translate "My profile" %}</a></li>
+                  <li><a href="{% url 'my_applications' %}">{% icon "clipboard-list" class="size-4" %}{% translate "My applications" %}</a></li>
                   {% include "chat/_chats_menu_item.html" %}
                 {% elif user.role == "employer" %}
-                  <li><a href="{% url 'employer_profile' %}">{% translate "My company" %}</a></li>
-                  <li><a href="{% url 'job_create' %}">{% translate "Post a job" %}</a></li>
-                  <li><a href="{% url 'my_jobs' %}">{% translate "My jobs" %}</a></li>
+                  <li><a href="{% url 'employer_profile' %}">{% icon "building" class="size-4" %}{% translate "My company" %}</a></li>
+                  <li><a href="{% url 'job_create' %}">{% icon "square-plus" class="size-4" %}{% translate "Post a job" %}</a></li>
+                  <li><a href="{% url 'my_jobs' %}">{% icon "briefcase" class="size-4" %}{% translate "My jobs" %}</a></li>
                   {% include "chat/_chats_menu_item.html" %}
                 {% endif %}
                 <li>
@@ -67,7 +69,7 @@
                   {# button, so the whole row is clickable, not only the text. #}
                   <form method="post" action="{% url 'logout' %}" class="block p-0">
                     {% csrf_token %}
-                    <button type="submit" class="w-full cursor-pointer px-3 py-1.5 text-start">{% translate "Log out" %}</button>
+                    <button type="submit" class="flex w-full cursor-pointer items-center gap-2 px-3 py-1.5 text-start">{% icon "logout" class="size-4" %}{% translate "Log out" %}</button>
                   </form>
                 </li>
               </ul>
@@ -75,8 +77,8 @@
           </div>
         {% else %}
           <div class="flex items-center gap-1 sm:gap-2">
-            <a href="{% url 'login' %}" class="btn btn-ghost btn-sm px-2 sm:px-3">{% translate "Log in" %}</a>
-            <a href="{% url 'register' %}" class="btn btn-primary btn-sm px-2 sm:px-3">{% translate "Register" %}</a>
+            <a href="{% url 'login' %}" class="btn btn-ghost btn-sm gap-1 px-2 sm:px-3">{% icon "login" class="size-4" %}{% translate "Log in" %}</a>
+            <a href="{% url 'register' %}" class="btn btn-primary btn-sm gap-1 px-2 sm:px-3">{% icon "user-plus" class="size-4" %}{% translate "Register" %}</a>
           </div>
         {% endif %}
       {% endblock %}

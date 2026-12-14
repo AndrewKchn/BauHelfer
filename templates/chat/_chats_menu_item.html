@@ -1,8 +1,9 @@
-{% load i18n %}
+{% load i18n icons %}
 {# "Chats" in the menu, for workers and employers, with the unread count (#35, chat.md R23, D16). #}
 <li>
   <a href="{% url 'chat_list' %}" class="flex items-center justify-between">
-    {% translate "Chats" %}
+    {# The icon and the word stay together on the left, the badge goes right (#84, D17). #}
+    <span class="flex items-center gap-2">{% icon "message-circle" class="size-4" %}{% translate "Chats" %}</span>
     {% if unread_messages %}
       {% include "chat/_unread_badge.html" with count=unread_messages %}
     {% endif %}
