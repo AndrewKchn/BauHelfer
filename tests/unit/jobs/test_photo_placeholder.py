@@ -1,7 +1,7 @@
 """Unit tests: the "No photo" placeholder shows the logo's mark (#84).
 
-docs/specs/branding.md D20: the hard hat with crossed sledgehammers of `logo.svg`, in one
-theme colour, replaces the hard hat drawn in #64. Rendered from the template, no server.
+docs/specs/branding.md D20: the mark of `logo.svg` (the hard hat alone since #193, D33), in
+one theme colour, replaces the hard hat drawn in #64. Rendered from the template, no server.
 """
 
 import re
@@ -35,3 +35,18 @@ def test_placeholder_shows_the_logo_mark_in_the_text_colour():
     assert mark in svg.group(0)
     assert "No photo" in html
     assert "M4 15a8 8 0 0 1 16 0" not in html
+
+
+@pytest.mark.story(193)
+def test_placeholder_mark_is_the_hard_hat_alone():
+    """The placeholder's mark has no sledgehammers either (D33).
+
+    1. Render jobs/_photo_placeholder.html
+    2. Expect: one path in its svg, with one outer contour (one absolute "M")
+    """
+    html = render_to_string("jobs/_photo_placeholder.html")
+
+    outlines = re.findall(r'<path\b[^>]*\bd="([^"]+)"', html)
+
+    assert len(outlines) == 1, f"{len(outlines)} paths"
+    assert outlines[0].count("M") == 1

@@ -55,6 +55,21 @@ def test_logo_is_an_svg_that_scales():
     assert root.get("viewBox")
 
 
+@pytest.mark.story(193)
+def test_logo_mark_is_the_hard_hat_alone():
+    """The logo's mark is one shape, the hard hat, without the sledgehammers (D32).
+
+    1. Read static/img/logo.svg as XML and take its paths
+    2. Expect: one path with one outer contour (one absolute "M"; the brim's
+       opening inside it is a relative "m")
+    """
+    paths = ElementTree.parse(LOGO).getroot().iter(f"{SVG_NAMESPACE}path")
+    outlines = [path.get("d") for path in paths]
+
+    assert len(outlines) == 1, f"{len(outlines)} paths"
+    assert outlines[0].count("M") == 1
+
+
 def test_front_end_names_no_colour_outside_the_theme():
     """Templates and our JavaScript use theme colours only, so dark mode changes them.
 
