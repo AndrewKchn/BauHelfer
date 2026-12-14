@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 18:03+0100\n"
+"POT-Creation-Date: 2026-12-14 18:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1052,17 +1052,55 @@ msgstr "відгуки"
 msgid "Review published."
 msgstr "Відгук опубліковано."
 
+#: templates/400.html
+msgid "Bad request"
+msgstr "Некоректний запит"
+
+#: templates/400.html
+msgid ""
+"We could not process this request, for example because it had too many "
+"files. Please open the page again."
+msgstr ""
+"Ми не змогли обробити цей запит, наприклад, тому що в ньому було забагато "
+"файлів. Будь ласка, відкрийте сторінку знову."
+
+#: templates/400.html templates/403.html templates/403_csrf.html
+#: templates/404.html templates/500.html
+msgid "Back to the job list"
+msgstr "Назад до списку вакансій"
+
+#: templates/403.html
+msgid "No access"
+msgstr "Немає доступу"
+
+#: templates/403.html
+msgid ""
+"This page is for another type of account: workers and employers each have "
+"their own pages."
+msgstr ""
+"Ця сторінка для іншого типу акаунта: у робітників і роботодавців свої "
+"сторінки."
+
+#: templates/403_csrf.html
+msgid "The form is out of date"
+msgstr "Форма застаріла"
+
+#: templates/403_csrf.html
+msgid ""
+"Please open the page again and send the form once more. This happens after "
+"logging in or out in another tab."
+msgstr ""
+"Будь ласка, відкрийте сторінку знову й надішліть форму ще раз. Так буває, "
+"якщо ви увійшли або вийшли в іншій вкладці."
+
 #: templates/404.html
 msgid "Page not found"
 msgstr "Сторінку не знайдено"
 
 #: templates/404.html
 msgid "This page does not exist or has been removed. The link may be old."
-msgstr "Такої сторінки немає, або її було видалено. Можливо, посилання застаріло."
-
-#: templates/404.html templates/500.html
-msgid "Back to the job list"
-msgstr "Назад до списку вакансій"
+msgstr ""
+"Такої сторінки немає, або її було видалено. Можливо, посилання застаріло."
 
 #: templates/500.html
 msgid "Something went wrong"
@@ -1070,7 +1108,9 @@ msgstr "Щось пішло не так"
 
 #: templates/500.html
 msgid "An error happened on our side. Please try again in a few minutes."
-msgstr "На нашому боці сталася помилка. Будь ласка, спробуйте ще раз за кілька хвилин."
+msgstr ""
+"На нашому боці сталася помилка. Будь ласка, спробуйте ще раз за кілька "
+"хвилин."
 
 #: templates/_appeal.html
 #, python-format

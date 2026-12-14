@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 18:03+0100\n"
+"POT-Creation-Date: 2026-12-14 18:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1052,17 +1052,55 @@ msgstr "opinie"
 msgid "Review published."
 msgstr "Opinia opublikowana."
 
+#: templates/400.html
+msgid "Bad request"
+msgstr "Nieprawidłowe żądanie"
+
+#: templates/400.html
+msgid ""
+"We could not process this request, for example because it had too many "
+"files. Please open the page again."
+msgstr ""
+"Nie udało się przetworzyć tego żądania, na przykład z powodu zbyt wielu "
+"plików. Prosimy otworzyć stronę ponownie."
+
+#: templates/400.html templates/403.html templates/403_csrf.html
+#: templates/404.html templates/500.html
+msgid "Back to the job list"
+msgstr "Wróć do listy zleceń"
+
+#: templates/403.html
+msgid "No access"
+msgstr "Brak dostępu"
+
+#: templates/403.html
+msgid ""
+"This page is for another type of account: workers and employers each have "
+"their own pages."
+msgstr ""
+"Ta strona jest dla innego rodzaju konta: pracownicy i zleceniodawcy mają "
+"własne strony."
+
+#: templates/403_csrf.html
+msgid "The form is out of date"
+msgstr "Formularz jest nieaktualny"
+
+#: templates/403_csrf.html
+msgid ""
+"Please open the page again and send the form once more. This happens after "
+"logging in or out in another tab."
+msgstr ""
+"Prosimy otworzyć stronę ponownie i wysłać formularz jeszcze raz. Dzieje się "
+"tak po zalogowaniu lub wylogowaniu w innej karcie."
+
 #: templates/404.html
 msgid "Page not found"
 msgstr "Nie znaleziono strony"
 
 #: templates/404.html
 msgid "This page does not exist or has been removed. The link may be old."
-msgstr "Ta strona nie istnieje lub została usunięta. Link może być nieaktualny."
-
-#: templates/404.html templates/500.html
-msgid "Back to the job list"
-msgstr "Wróć do listy zleceń"
+msgstr ""
+"Ta strona nie istnieje lub została usunięta. Link może być nieaktualny."
 
 #: templates/500.html
 msgid "Something went wrong"
@@ -1070,7 +1108,8 @@ msgstr "Coś poszło nie tak"
 
 #: templates/500.html
 msgid "An error happened on our side. Please try again in a few minutes."
-msgstr "Wystąpił błąd po naszej stronie. Prosimy spróbować ponownie za kilka minut."
+msgstr ""
+"Wystąpił błąd po naszej stronie. Prosimy spróbować ponownie za kilka minut."
 
 #: templates/_appeal.html
 #, python-format

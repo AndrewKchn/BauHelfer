@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 18:03+0100\n"
+"POT-Creation-Date: 2026-12-14 18:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1044,6 +1044,47 @@ msgstr "değerlendirmeler"
 msgid "Review published."
 msgstr "Değerlendirme yayınlandı."
 
+#: templates/400.html
+msgid "Bad request"
+msgstr "Geçersiz istek"
+
+#: templates/400.html
+msgid ""
+"We could not process this request, for example because it had too many "
+"files. Please open the page again."
+msgstr ""
+"Bu isteği işleyemedik, örneğin çok fazla dosya içerdiği için. Lütfen sayfayı "
+"yeniden açın."
+
+#: templates/400.html templates/403.html templates/403_csrf.html
+#: templates/404.html templates/500.html
+msgid "Back to the job list"
+msgstr "İş listesine dön"
+
+#: templates/403.html
+msgid "No access"
+msgstr "Erişim yok"
+
+#: templates/403.html
+msgid ""
+"This page is for another type of account: workers and employers each have "
+"their own pages."
+msgstr ""
+"Bu sayfa başka bir hesap türü içindir: işçilerin ve işverenlerin kendi "
+"sayfaları vardır."
+
+#: templates/403_csrf.html
+msgid "The form is out of date"
+msgstr "Form güncel değil"
+
+#: templates/403_csrf.html
+msgid ""
+"Please open the page again and send the form once more. This happens after "
+"logging in or out in another tab."
+msgstr ""
+"Lütfen sayfayı yeniden açın ve formu bir kez daha gönderin. Bu, başka bir "
+"sekmede giriş veya çıkış yaptıktan sonra olur."
+
 #: templates/404.html
 msgid "Page not found"
 msgstr "Sayfa bulunamadı"
@@ -1052,17 +1093,14 @@ msgstr "Sayfa bulunamadı"
 msgid "This page does not exist or has been removed. The link may be old."
 msgstr "Bu sayfa yok veya kaldırıldı. Bağlantı eski olabilir."
 
-#: templates/404.html templates/500.html
-msgid "Back to the job list"
-msgstr "İş listesine dön"
-
 #: templates/500.html
 msgid "Something went wrong"
 msgstr "Bir şeyler ters gitti"
 
 #: templates/500.html
 msgid "An error happened on our side. Please try again in a few minutes."
-msgstr "Bizim tarafımızda bir hata oluştu. Lütfen birkaç dakika sonra tekrar deneyin."
+msgstr ""
+"Bizim tarafımızda bir hata oluştu. Lütfen birkaç dakika sonra tekrar deneyin."
 
 #: templates/_appeal.html
 #, python-format

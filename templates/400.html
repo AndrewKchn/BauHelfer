@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# Django's own bad_request view shows this page for a SuspiciousOperation, e.g. a foreign #}
+{# Host header or too many form fields (#132, error-pages.md R9). It renders with the request. #}
+
+{% block title %}{% translate "Bad request" %} · BauHelfer{% endblock %}
+
+{% block content %}
+  <div class="card bg-base-100 shadow-sm">
+    <div class="card-body">
+      <h1 class="card-title text-2xl">{% translate "Bad request" %}</h1>
+      <p>{% translate "We could not process this request, for example because it had too many files. Please open the page again." %}</p>
+      <a href="{% url 'home' %}" class="btn btn-primary mt-4 w-full">{% translate "Back to the job list" %}</a>
+    </div>
+  </div>
+{% endblock %}

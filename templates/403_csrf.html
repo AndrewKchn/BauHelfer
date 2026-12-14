@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# Django's csrf_failure view shows this page instead of its technical English one: a form #}
+{# sent with an old CSRF token, e.g. after logging in or out in another tab (#132, R8). #}
+{# It renders with the request, so the header (and a new token for its forms) is there. #}
+
+{% block title %}{% translate "The form is out of date" %} · BauHelfer{% endblock %}
+
+{% block content %}
+  <div class="card bg-base-100 shadow-sm">
+    <div class="card-body">
+      <h1 class="card-title text-2xl">{% translate "The form is out of date" %}</h1>
+      <p>{% translate "Please open the page again and send the form once more. This happens after logging in or out in another tab." %}</p>
+      <a href="{% url 'home' %}" class="btn btn-primary mt-4 w-full">{% translate "Back to the job list" %}</a>
+    </div>
+  </div>
+{% endblock %}

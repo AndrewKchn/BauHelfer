@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# Django's own permission_denied view shows this page, e.g. when RoleRequiredMixin refuses #}
+{# a worker an employer's page (#132, error-pages.md R7). It renders with the request. #}
+
+{% block title %}{% translate "No access" %} · BauHelfer{% endblock %}
+
+{% block content %}
+  <div class="card bg-base-100 shadow-sm">
+    <div class="card-body">
+      <h1 class="card-title text-2xl">{% translate "No access" %}</h1>
+      <p>{% translate "This page is for another type of account: workers and employers each have their own pages." %}</p>
+      <a href="{% url 'home' %}" class="btn btn-primary mt-4 w-full">{% translate "Back to the job list" %}</a>
+    </div>
+  </div>
+{% endblock %}

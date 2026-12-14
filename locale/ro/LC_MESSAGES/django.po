@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 18:03+0100\n"
+"POT-Creation-Date: 2026-12-14 18:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1052,17 +1052,56 @@ msgstr "recenzii"
 msgid "Review published."
 msgstr "Recenzie publicată."
 
+#: templates/400.html
+msgid "Bad request"
+msgstr "Cerere invalidă"
+
+#: templates/400.html
+msgid ""
+"We could not process this request, for example because it had too many "
+"files. Please open the page again."
+msgstr ""
+"Nu am putut procesa această cerere, de exemplu pentru că avea prea multe "
+"fișiere. Vă rugăm să deschideți pagina din nou."
+
+#: templates/400.html templates/403.html templates/403_csrf.html
+#: templates/404.html templates/500.html
+msgid "Back to the job list"
+msgstr "Înapoi la lista de lucrări"
+
+#: templates/403.html
+msgid "No access"
+msgstr "Acces interzis"
+
+#: templates/403.html
+msgid ""
+"This page is for another type of account: workers and employers each have "
+"their own pages."
+msgstr ""
+"Această pagină este pentru alt tip de cont: muncitorii și angajatorii au "
+"fiecare paginile lor."
+
+#: templates/403_csrf.html
+msgid "The form is out of date"
+msgstr "Formularul nu mai este valabil"
+
+#: templates/403_csrf.html
+msgid ""
+"Please open the page again and send the form once more. This happens after "
+"logging in or out in another tab."
+msgstr ""
+"Vă rugăm să deschideți pagina din nou și să trimiteți formularul încă o "
+"dată. Se întâmplă după conectarea sau deconectarea într-o altă filă."
+
 #: templates/404.html
 msgid "Page not found"
 msgstr "Pagina nu a fost găsită"
 
 #: templates/404.html
 msgid "This page does not exist or has been removed. The link may be old."
-msgstr "Această pagină nu există sau a fost eliminată. Este posibil ca linkul să fie vechi."
-
-#: templates/404.html templates/500.html
-msgid "Back to the job list"
-msgstr "Înapoi la lista de lucrări"
+msgstr ""
+"Această pagină nu există sau a fost eliminată. Este posibil ca linkul să fie "
+"vechi."
 
 #: templates/500.html
 msgid "Something went wrong"
@@ -1070,7 +1109,8 @@ msgstr "Ceva nu a funcționat"
 
 #: templates/500.html
 msgid "An error happened on our side. Please try again in a few minutes."
-msgstr "A apărut o eroare la noi. Vă rugăm să încercați din nou peste câteva minute."
+msgstr ""
+"A apărut o eroare la noi. Vă rugăm să încercați din nou peste câteva minute."
 
 #: templates/_appeal.html
 #, python-format

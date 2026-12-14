@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 18:03+0100\n"
+"POT-Creation-Date: 2026-12-14 18:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1051,6 +1051,47 @@ msgstr "отзывы"
 msgid "Review published."
 msgstr "Отзыв опубликован."
 
+#: templates/400.html
+msgid "Bad request"
+msgstr "Некорректный запрос"
+
+#: templates/400.html
+msgid ""
+"We could not process this request, for example because it had too many "
+"files. Please open the page again."
+msgstr ""
+"Мы не смогли обработать этот запрос, например, потому что в нём было слишком "
+"много файлов. Пожалуйста, откройте страницу заново."
+
+#: templates/400.html templates/403.html templates/403_csrf.html
+#: templates/404.html templates/500.html
+msgid "Back to the job list"
+msgstr "Назад к списку вакансий"
+
+#: templates/403.html
+msgid "No access"
+msgstr "Нет доступа"
+
+#: templates/403.html
+msgid ""
+"This page is for another type of account: workers and employers each have "
+"their own pages."
+msgstr ""
+"Эта страница для другого типа аккаунта: у рабочих и работодателей свои "
+"страницы."
+
+#: templates/403_csrf.html
+msgid "The form is out of date"
+msgstr "Форма устарела"
+
+#: templates/403_csrf.html
+msgid ""
+"Please open the page again and send the form once more. This happens after "
+"logging in or out in another tab."
+msgstr ""
+"Пожалуйста, откройте страницу заново и отправьте форму ещё раз. Так бывает, "
+"если вы вошли или вышли в другой вкладке."
+
 #: templates/404.html
 msgid "Page not found"
 msgstr "Страница не найдена"
@@ -1059,17 +1100,15 @@ msgstr "Страница не найдена"
 msgid "This page does not exist or has been removed. The link may be old."
 msgstr "Такой страницы нет, или она была удалена. Возможно, ссылка устарела."
 
-#: templates/404.html templates/500.html
-msgid "Back to the job list"
-msgstr "Назад к списку вакансий"
-
 #: templates/500.html
 msgid "Something went wrong"
 msgstr "Что-то пошло не так"
 
 #: templates/500.html
 msgid "An error happened on our side. Please try again in a few minutes."
-msgstr "На нашей стороне произошла ошибка. Пожалуйста, попробуйте ещё раз через несколько минут."
+msgstr ""
+"На нашей стороне произошла ошибка. Пожалуйста, попробуйте ещё раз через "
+"несколько минут."
 
 #: templates/_appeal.html
 #, python-format
