@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 18:42+0100\n"
+"POT-Creation-Date: 2026-12-14 23:07+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -637,7 +637,8 @@ msgstr "Mesafe"
 msgid "Only this place"
 msgstr "Yalnızca bu konum"
 
-#: apps/jobs/forms.py templates/jobs/_job_card.html templates/jobs/job_map.html
+#: apps/jobs/forms.py templates/jobs/_job_card.html
+#: templates/jobs/_job_map.html
 #, python-format
 msgid "%(km)s km"
 msgstr "%(km)s km"
@@ -1570,8 +1571,8 @@ msgid_plural "%(workers)s workers"
 msgstr[0] "%(workers)s işçi"
 msgstr[1] "%(workers)s işçi"
 
-#: templates/jobs/_job_card.html templates/jobs/_job_summary.html
-#: templates/jobs/job_detail.html templates/jobs/job_map.html
+#: templates/jobs/_job_card.html templates/jobs/_job_map.html
+#: templates/jobs/_job_summary.html templates/jobs/job_detail.html
 #, python-format
 msgid "%(rate)s €/h"
 msgstr "%(rate)s €/saat"
@@ -1608,6 +1609,10 @@ msgstr "Filtreleri sıfırla"
 #: templates/jobs/_job_filters.html
 msgid "Need workers?"
 msgstr "İşçi mi lazım?"
+
+#: templates/jobs/_job_map.html
+msgid "Map of the jobs"
+msgstr "İş haritası"
 
 #: templates/jobs/_job_photos.html
 #, python-format
@@ -2013,10 +2018,6 @@ msgid "%(counter)s job outside the city is only in the list"
 msgid_plural "%(counter)s jobs outside the city are only in the list"
 msgstr[0] "Şehir dışındaki %(counter)s iş yalnızca listede yer alıyor"
 msgstr[1] "Şehir dışındaki %(counter)s iş yalnızca listede yer alıyor"
-
-#: templates/jobs/job_map.html
-msgid "Map of the jobs"
-msgstr "İş haritası"
 
 #: templates/jobs/landing.html
 msgid "Construction jobs in Munich"
