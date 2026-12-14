@@ -144,7 +144,7 @@ def test_jobs_outside_the_city_are_sent_to_the_list(jobs, employer):
     assert "outside_munich" not in [p["id"] for p in map_data(response)["places"]]
     assertContains(
         response,
-        '<a href="/?job_type=demolition" class="link">'
+        '<a href="/jobs/?job_type=demolition" class="link">'
         "1 job outside the city is only in the list</a>",
         html=True,
     )
@@ -202,7 +202,7 @@ def test_tabs_keep_the_filters_on_both_pages(jobs):
     """ "List" and "Map" link to each other with the same filters; the page is marked.
 
     1. Open the map, then the list, each with near 48.12,11.55, 3 km and page 2 of the list
-    2. Expect: both have tabs to "/?near=…&km=3" and "/jobs/map/?near=…&km=3" (no page);
+    2. Expect: both have tabs to "/jobs/?near=…&km=3" and "/jobs/map/?near=…&km=3" (no page);
        the map marks "Map" as the current page, the list marks "List"
     """
     query = "?near=48.12%2C11.55&amp;km=3"  # & is written &amp; in HTML
@@ -210,7 +210,7 @@ def test_tabs_keep_the_filters_on_both_pages(jobs):
     on_list = Visitor().get("home", data=NEAR_SENDLING)
 
     for response in (on_map, on_list):
-        assertContains(response, f'href="/{query}"')
+        assertContains(response, f'href="/jobs/{query}"')
         assertContains(response, f'href="/jobs/map/{query}"')
     assertContains(on_map, 'aria-current="page">Map</a>')
     assertContains(on_list, 'aria-current="page">List</a>')

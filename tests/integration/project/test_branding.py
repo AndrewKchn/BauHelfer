@@ -51,7 +51,9 @@ def test_header_shows_the_logo_in_the_home_link():
     response = Visitor().get("home")
 
     header = re.search(r"<header\b.*?</header>", response.text, re.DOTALL).group()
-    home = re.search(rf'<a href="{reverse("home")}"[^>]*>(.*?)</a>', header, re.DOTALL)
+    home = re.search(
+        rf'<a href="{reverse("landing")}"[^>]*>(.*?)</a>', header, re.DOTALL
+    )
     assert home, "no link to the home page in the header"
     image = re.search(r"<img\b[^>]*>", home.group(1))
     assert image, "no logo image in the home link"
@@ -71,7 +73,7 @@ def test_header_word_has_helfer_in_the_accent_colour():
 
     header = re.search(r"<header\b.*?</header>", response.text, re.DOTALL).group()
     home = re.search(
-        rf'<a href="{reverse("home")}"[^>]*>(.*?)</a>', header, re.DOTALL
+        rf'<a href="{reverse("landing")}"[^>]*>(.*?)</a>', header, re.DOTALL
     ).group(1)
     assert re.search(r'Bau<span class="text-accent">Helfer</span>', home)
 

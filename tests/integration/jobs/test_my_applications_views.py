@@ -470,13 +470,13 @@ def test_worker_without_applications_is_sent_to_the_jobs(as_worker):
     """An empty page says so and links to the job list (R11).
 
     1. Open "My applications" as a worker who has not applied
-    2. Expect: the empty text and a "Find a job" link to the job list, besides the logo's
+    2. Expect: the empty text and a "Find a job" link to the job list
     """
     response = as_worker.get("my_applications")
 
     assertContains(response, "You have not applied to any job yet.")
     assertContains(response, "Find a job")
-    assertContains(response, f'href="{reverse("home")}"', count=2)
+    assertContains(response, f'href="{reverse("home")}"', count=1)
 
 
 def test_worker_menu_links_to_my_applications(as_worker):
