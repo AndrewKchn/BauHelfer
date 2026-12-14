@@ -244,3 +244,19 @@ def test_others_see_no_count_and_ask_nothing(employer, who):
         count = open_appeals(request)
 
     assert (count, len(queries)) == ({"open_appeals": 0}, 0)
+
+
+@pytest.mark.story(132)
+def test_open_appeals_is_zero_for_a_request_without_user():
+    """The moderators' header count works when a middleware stopped the request early.
+
+    (#132, error-pages.md R11, D3: a foreign Host stops it in CommonMiddleware, and the
+    400 page is still rendered with the request.)
+
+    1. Build a request that never got `user`
+    2. Ask the context processor for the open appeals
+    3. Expect: 0, no error
+    """
+    request = RequestFactory().get("/")
+
+    assert open_appeals(request) == {"open_appeals": 0}
