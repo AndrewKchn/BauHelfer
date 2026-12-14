@@ -20,6 +20,7 @@ urlpatterns = [
     # <int:pk>: only digits reach the view; get_object() finds the job by this id.
     path("<int:pk>/", views.JobDetailView.as_view(), name="job_detail"),
     path("<int:pk>/apply/", views.JobApplyView.as_view(), name="job_apply"),
+    path("<int:pk>/appeal/", views.JobAppealView.as_view(), name="job_appeal"),  # #45
     path("<int:pk>/edit/", views.JobEditView.as_view(), name="job_edit"),
     path("<int:pk>/cancel/", views.JobCancelView.as_view(), name="job_cancel"),
     path("<int:pk>/done/", views.JobDoneView.as_view(), name="job_done"),  # #37

@@ -3709,3 +3709,30 @@ D6 missed a job marked done on its own day. Mutation checks found four tests tha
 nothing (another employer's jobs, the date order, logout, a link the menu also had). The
 worker's page promised to delete "your jobs"; seen on the screenshots. Back-translation found
 "your reviews" ambiguous in the English source itself.
+
+## 2026-12-14 · #45 Admin panel for moderation: block user, remove job
+
+**Task:** I asked to do #45: moderators remove jobs and block users in the admin; it grew
+into five iterations: removing a job, blocking, appeals, search / reviews / one photo,
+translations.
+
+**My decisions:** I chose a reason from a fixed list that the user reads, and a note only
+moderators see, after comparing how Facebook, Google, Reddit and Kleinanzeigen do it; with it
+came appeals: `/blocked/` after the right password and a form on the removed job's page. I
+kept appeals in this ticket: I thought it was a small task that belonged to it. Blocking and
+removing keep the rows. My own requests: the block reason as a column and a filter in the
+user list, and the employer in the job list ("it is not clear who published it"). Claude
+proposed the job search around user complaints; I asked how a moderator gets one, there is no
+such feature, so the "Report" idea went to Docs sync and the search stayed on email and
+address. I chose to hide a review instead of deleting it, so its author cannot rate again,
+and "обжалование / оскарження" for "appeal". Every decision got its own spec commit.
+
+**What went wrong:** The ticket was sized M; with 31 decisions and five iterations it is an
+L, mostly because of the appeals, which were not the small task I expected; I changed its
+Size on the board. The test for deleting one photo in the admin found a bug from #64: the
+row went, the file stayed in the storage (the form re-prepared stored photos under a new
+name); fixed, and the production bucket goes to Docs sync. Mutation checks found redundant
+code three times (two checks on the appeal pages, `or None` in the admin column). The appeal
+decision reused the application's "Принята", wrong gender for "обжалование"; found while
+reading the `.po` diff. Back-translation showed the German "Schwarzarbeit" narrower than
+"Illegal work"; I chose "Illegale Arbeit".

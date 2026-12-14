@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 19:20+0100\n"
+"POT-Creation-Date: 2026-12-14 00:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -32,6 +32,14 @@ msgstr "Права доступу"
 msgid "Important dates"
 msgstr "Важливі дати"
 
+#: apps/accounts/admin.py
+msgid "Block"
+msgstr "Блокування"
+
+#: apps/accounts/admin.py templates/jobs/job_detail.html
+msgid "Blocked"
+msgstr "Заблокований"
+
 #: apps/accounts/forms.py
 msgid "Wrong email or password."
 msgstr "Неправильний email або пароль."
@@ -40,6 +48,11 @@ msgstr "Неправильний email або пароль."
 msgid "Please confirm your email first. We sent you a link when you signed up."
 msgstr ""
 "Спочатку підтвердьте email. Ми надіслали вам посилання під час реєстрації."
+
+#: apps/accounts/forms.py templates/registration/blocked.html
+#, python-format
+msgid "Your account was blocked by a moderator. Reason: %(reason)s."
+msgstr "Ваш акаунт заблоковано модератором. Причина: %(reason)s."
 
 #: apps/accounts/forms.py templates/accounts/employer_profile.html
 #: templates/accounts/worker_profile.html
@@ -96,6 +109,30 @@ msgstr "Роботодавець"
 msgid "Worker"
 msgstr "Робітник"
 
+#: apps/accounts/models.py apps/jobs/models.py
+msgid "Fraud"
+msgstr "Шахрайство"
+
+#: apps/accounts/models.py apps/jobs/models.py
+msgid "Illegal work"
+msgstr "Нелегальна робота"
+
+#: apps/accounts/models.py
+msgid "Harassment"
+msgstr "Образи та цькування"
+
+#: apps/accounts/models.py apps/jobs/models.py
+msgid "Spam"
+msgstr "Спам"
+
+#: apps/accounts/models.py
+msgid "Fake profile"
+msgstr "Фальшивий профіль"
+
+#: apps/accounts/models.py apps/jobs/models.py
+msgid "Other"
+msgstr "Інше"
+
 #: apps/accounts/models.py
 msgid "email"
 msgstr "email"
@@ -141,6 +178,28 @@ msgstr "посилання для підтвердження надіслано"
 #: apps/accounts/models.py
 msgid "work permit confirmed at"
 msgstr "право на роботу підтверджено"
+
+#: apps/accounts/models.py
+msgid "blocked at"
+msgstr "дата блокування"
+
+#: apps/accounts/models.py
+msgid "block reason"
+msgstr "причина блокування"
+
+#: apps/accounts/models.py
+msgid "Choose a reason to block the user; clear it to unblock."
+msgstr ""
+"Виберіть причину, щоб заблокувати користувача; приберіть її, щоб "
+"розблокувати."
+
+#: apps/accounts/models.py
+msgid "moderator's note"
+msgstr "нотатка модератора"
+
+#: apps/accounts/models.py
+msgid "Only moderators see it."
+msgstr "Її бачать лише модератори."
 
 #: apps/accounts/models.py
 msgid "Demolition"
@@ -352,10 +411,6 @@ msgid "Private person"
 msgstr "Приватна особа"
 
 #: apps/accounts/models.py
-msgid "Other"
-msgstr "Інше"
-
-#: apps/accounts/models.py
 msgid "company name"
 msgstr "назва компанії"
 
@@ -391,6 +446,60 @@ msgstr ""
 #: apps/accounts/models.py
 msgid "site settings"
 msgstr "налаштування сайту"
+
+#: apps/accounts/models.py
+msgctxt "appeal"
+msgid "Accepted"
+msgstr "Прийнято"
+
+#: apps/accounts/models.py
+msgctxt "appeal"
+msgid "Rejected"
+msgstr "Відхилено"
+
+#: apps/accounts/models.py apps/jobs/models.py
+msgid "job"
+msgstr "вакансія"
+
+#: apps/accounts/models.py
+msgid "why is this a mistake?"
+msgstr "чому це помилка?"
+
+#: apps/accounts/models.py
+msgid "sent at"
+msgstr "дата надсилання"
+
+#: apps/accounts/models.py
+msgid "decision"
+msgstr "рішення"
+
+#: apps/accounts/models.py
+msgid "answer"
+msgstr "відповідь"
+
+#: apps/accounts/models.py
+msgid "The user reads it on the site."
+msgstr "Користувач прочитає її на сайті."
+
+#: apps/accounts/models.py
+msgid "decided at"
+msgstr "дата рішення"
+
+#: apps/accounts/models.py
+msgid "decided by"
+msgstr "хто вирішив"
+
+#: apps/accounts/models.py
+msgid "appeal"
+msgstr "оскарження"
+
+#: apps/accounts/models.py
+msgid "appeals"
+msgstr "оскарження"
+
+#: apps/accounts/models.py
+msgid "block"
+msgstr "блокування"
 
 #: apps/accounts/validators.py
 msgid ""
@@ -586,6 +695,18 @@ msgid "Cancelled"
 msgstr "Скасована"
 
 #: apps/jobs/models.py
+msgid "Removed by a moderator"
+msgstr "Знята модератором"
+
+#: apps/jobs/models.py
+msgid "Misleading"
+msgstr "Вводить в оману"
+
+#: apps/jobs/models.py
+msgid "The employer's account was blocked"
+msgstr "Акаунт роботодавця заблоковано"
+
+#: apps/jobs/models.py
 msgid "employer"
 msgstr "роботодавець"
 
@@ -634,8 +755,17 @@ msgid "done at"
 msgstr "дата завершення"
 
 #: apps/jobs/models.py
-msgid "job"
-msgstr "вакансія"
+msgid "removal reason"
+msgstr "причина зняття"
+
+#: apps/jobs/models.py
+msgid "Choose a reason to remove the job; clear it to bring the job back."
+msgstr ""
+"Виберіть причину, щоб зняти вакансію; приберіть її, щоб повернути вакансію."
+
+#: apps/jobs/models.py apps/reviews/models.py
+msgid "removed at"
+msgstr "дата зняття"
 
 #: apps/jobs/models.py
 msgid "jobs"
@@ -783,6 +913,10 @@ msgid "You"
 msgstr "Ви тут"
 
 #: apps/jobs/views.py
+msgid "Appeal sent."
+msgstr "Оскарження надіслано."
+
+#: apps/jobs/views.py
 msgid "Complete your profile to apply."
 msgstr "Щоб подати заявку, заповніть профіль."
 
@@ -837,6 +971,14 @@ msgstr "Цю заявку вже не можна відкликати."
 #: apps/jobs/views.py
 msgid "Application withdrawn."
 msgstr "Заявку відкликано."
+
+#: apps/reviews/admin.py
+msgid "Remove from the site"
+msgstr "Приховати з сайту"
+
+#: apps/reviews/admin.py
+msgid "Bring back"
+msgstr "Повернути"
 
 #: apps/reviews/forms.py
 msgid "Rating"
@@ -909,6 +1051,23 @@ msgstr "відгуки"
 #: apps/reviews/views.py
 msgid "Review published."
 msgstr "Відгук опубліковано."
+
+#: templates/_appeal.html
+#, python-format
+msgid "You appealed on %(date)s."
+msgstr "Ви оскаржили %(date)s."
+
+#: templates/_appeal.html
+msgid "A moderator rejected the appeal:"
+msgstr "Модератор відхилив оскарження:"
+
+#: templates/_appeal.html
+msgid "A moderator will answer here."
+msgstr "Модератор відповість тут."
+
+#: templates/_appeal.html
+msgid "Send appeal"
+msgstr "Надіслати оскарження"
 
 #: templates/_language_switcher.html
 msgid "Change language"
@@ -1103,6 +1262,10 @@ msgstr "Роботодавці бачать це, коли ви подаєте �
 #: templates/base.html
 msgid "Main navigation"
 msgstr "Головне меню"
+
+#: templates/base.html
+msgid "Appeals"
+msgstr "Оскарження"
 
 #: templates/base.html
 msgid "Menu"
@@ -1507,6 +1670,10 @@ msgid "Your message:"
 msgstr "Ваше повідомлення:"
 
 #: templates/jobs/_my_application_card.html
+msgid "A moderator removed this job."
+msgstr "Модератор зняв цю вакансію."
+
+#: templates/jobs/_my_application_card.html
 msgid "The job is over."
 msgstr "Роботу завершено."
 
@@ -1636,6 +1803,18 @@ msgstr "(%(hours)s год)"
 #, python-format
 msgid "%(found)s of %(needed)s workers found"
 msgstr "Знайдено робітників: %(found)s з %(needed)s"
+
+#: templates/jobs/job_detail.html
+msgid ""
+"A moderator removed this job. Only its employer and the workers who applied "
+"can see it."
+msgstr ""
+"Модератор зняв цю вакансію. Її бачать лише роботодавець і робітники, які "
+"подали заявку."
+
+#: templates/jobs/job_detail.html
+msgid "Reason"
+msgstr "Причина"
 
 #: templates/jobs/job_detail.html
 msgid "Address"
@@ -1831,6 +2010,10 @@ msgstr "Знайти роботу"
 #: templates/jobs/my_jobs.html
 msgid "You have not posted any jobs yet."
 msgstr "Ви ще не розмістили жодної вакансії."
+
+#: templates/registration/blocked.html
+msgid "Account blocked"
+msgstr "Акаунт заблоковано"
 
 #: templates/registration/login.html
 msgid "Forgot your password?"

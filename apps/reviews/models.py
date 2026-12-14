@@ -76,7 +76,17 @@ class ReviewQuerySet(models.QuerySet):
         period_over = Q(
             application__job__done_at__lte=timezone.now() - Application.REVIEW_PERIOD
         )
-        return self.filter(period_over | Exists(other_side))
+        # A review hidden by a moderator is never shown (#45, moderation.md D30); it still
+        # counts as the other side's review above, so it does not hide the fair one again.
+        return self.filter(period_over | Exists(other_side), removed_at__isnull=True)
+
+    def remove(self):
+        """Hide these reviews (#45, D30); one already hidden keeps its first date."""
+        return self.filter(removed_at__isnull=True).update(removed_at=timezone.now())
+
+    def restore(self):
+        """Show these reviews again (D30)."""
+        return self.update(removed_at=None)
 
     def about(self, user):
         """The reviews of `user`: on their work, written by the other side (R2).
@@ -176,6 +186,9 @@ class Review(models.Model):
         verbose_name=_("tags"),
     )
     created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+    # Set when a moderator hides the review; the row stays, so its author cannot rate
+    # again (#45, moderation.md D30).
+    removed_at = models.DateTimeField(_("removed at"), null=True, blank=True)
 
     objects = ReviewQuerySet.as_manager()  # adds visible(), rating_of(), ... (#39)
 
@@ -227,8 +240,11 @@ class Review(models.Model):
 
         Hidden until the other side of the same application has rated too, so nobody
         rates in revenge; after the review deadline shown anyway. Computed when read, so
-        no scheduled job has to open the reviews on day 14.
+        no scheduled job has to open the reviews on day 14. Never shown once a moderator
+        hid it (#45, moderation.md D30).
         """
+        if self.removed_at is not None:
+            return False
         # >=: the moment can_review closes, this opens; no instant where both say no.
         if timezone.now() >= self.application.review_deadline:
             return True

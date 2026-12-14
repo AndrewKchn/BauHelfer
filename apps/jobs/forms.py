@@ -340,7 +340,13 @@ class JobPhotoForm(forms.ModelForm):
         fields = ("image",)  # the job comes from the page (inline) or the view
 
     def clean_image(self):
-        """Replace the upload by the resized JPEG without EXIF, or show why it is refused."""
+        """Replace the upload by the resized JPEG without EXIF, or show why it is refused.
+
+        A stored photo is left as it is: the admin page cleans every row, and preparing it
+        again would give it a new name, so deleting it would miss its file (#45).
+        """
+        if "image" not in self.changed_data:
+            return self.cleaned_data["image"]
         return prepare_photo(self.cleaned_data["image"])
 
 

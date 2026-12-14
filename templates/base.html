@@ -26,6 +26,12 @@
           <div class="flex min-w-0 items-center gap-1">
             {# Shown on phones too, shortened if it does not fit. #}
             <span class="min-w-0 truncate text-sm">{{ user.email }}</span>
+            {# Staff only, while appeals wait: accounts.context_processors (#45, D23). #}
+            {% if open_appeals %}
+              <a href="{% url 'admin:accounts_appeal_changelist' %}" class="btn btn-ghost btn-sm flex-none px-2">
+                {% translate "Appeals" %} <span class="badge badge-warning badge-sm">{{ open_appeals }}</span>
+              </a>
+            {% endif %}
             {# One menu button on every screen width, so the header fits in 360px and looks the same everywhere. #}
             <details class="dropdown dropdown-end">
               <summary class="btn btn-ghost btn-sm" aria-label="{% translate 'Menu' %}">

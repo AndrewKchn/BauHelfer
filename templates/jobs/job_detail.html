@@ -91,9 +91,25 @@
       <span class="badge border-transparent bg-base-content/10">{% translate "Past" %}</span>
     {% else %}
       {# The colours of "My jobs" (#20 D7; my-jobs.md D8 left this to #24). #}
-      <span class="badge font-semibold {% if job.status == 'filled' %}badge-info{% elif job.status == 'done' %}badge-secondary{% else %}badge-error{% endif %}">{{ job.get_status_display }}</span>
+      <span class="badge font-semibold {% if job.status == 'filled' %}badge-info{% elif job.status == 'done' %}badge-secondary{% elif job.status == 'removed' %}badge-warning{% else %}badge-error{% endif %}">{{ job.get_status_display }}</span>
     {% endif %}
   </div>
+
+  {# Only its employer and the workers who applied get this far (#45, moderation.md D2). #}
+  {% if job.status == "removed" %}
+    <div role="alert" class="alert alert-warning mt-4">
+      {% translate "A moderator removed this job. Only its employer and the workers who applied can see it." %}
+    </div>
+    {# The reason and the appeal for its employer only (#45, D22, D26); one removed by #}
+    {# the block of the account has no form: it is appealed through the block (D21). #}
+    {% if is_owner and job.removed_reason %}
+      <div class="mt-3 space-y-2">
+        <p class="text-sm"><span class="font-semibold">{% translate "Reason" %}:</span> {{ job.get_removed_reason_display }}</p>
+        {% url 'job_appeal' job.pk as appeal_url %}
+        {% include "_appeal.html" with appeal=removal_appeal form=appeal_form action=appeal_url %}
+      </div>
+    {% endif %}
+  {% endif %}
 
   {# The address for the job's own employer and an accepted worker, decided by the view #}
   {# (spec R5, D4; contacts.md R3). The hint only for who can still be accepted (R6, D8). #}
@@ -149,7 +165,12 @@
                       {# own: next to "2 workers" and the badge it broke at 360 px. #}
                       <p class="text-sm">{% include "reviews/_rating.html" with rating=application.worker_rating short=True %}</p>
                     </div>
-                    {% include "jobs/_application_status_badge.html" %}
+                    {# A moderator blocked the worker: that, not the status (#45, moderation.md D10). #}
+                    {% if worker.is_blocked %}
+                      <span class="badge badge-error shrink-0 font-semibold">{% translate "Blocked" %}</span>
+                    {% else %}
+                      {% include "jobs/_application_status_badge.html" %}
+                    {% endif %}
                   </div>
                   {# The rest on the box's full width, nothing under the avatar. Chips wrap as a #}
                   {# whole. The work permit only when it is missing: nobody can apply without #}
@@ -227,8 +248,10 @@
                   </div>
                   {# Decisions only on a pending application of an open job (#24, R7, D5). #}
                   {# Plain POST forms: the page reloads at this application (D3, D8). #}
+                  {# A blocked worker can only be rejected (#45, D10). #}
                   {% if job.status == "open" and application.status == "pending" %}
-                    <div class="grid grid-cols-2 gap-2">
+                    <div class="grid {% if worker.is_blocked %}grid-cols-1{% else %}grid-cols-2{% endif %} gap-2">
+                      {% if not worker.is_blocked %}
                       <form method="post" action="{% url 'application_accept' application.pk %}">
                         {% csrf_token %}
                         <button type="submit" class="btn btn-success w-full">
@@ -240,6 +263,7 @@
                           {% endif %}
                         </button>
                       </form>
+                      {% endif %}
                       {# The browser asks first, as for Cancel: a rejected worker cannot apply #}
                     {# again (D16, D27). |safe before |escapejs: see Cancel below. #}
                     {% blocktranslate asvar reject_question with name=worker.name|safe %}Reject {{ name }}? This cannot be undone.{% endblocktranslate %}
@@ -249,7 +273,7 @@
                       </form>
                     </div>
                     {# Told before the tap: the others will be closed (R8, D9). #}
-                    {% if application.workers_offered >= places_left %}
+                    {% if application.workers_offered >= places_left and not worker.is_blocked %}
                       <p class="text-sm text-base-content/70">{% translate "Accepting fills the job: the other pending applications will be closed." %}</p>
                     {% endif %}
                   {% endif %}

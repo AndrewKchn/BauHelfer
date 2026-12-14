@@ -295,6 +295,9 @@ def test_admin_shows_and_clears_the_confirmation(worker):
             "worker_profile-0-skills": ["demolition", "carrying"],
             "worker_profile-0-languages": ["ru", "de"],
             "worker_profile-0-legal_status": "gewerbe",
+            # The appeals inline (#45): no rows.
+            "appeals-TOTAL_FORMS": "0",
+            "appeals-INITIAL_FORMS": "0",
         },
     )
 

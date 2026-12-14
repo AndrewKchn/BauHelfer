@@ -1,4 +1,4 @@
-"""Integration tests: job photos on the admin job page (#64).
+"""Integration tests: job photos on the admin job page (#64), deleting one (#45).
 
 Spec: docs/specs/job-photos.md, iteration 1 (R10, AC11, D6, D9). Django test client: the
 admin view, the inline formset with prepare_photo(), the database and the (in-memory) storage.
@@ -15,7 +15,7 @@ from django.urls import reverse
 from PIL import Image
 
 from apps.jobs.models import Job, JobPhoto
-from tests.support.photos import camera_exif, make_upload
+from tests.support.photos import add_photos, camera_exif, make_upload
 from tests.support.visitor import Visitor
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(64)]
@@ -73,6 +73,9 @@ def change_page_post(job, uploads):
         # The formset's management form: how many rows, how many of them already exist.
         "photos-TOTAL_FORMS": len(uploads),
         "photos-INITIAL_FORMS": 0,
+        # The appeals inline (#45): no rows.
+        "appeals-TOTAL_FORMS": 0,
+        "appeals-INITIAL_FORMS": 0,
     }
     for number, upload in enumerate(uploads):
         data[f"photos-{number}-image"] = upload
@@ -114,3 +117,36 @@ def test_admin_refuses_a_sixth_photo(as_admin, job):
     assert response.status_code == 200
     assert "Please submit at most 5 forms." in response.content.decode()
     assert not JobPhoto.objects.exists()
+
+
+@pytest.mark.story(45)
+def test_admin_removes_one_photo(as_admin, job, django_capture_on_commit_callbacks):
+    """A moderator deletes one bad photo; the job and its other photo stay (#45).
+
+    1. The job has two photos
+    2. As a superuser, save the job's admin page with "Delete" ticked on the first one
+    3. Expect: a redirect (saved); only the second photo is left; the first one's file
+       is gone from the storage, the second one's is still there
+    """
+    bad, good = add_photos(job, 2)
+    data = change_page_post(job, [])
+    data.update(
+        {
+            "photos-TOTAL_FORMS": 2,
+            "photos-INITIAL_FORMS": 2,
+            "photos-0-id": bad.pk,
+            "photos-0-job": job.pk,
+            "photos-0-DELETE": "on",
+            "photos-1-id": good.pk,
+            "photos-1-job": job.pk,
+        }
+    )
+    url = reverse("admin:jobs_job_change", args=[job.pk])
+
+    with django_capture_on_commit_callbacks(execute=True):
+        response = as_admin.client.post(url, data)
+
+    assert response.status_code == 302
+    assert list(JobPhoto.objects.filter(job=job)) == [good]
+    assert not default_storage.exists(bad.image.name)
+    assert default_storage.exists(good.image.name)

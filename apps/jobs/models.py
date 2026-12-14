@@ -139,6 +139,22 @@ class JobQuerySet(models.QuerySet):
         """Jobs workers can still apply to; the job list (#18) shows only these."""
         return self.filter(status=Job.Status.OPEN)
 
+    def visible_to(self, user):
+        """The jobs whose page `user` may open (#45, moderation.md D2).
+
+        Every job but a removed one; a removed job only for its employer and the workers who
+        applied to it, so both keep their traces. Exists() rather than a join: a job with
+        several applications comes once.
+        """
+        if not user.is_authenticated:
+            return self.exclude(status=Job.Status.REMOVED)
+        applied = Application.objects.filter(job=models.OuterRef("pk"), worker=user)
+        return self.filter(
+            ~models.Q(status=Job.Status.REMOVED)
+            | models.Q(employer=user)
+            | models.Exists(applied)
+        )
+
     def upcoming(self):
         """Jobs that have not started yet; the job list (#18) shows only these."""
         # A job's date and start time are Munich time, so compare them with Munich's "now",
@@ -169,6 +185,19 @@ class Job(models.Model):
         FILLED = "filled", _("Filled")
         DONE = "done", _("Done")
         CANCELLED = "cancelled", _("Cancelled")
+        # Hidden from everyone but its employer and applicants; the row stays (#45, D1, D2).
+        REMOVED = "removed", _("Removed by a moderator")
+
+    class RemovalReason(models.TextChoices):
+        """Why a moderator removed the job; its employer reads it (#45, D21)."""
+
+        ILLEGAL_WORK = "illegal_work", _("Illegal work")
+        FRAUD = "fraud", _("Fraud")
+        SPAM = "spam", _("Spam")
+        MISLEADING = "misleading", _("Misleading")
+        OTHER = "other", _("Other")
+        # Set by User.block() (D10), not chosen: the job is appealed through the block.
+        ACCOUNT_BLOCKED = "account_blocked", _("The employer's account was blocked")
 
     employer = models.ForeignKey(
         User,
@@ -219,6 +248,18 @@ class Job(models.Model):
     # When the employer marked it done (#37); the 14 days for reviews count from here
     # (#38, docs/specs/reviews.md R3, D9). Empty for every job that is not done.
     done_at = models.DateTimeField(_("done at"), null=True, blank=True, editable=False)
+    # Why and when a moderator removed the job (#45, moderation.md D20, D21, D24): the
+    # employer reads the reason; the time counts "one appeal per removal" (D22).
+    removed_reason = models.CharField(
+        _("removal reason"),
+        max_length=20,
+        choices=RemovalReason.choices,
+        blank=True,
+        help_text=_(
+            "Choose a reason to remove the job; clear it to bring the job back."
+        ),
+    )
+    removed_at = models.DateTimeField(_("removed at"), null=True, blank=True)
 
     # At most this many photos per job; the forms check it (docs/specs/job-photos.md D6).
     MAX_PHOTOS = 5
@@ -397,6 +438,38 @@ class Job(models.Model):
         page uses it for the "Past" badge and the "Apply" button.
         """
         return self.status == self.Status.OPEN and not self.has_started
+
+    def remove(self, reason):
+        """Hide the job for a reason (#45, moderation.md D1, D20); applications stay (D3)."""
+        self.status = self.Status.REMOVED
+        self.removed_reason = reason
+        self.removed_at = timezone.now()
+        self.save(update_fields=["status", "removed_reason", "removed_at"])
+
+    def restore(self):
+        """Bring a removed job back (D20, D22): filled if it has all its workers, else open.
+
+        The status before the removal is not kept (D3); the accepted applications tell it.
+        """
+        full = self.workers_found() >= self.workers_needed
+        self.status = self.Status.FILLED if full else self.Status.OPEN
+        self.removed_reason = ""
+        self.removed_at = None
+        self.save(update_fields=["status", "removed_reason", "removed_at"])
+
+    def removal_appeal(self):
+        """The employer's appeal of this removal, or None (#45, D22, D24)."""
+        if self.removed_at is None:
+            return None
+        return self.appeals.filter(sent_at__gte=self.removed_at).first()
+
+    def can_appeal(self):
+        """Whether the employer may appeal now: removed, not by a block, once (D17, D21)."""
+        return (
+            self.status == self.Status.REMOVED
+            and self.removed_reason != self.RemovalReason.ACCOUNT_BLOCKED
+            and self.removal_appeal() is None
+        )
 
 
 def job_photo_path(instance, filename):
@@ -590,9 +663,16 @@ class Application(models.Model):
 
         Only an accepted application, and only until the day the job ends is over, Munich
         time (contacts.md R1, D2, D4): on the day itself a late worker can still call. The
-        one rule for the job page and "My applications" (#26).
+        one rule for the job page and "My applications" (#26). Never while a moderator has
+        removed the job (#45, moderation.md D3) or blocked one of the two (D10, D14).
         """
-        return self.status == self.Status.ACCEPTED and not self.job.is_over
+        return (
+            self.status == self.Status.ACCEPTED
+            and self.job.status != Job.Status.REMOVED
+            and not self.worker.is_blocked
+            and not self.job.employer.is_blocked
+            and not self.job.is_over
+        )
 
     @property
     def chat_writable(self):
@@ -628,6 +708,10 @@ class Application(models.Model):
         D13); an accepted one of a done job is "done" (#37 D6); a pending or "Job filled"
         one of a job that is over is "past": it is over and did not happen (D3).
         """
+        # Every application of a removed job, in the tab the employer sees too: "Cancelled"
+        # would not tell it from a job the employer cancelled (#45, moderation.md D7).
+        if self.job.status == Job.Status.REMOVED:
+            return Job.Status.REMOVED
         waiting = self.status in (self.Status.PENDING, self.Status.CLOSED)
         if waiting and self.job.status == Job.Status.CANCELLED:
             return self.Status.CANCELLED

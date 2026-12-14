@@ -52,12 +52,12 @@ def make_job(employer, **fields):
 
 
 def test_status_list():
-    """A job is open, filled, done or cancelled.
+    """A job is open, filled, done, cancelled or removed by a moderator (#45, D1).
 
     1. Read the values of Job.Status
-    2. Expect: open, filled, done, cancelled
+    2. Expect: open, filled, done, cancelled, removed
     """
-    assert Job.Status.values == ["open", "filled", "done", "cancelled"]
+    assert Job.Status.values == ["open", "filled", "done", "cancelled", "removed"]
 
 
 def test_job_types_are_the_worker_skills():
