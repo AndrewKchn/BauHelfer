@@ -1,8 +1,9 @@
-"""Integration tests: our own 404 and 500 pages on base.html (#132, docs/specs/error-pages.md)."""
+"""Integration tests: our own 404, 500, 403 and 400 pages on base.html (#132, error-pages.md)."""
 
 import re
 
 import pytest
+from django.test import Client
 from django.urls import path, reverse
 from pytest_django.asserts import assertTemplateUsed
 
@@ -122,3 +123,56 @@ def test_500_page_header_has_only_the_logo():
     assert "Log in" not in header
     assert "Register" not in header
     assert 'name="language"' not in header
+
+
+def test_other_roles_page_shows_our_403_page():
+    """A worker on an employer's page gets our 403 page with the usual header (AC7).
+
+    1. Log in as a worker, open My jobs (employers only)
+    2. Expect: status 403, 403.html on base.html, its heading, a link to the job list, the
+       menu in the header
+    """
+    response = Visitor(confirmed(make_worker())).get("my_jobs")
+
+    assert response.status_code == 403
+    assertTemplateUsed(response, "403.html")
+    assertTemplateUsed(response, "base.html")
+    assert heading(response) == "No access"
+    assert job_list_link() in response.text
+    assert 'aria-label="Menu"' in response.text.split("</header>", 1)[0]
+
+
+def test_form_without_csrf_token_shows_our_csrf_page():
+    """A form sent without a valid CSRF token gets our page, not Django's technical one (AC8).
+
+    1. With CSRF checks on (as in a browser), send the login form without a token
+    2. Expect: status 403, 403_csrf.html on base.html, its heading, a link to the job list
+    """
+    client = Client(enforce_csrf_checks=True)
+
+    response = client.post(
+        reverse("login"), {"username": "a@example.com", "password": "x"}
+    )
+
+    assert response.status_code == 403
+    assertTemplateUsed(response, "403_csrf.html")
+    assertTemplateUsed(response, "base.html")
+    assert heading(response) == "The form is out of date"
+    assert job_list_link() in response.text
+
+
+def test_foreign_host_shows_our_400_page():
+    """A request for a host the site does not serve gets our 400 page (AC9).
+
+    1. Open the job list with a Host header that is not in ALLOWED_HOSTS
+    2. Expect: status 400, 400.html on base.html, its heading, a link to the job list
+    """
+    client = Client(raise_request_exception=False)  # DisallowedHost is an exception too
+
+    response = client.get(reverse("home"), HTTP_HOST="evil.example")
+
+    assert response.status_code == 400
+    assertTemplateUsed(response, "400.html")
+    assertTemplateUsed(response, "base.html")
+    assert heading(response) == "Bad request"
+    assert job_list_link() in response.text
