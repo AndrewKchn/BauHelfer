@@ -3736,3 +3736,34 @@ code three times (two checks on the appeal pages, `or None` in the admin column)
 decision reused the application's "Принята", wrong gender for "обжалование"; found while
 reading the `.po` diff. Back-translation showed the German "Schwarzarbeit" narrower than
 "Illegal work"; I chose "Illegale Arbeit".
+
+## 2026-12-14 · #84 Logo, icons and images
+
+**Task:** a logo and favicon, an icon set, a landing page at `/` with a hero photo, a page
+weight check and the image licences, in four iterations.
+
+**My decisions:** The landing page was my idea, after profistudis.de. I chose Tabler Icons
+over Claude's Lucide: I liked them more. The colour rule (theme colours only, guarded by a
+test) came from my question about colours outside the theme. I generated the logo, the
+worker drawing and the hero photo in Gemini myself; I tried Gemini's palette on the whole
+site locally and went back to ours, because I did not like how the site looked in it. After
+the screenshot where only "Chats" had an icon, I chose an icon on every menu item, since the
+rows looked uneven. I chose the logo's mark as the "No photo" placeholder, to keep one style
+and because I liked the logo more, and a pin before the district, because the line above it
+starts with the job type's icon and it looks better that way. The job list kept the URL name
+`home` at `/jobs/`: renaming it would have touched too many places. I noticed the landing
+page said almost nothing about translation and nothing about the chat in different
+languages; a block "Speak your language" was added. The licence table in the README was too
+long next to its other sections, so I had it cut to two lines.
+
+**What went wrong:** Claude's first landing text said "Workers and employers use the same
+account", which is false (an account has one role); Claude caught it before showing the
+draft. The spec claimed the old tests would stay as they were after the move to `/jobs/`;
+8 integration tests and 3 E2E tests wrote the path `/` and needed new paths, and the
+built-screenshot script would have saved the landing page as the job list. The icons on
+"Log in" / "Register" from iteration 2 made the guest header wider than 360 px in German and
+Romanian on every page; found on the landing page screenshots, fixed by showing them only
+from 400 px. makemessages guessed wrong fuzzy translations ("Get accepted" → "принято
+рабочих"), fixed by hand; back-translation found the German "Tipp" (a hint, not a tap). A
+mutation check showed a test passing with "Post a job" pointing at the login page: its regex
+matched across two links.
