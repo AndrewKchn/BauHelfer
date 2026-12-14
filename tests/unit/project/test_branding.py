@@ -1,7 +1,7 @@
-"""Unit tests: the logo file and the colour rule of docs/specs/branding.md (#84).
+"""Unit tests: the logo file, the colour rule and the image sizes of docs/specs/branding.md (#84).
 
-Read straight from the files, no server: the logo's SVG (D8) and every colour a template or
-our JavaScript names (D11).
+Read straight from the files, no server: the logo's SVG (D8), every colour a template or
+our JavaScript names (D11) and the size of every file in static/img/ (D29).
 """
 
 import re
@@ -14,7 +14,10 @@ from apps.jobs.views import MyApplicationsView, MyJobsView
 
 pytestmark = [pytest.mark.story(84)]
 
-LOGO = settings.BASE_DIR / "static" / "img" / "logo.svg"
+IMAGES = settings.BASE_DIR / "static" / "img"
+LOGO = IMAGES / "logo.svg"
+# D29: the limit the hero photo has (D22); a heavier image would slow a phone down.
+MAX_IMAGE_BYTES = 200 * 1024
 SVG_NAMESPACE = "{http://www.w3.org/2000/svg}"
 
 # D11, rule 1: our own front-end files; downloaded ones (htmx, Leaflet) are not ours.
@@ -81,3 +84,20 @@ def test_status_tabs_use_status_colours_only(view):
     colours = {colour for _status, colour in view.tabs}
 
     assert colours <= STATUS_COLOURS, colours - STATUS_COLOURS
+
+
+def test_no_image_in_static_is_over_200_kb():
+    """No file in static/img/ is larger than 200 KB (D29).
+
+    1. List every file in static/img/
+    2. Expect: none is larger than 200 KB; the message names the heavy ones
+    """
+    files = [path for path in IMAGES.rglob("*") if path.is_file()]
+    assert files, "static/img/ is empty"
+
+    heavy = [
+        f"{path.relative_to(IMAGES)}: {path.stat().st_size // 1024} KB"
+        for path in files
+        if path.stat().st_size > MAX_IMAGE_BYTES
+    ]
+    assert heavy == []
