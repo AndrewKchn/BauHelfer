@@ -1,7 +1,9 @@
 # Spec: logo, icons and a landing page (#84)
 
 Status: **agreed for iteration 1**, before any tests; **iteration 2 agreed** (D15–D18, Claude's defaults, accepted). I decided D1, D2, D4–D6 and D11 on
-2026-12-14 and accepted Claude's recommendation D3 and defaults D7–D10.
+2026-12-14 and accepted Claude's recommendation D3 and defaults D7–D10. I decided D19–D21
+on 2026-12-14. **Iteration 3 agreed** on 2026-12-14: D22 and D24 mine, D23 Claude's draft
+that I accepted, D25 and D26 Claude's defaults, accepted.
 
 ## Goal
 
@@ -45,11 +47,14 @@ D2. **A landing page at `/` for guests, after the layout of profistudis.de** (mi
     least code); B, the same strip for everyone (a worker scrolls past it every day).
     Revisit when the landing page needs a block the job list cannot give (e.g. real
     reviews).
+    **Changed by D23**: the first button says "Find a job", not "Find work".
 D3. **The job list moves to `/jobs/`; a logged-in user who opens `/` is redirected
     there** (Claude's recommendation, accepted). The landing page is for people who do not
     know the site yet; a user who logged in came for the jobs. `LOGIN_REDIRECT_URL` and the
     other redirects to `home` need no change: they reach the list through this redirect.
     Revisit when logged-in users need something of the landing page.
+    **Changed by D24**: the job list keeps the URL name `home`, so these redirects reach
+    `/jobs/` directly, without the redirect from `/`.
 D4. **Icons from Tabler Icons (MIT), outline style** (mine, 2026-12-14, after a sheet that
     compared Lucide, Tabler and Heroicons for each place). Tabler has a fitting icon for 9
     of the 10 job types: a ladder for scaffolding, a trowel for plastering, a wall for
@@ -213,3 +218,71 @@ D21. **The district starts with the `map-pin` icon** (mine, 2026-12-14): whereve
   photo", and no hand-drawn hard hat.
 - Integration (D21): the district on the job list card, the job page and "My jobs" starts
   with the `map-pin` icon.
+
+### Iteration 3: the landing page
+
+D22. **The hero photo is an image I generated with Gemini, saved as one WebP of 1024 px,
+    quality 70 (about 107 KB): `static/img/hero.webp`** (mine, 2026-12-14; option A). A
+    building site in Munich in morning light: two cranes, scaffolding, brick houses, and a
+    worker in an orange hard hat seen from behind, carrying a board. No face (GDPR), no
+    text in the image, and the hard hat has the orange of the logo. 1024 px at quality 70
+    stays sharp on a phone and a laptop at half the limit of 200 KB; 1344 px at quality 80
+    was 223 KB. The JPEG from Gemini is not in the repo (as in D12). In the page it is an
+    `<img>` with `alt=""` (decorative: the headline says what the page is) and
+    `fetchpriority="high"` (it is the first thing seen), cut to fill the hero
+    (`object-cover`) around the worker, under a dark layer of the theme's `neutral`
+    colour so the white text is readable (D11: no colour outside the theme). On a phone
+    the hero is about 70 % of the screen high, so the next block shows below it.
+    Rejected: B, a free stock photo (the same photo may be on other sites); C, the
+    worker drawing of D14 (no photo, against "Done when…", and the page would look like
+    the login page). Revisit when the photo has to show something the site does not do.
+D23. **The texts of the landing page** (Claude's draft, accepted by me, 2026-12-14). The
+    hero: "Construction jobs in Munich", "Short jobs on building sites. Apply in a minute,
+    in your language.", the buttons "Find a job" (to the job list) and "Post a job" (to
+    registration, as the guest's "Post a job" link in the job filters). "Find a job" and
+    not "Find work" (D2): the site already has "Find a job" for the same action (the empty
+    "My applications" page), and it is translated. The job types: "Jobs by type". "How
+    it works", from a worker's side, as most users are workers: 1 `search` "Find a job":
+    "Filter by job type, district and date, or open the map."; 2 `send` "Apply": "Say how
+    many workers you bring. The job is shown in your language."; 3 `circle-check` "Get
+    accepted": "Agree on the details in the chat and leave a review after the job." The
+    close: "Ready to start?", "Registration is free. Then choose: you look for work or for
+    workers.", the button "Register". The tab title: "Construction jobs in Munich ·
+    BauHelfer". Every text says only what the site does: an account has one role, chosen
+    in onboarding (#10), so Claude's first draft "Workers and employers use the same
+    account" was wrong and was replaced. New strings are translated into the 6 languages
+    as in `CLAUDE.md`. Revisit when the site does something the texts should mention.
+D24. **The job list keeps the URL name `home` and moves to `/jobs/`; the landing page is
+    `landing` at `/`** (mine, 2026-12-14; option A). One line of `config/urls.py` changes,
+    and every link to the job list (14 in the code, about 30 test files) goes to `/jobs/`
+    unchanged; the old tests stay as they are, so green old tests show that the move broke
+    nothing. After login and logout (`LOGIN_REDIRECT_URL`, `LOGOUT_REDIRECT_URL`) the user
+    goes straight to `/jobs/`. The name no longer says "home page": a comment next to it
+    says why. Rejected: B, rename the list to `job_list` and give `home` to the landing page
+    (honest names, but about 45 files change, and a link missed in the job filters would
+    send a guest to the landing page). Revisit when the URL names are cleaned up for
+    another reason.
+D25. **Smaller choices of the landing page** (Claude's defaults, accepted): the logo in
+    the header links to `landing` (`/`), so a guest gets the landing page and a logged-in
+    user the job list through D3's redirect; the page extends `base.html` (the header and
+    the menu as everywhere); the 10 job types are links to `/jobs/?job_type=<type>`, each
+    with its icon of D16, two columns on a phone; "Post a job" for an employer stays in
+    the menu and on "My jobs". Revisit when the landing page needs its own header.
+D26. **The redirect of a logged-in user from `/` is a 302** (Claude's default, accepted): a
+    temporary redirect, as it depends on who asks; a browser does not remember it, so after
+    logout `/` shows the landing page again. Revisit when `/` shows logged-in users
+    something.
+
+## Tests (iteration 3)
+
+- Integration (D24, D26): a guest gets the landing page at `/`; a worker and an employer
+  get a 302 to `/jobs/`; `/jobs/` is the job list for a guest and for a worker;
+  `reverse("home")` is `/jobs/`.
+- Integration (D22): the landing page has the hero `<img>` of `hero.webp` with `alt=""` and
+  `fetchpriority="high"`; unit: `static/img/hero.webp` is a WebP, 1024 px wide, at most
+  200 KB.
+- Integration (D23): "Find a job" links to `/jobs/`, "Post a job" and "Register" to
+  registration; the three steps with their icons; the tab title.
+- Integration (D25): ten links to `/jobs/?job_type=<type>`, one per job type, each with its
+  icon; the header logo links to `/`.
+- The existing translation test: every new string is translated into the 6 languages.
