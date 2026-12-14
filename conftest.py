@@ -1,6 +1,7 @@
 """Pytest setup shared by all tests in the project."""
 
 import pytest
+from django.utils import translation
 
 pytest_plugins = [
     # runs pytest inside a test, used by tests/integration/project/test_story_labels_plugin.py
@@ -19,6 +20,18 @@ def fast_password_hasher(settings):
     tests/unit/project/test_deploy.py checks that production still uses PBKDF2.
     """
     settings.PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+
+
+@pytest.fixture(autouse=True)
+def language_reset_after_test():
+    """After each test, go back to the default language (#132, found by the 404 test).
+
+    LocaleMiddleware turns on the request's language for the whole thread, and Django
+    never turns it off after the answer: a test that opens a page in German left German
+    on for the next one, and a form label there came out as "Warum ist das ein Fehler?".
+    """
+    yield
+    translation.deactivate()
 
 
 @pytest.fixture(autouse=True)
