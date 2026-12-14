@@ -1,9 +1,9 @@
 """Integration tests: the job map page, through the Django test client (#42, iteration 3),
 and the map next to the list on laptops (#191, iteration 4).
 
-Spec: docs/specs/job-map.md (R10-R16, AC10-AC15, decisions D2, D3; R18-R23, AC17-AC19, D19,
-D21). The map itself (tiles,
-taps on markers, popups opening) runs JavaScript, so it is checked by hand and by #179.
+Spec: docs/specs/job-map.md (R10-R16, AC10-AC15, decisions D2, D3; R18-R24, AC17-AC20,
+decisions D19, D21, D26). The map itself (tiles, taps on markers, popups opening) runs
+JavaScript, so it is checked by hand and by #179.
 """
 
 import datetime
@@ -248,7 +248,7 @@ def test_map_loads_leaflet_from_our_server_and_tiles_from_osm():
     assertContains(response, 'referrerPolicy: "strict-origin-when-cross-origin"')
 
 
-# The map next to the list from 1366 px (#191, iteration 4, R18-R23, AC17-AC19)
+# The map next to the list from 1366 px (#191, iteration 4, R18-R24, AC17-AC20)
 
 
 @pytest.mark.story(191)
@@ -324,3 +324,20 @@ def test_map_is_in_the_readers_language(jobs):
 
     assertContains(response, 'aria-current="page">Карта</a>')
     assert map_data(response)["you_label"] == "Вы здесь"
+
+
+@pytest.mark.story(191)
+@pytest.mark.parametrize("page", ["landing", "home", "job_map"])
+def test_header_spans_the_list_columns_on_every_page(page):
+    """From 1366 px the header starts over the filters and ends at the map's edge (D26).
+
+    1. As a guest, open the landing page, the job list and the map page
+    2. Expect: the header's content has the left padding of the list's filters column and
+       the right padding of the map's edge, both only from wide: (1366 px)
+    """
+    response = Visitor().get(page)
+
+    assertContains(
+        response,
+        '<div class="flex w-full items-center wide:pr-2 wide:pl-[calc(50%-41.5rem)]">',
+    )
