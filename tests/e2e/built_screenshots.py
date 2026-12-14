@@ -36,6 +36,7 @@ pytestmark = [pytest.mark.django_db, pytest.mark.story(95)]
 User = get_user_model()
 OUT = Path("docs/mockups/built")
 MOCKUP = {"width": 390, "height": 844}
+LAPTOP = {"width": 1440, "height": 900}  # the job list next to its map (#191)
 DAY = datetime.timedelta(days=1)
 
 
@@ -68,7 +69,8 @@ def test_save_built_screenshots(page):
     2. Open the job list and the job map with "Near me" (#42) as a guest, the job page
        as the worker, the chat with Mehmet, "Post a job", "My jobs", the job page with
        the applications and Andrii's worker page as the employer, "My applications" as
-       Ivan, on a 390 x 844 screen in the light theme
+       Ivan, on a 390 x 844 screen in the light theme; the job list once more on a
+       1440 x 900 laptop screen (#191)
     3. Expect: one full-page PNG per screen in docs/mockups/built/
     """
     OUT.mkdir(exist_ok=True)
@@ -296,6 +298,10 @@ def test_save_built_screenshots(page):
     shoot(page, "/jobs/", "jobs-list")  # a guest gets the landing page at / (#84)
     # "Near me" in Ludwigsvorstadt, 10 km: the three jobs and "You" (#42); tiles from OSM.
     shoot(page, "/jobs/map/?near=48.13,11.56&km=10", "map")
+    # On a laptop (#191): filters | list | map from 1366 px, the header over them.
+    page.set_viewport_size(LAPTOP)
+    shoot(page, "/jobs/", "jobs-list-laptop")
+    page.set_viewport_size(MOCKUP)
     log_in(page, "ana@example.com")
     shoot(page, f"/jobs/{job.pk}/", "job-detail")
     page.context.clear_cookies()
