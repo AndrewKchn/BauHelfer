@@ -66,8 +66,8 @@ def test_header_word_has_helfer_in_the_accent_colour():
     """The word reads "Bau" in the text colour and "Helfer" in the accent, like the helmet (D13).
 
     1. Open the home page
-    2. Expect: in the home link, "Helfer" inside an element with the theme class text-accent,
-       "Bau" outside it
+    2. Expect: in the home link, "Bau" and "Helfer" each in its own element (two lines,
+       D35, #193), "Helfer" with the theme class text-accent and "Bau" without it
     """
     response = Visitor().get("home")
 
@@ -75,7 +75,7 @@ def test_header_word_has_helfer_in_the_accent_colour():
     home = re.search(
         rf'<a href="{reverse("landing")}"[^>]*>(.*?)</a>', header, re.DOTALL
     ).group(1)
-    assert re.search(r'Bau<span class="text-accent">Helfer</span>', home)
+    assert re.search(r'<span>Bau</span><span class="text-accent">Helfer</span>', home)
 
 
 def test_login_page_shows_the_worker_illustration():
