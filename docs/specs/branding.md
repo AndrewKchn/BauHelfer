@@ -120,8 +120,8 @@ D12. **The mark is a hard hat with two crossed sledgehammers on the navy rounded
     chose the third: it reads best at 16 and 28 px and needs no background change between
     themes. potrace turns it into SVG paths (5 KB instead of a 337 KB JPEG), in the theme's
     navy, orange and white. I tried Gemini's own palette (navy #172B44, amber #F5A623, grey
-    background #F4F6F8) on the whole site locally and went back to ours. The JPEGs are not
-    in the repo. Revisit when the mark has to
+    background #F4F6F8) on the whole site locally and went back to ours: I did not like how
+    the site looked in them. The JPEGs are not in the repo. Revisit when the mark has to
     work in one colour (print, a stamp).
 D13. **The word in the header in two theme colours: "Bau" in the text colour, "Helfer" in
     the accent** (mine, 2026-12-14), as in the Gemini images but with our colours, so no
