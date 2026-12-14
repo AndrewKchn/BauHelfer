@@ -257,6 +257,8 @@ R22. Below 1366 px the map box is hidden and its script stops before building th
 R23. The map box, its popups, its data and its script are one partial,
      `jobs/_job_map.html`, included by the list and the map page; one function builds the
      map's context for both views (R15).
+R24. From 1366 px the header of every page has the logo over the list's filters and the menu at
+     the map's right edge (D26). Below 1366 px the header stays as it was.
 
 ### Out of scope
 
@@ -392,3 +394,12 @@ D24. **The title and the count stand over the list; no tabs from 1366 px** (Clau
 D25. **The map fits all its markers, as on the map page** (Claude's default). A narrow, tall
      map zooms out further than needed; with one page of jobs that is rarely more than
      Munich. Revisit when workers say the map is too far out.
+D26. **From 1366 px the header spans the job list's columns** (mine, 2026-12-14, after
+     trying three versions locally). With the filters on the left the logo at the screen's
+     edge stood apart from everything. The logo now starts at the filters' left edge and
+     the menu ends at the map's right edge, on every page, so the header stays in place when
+     the worker moves between pages. Rejected: leaving it (A); the header at the content's
+     width, 46rem (B: the filters stick out left of the logo); a centred 83rem header (C:
+     the menu far from the map's edge on wide screens). Costs: on other pages the logo stands
+     left of their 46rem content; the left padding repeats the list's column widths
+     (16rem + 1.5rem + 23rem) in `base.html`. Revisit when the list's columns change.
