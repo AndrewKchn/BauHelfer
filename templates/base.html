@@ -16,79 +16,84 @@
 </head>
 <body class="flex min-h-screen flex-col bg-base-200">
   <header class="navbar bg-base-100 shadow-sm">
-    <div class="min-w-fit flex-1">
-      {# The logo and the word, one link (#84, D9). alt="": the word already names the link. #}
-      {# To the landing page; a logged-in user goes on from there to the job list (D25). #}
-      {# Bigger since #193 (D34); min-w-fit: at 360 px the email is cut shorter, not the logo. #}
-      <a href="{% url 'landing' %}" class="btn btn-ghost btn-lg sm:btn-xl gap-2 px-2 sm:px-4">
-        <img src="{% static 'img/logo.svg' %}" alt="" class="size-10 sm:size-12">
-        {# The word in two theme colours, "Helfer" in the accent like the helmet (D13), "Bau" above "Helfer" (D35). #}
-        <span class="flex flex-col text-start text-lg leading-none sm:text-2xl"><span>Bau</span><span class="text-accent">Helfer</span></span>
-      </a>
-    </div>
-    {# For guests and logged-in users alike, as on the mockup (#29, D7). #}
-    {# A block, so the 500 page can leave it out: it has no CSRF token for the form (#132, D1). #}
-    {% block language %}
-      <div class="flex-none">{% include "_language_switcher.html" %}</div>
-    {% endblock %}
-    {# min-w-0 here, on the div and on the email: the email may shrink to the space that is left #}
-    {# (cut with "…"), so the logo, the language and the menu button always fit (#29). #}
-    <nav class="min-w-0" aria-label="{% translate 'Main navigation' %}">
-      {% block nav %}
-        {% if user.is_authenticated %}
-          <div class="flex min-w-0 items-center gap-1">
-            {# Shown on phones too, shortened if it does not fit. #}
-            <span class="min-w-0 truncate text-sm">{{ user.email }}</span>
-            {# Staff only, while appeals wait: accounts.context_processors (#45, D23). #}
-            {% if open_appeals %}
-              <a href="{% url 'admin:accounts_appeal_changelist' %}" class="btn btn-ghost btn-sm flex-none px-2">
-                {% translate "Appeals" %} <span class="badge badge-warning badge-sm">{{ open_appeals }}</span>
-              </a>
-            {% endif %}
-            {# One menu button on every screen width, so the header fits in 360px and looks the same everywhere. #}
-            <details class="dropdown dropdown-end">
-              <summary class="btn btn-ghost btn-sm" aria-label="{% translate 'Menu' %}">
-                {# Tabler icon instead of "☰", which looks different on every phone (#84, D17). #}
-                {% icon "menu-2" class="size-5" %}
-                {# Unread chat messages, from chat.context_processors (#35, chat.md R23). #}
-                {% if unread_messages %}
-                  {% include "chat/_unread_badge.html" with count=unread_messages %}
-                {% endif %}
-              </summary>
-              <ul class="menu dropdown-content z-10 mt-2 w-48 rounded-box bg-base-100 p-2 shadow">
-                {# Only pages that exist; #16, #18, #20 and #26 add their own links (spec decision D4). #}
-                {# Every item starts with an icon, daisyUI's menu puts the gap (#84, branding.md D19). #}
-                {% if user.role == "worker" %}
-                  <li><a href="{% url 'worker_profile' %}">{% icon "user" class="size-4" %}{% translate "My profile" %}</a></li>
-                  <li><a href="{% url 'my_applications' %}">{% icon "clipboard-list" class="size-4" %}{% translate "My applications" %}</a></li>
-                  {% include "chat/_chats_menu_item.html" %}
-                {% elif user.role == "employer" %}
-                  <li><a href="{% url 'employer_profile' %}">{% icon "building" class="size-4" %}{% translate "My company" %}</a></li>
-                  <li><a href="{% url 'job_create' %}">{% icon "square-plus" class="size-4" %}{% translate "Post a job" %}</a></li>
-                  <li><a href="{% url 'my_jobs' %}">{% icon "briefcase" class="size-4" %}{% translate "My jobs" %}</a></li>
-                  {% include "chat/_chats_menu_item.html" %}
-                {% endif %}
-                <li>
-                  {# Logout must be a POST form: a plain link could be triggered by another site. #}
-                  {# daisyUI styles the form as the menu item; block + p-0 hand the padding to the #}
-                  {# button, so the whole row is clickable, not only the text. #}
-                  <form method="post" action="{% url 'logout' %}" class="block p-0">
-                    {% csrf_token %}
-                    <button type="submit" class="flex w-full cursor-pointer items-center gap-2 px-3 py-1.5 text-start">{% icon "logout" class="size-4" %}{% translate "Log out" %}</button>
-                  </form>
-                </li>
-              </ul>
-            </details>
-          </div>
-        {% else %}
-          {# The two icons show only from 400 px: below it German and Romanian do not fit in a 360 px header (branding.md D27). #}
-          <div class="flex items-center gap-1 sm:gap-2">
-            <a href="{% url 'login' %}" class="btn btn-ghost btn-sm gap-1 px-2 sm:px-3">{% icon "login" class="hidden size-4 min-[400px]:block" %}{% translate "Log in" %}</a>
-            <a href="{% url 'register' %}" class="btn btn-primary btn-sm gap-1 px-2 sm:px-3">{% icon "user-plus" class="hidden size-4 min-[400px]:block" %}{% translate "Register" %}</a>
-          </div>
-        {% endif %}
+    {# From wide (1366 px) the logo starts over the job list's filters, the menu ends at its #}
+    {# map's right edge: half the list (23rem), the gap and the filters (16rem) from the #}
+    {# middle, on every page (#191, job-map.md D26). Below wide: the full width, as before. #}
+    <div class="flex w-full items-center wide:pr-2 wide:pl-[calc(50%-41.5rem)]">
+      <div class="min-w-fit flex-1">
+        {# The logo and the word, one link (#84, D9). alt="": the word already names the link. #}
+        {# To the landing page; a logged-in user goes on from there to the job list (D25). #}
+        {# Bigger since #193 (D34); min-w-fit: at 360 px the email is cut shorter, not the logo. #}
+        <a href="{% url 'landing' %}" class="btn btn-ghost btn-lg sm:btn-xl gap-2 px-2 sm:px-4">
+          <img src="{% static 'img/logo.svg' %}" alt="" class="size-10 sm:size-12">
+          {# The word in two theme colours, "Helfer" in the accent like the helmet (D13), "Bau" above "Helfer" (D35). #}
+          <span class="flex flex-col text-start text-lg leading-none sm:text-2xl"><span>Bau</span><span class="text-accent">Helfer</span></span>
+        </a>
+      </div>
+      {# For guests and logged-in users alike, as on the mockup (#29, D7). #}
+      {# A block, so the 500 page can leave it out: it has no CSRF token for the form (#132, D1). #}
+      {% block language %}
+        <div class="flex-none">{% include "_language_switcher.html" %}</div>
       {% endblock %}
-    </nav>
+      {# min-w-0 here, on the div and on the email: the email may shrink to the space that is left #}
+      {# (cut with "…"), so the logo, the language and the menu button always fit (#29). #}
+      <nav class="min-w-0" aria-label="{% translate 'Main navigation' %}">
+        {% block nav %}
+          {% if user.is_authenticated %}
+            <div class="flex min-w-0 items-center gap-1">
+              {# Shown on phones too, shortened if it does not fit. #}
+              <span class="min-w-0 truncate text-sm">{{ user.email }}</span>
+              {# Staff only, while appeals wait: accounts.context_processors (#45, D23). #}
+              {% if open_appeals %}
+                <a href="{% url 'admin:accounts_appeal_changelist' %}" class="btn btn-ghost btn-sm flex-none px-2">
+                  {% translate "Appeals" %} <span class="badge badge-warning badge-sm">{{ open_appeals }}</span>
+                </a>
+              {% endif %}
+              {# One menu button on every screen width, so the header fits in 360px and looks the same everywhere. #}
+              <details class="dropdown dropdown-end">
+                <summary class="btn btn-ghost btn-sm" aria-label="{% translate 'Menu' %}">
+                  {# Tabler icon instead of "☰", which looks different on every phone (#84, D17). #}
+                  {% icon "menu-2" class="size-5" %}
+                  {# Unread chat messages, from chat.context_processors (#35, chat.md R23). #}
+                  {% if unread_messages %}
+                    {% include "chat/_unread_badge.html" with count=unread_messages %}
+                  {% endif %}
+                </summary>
+                <ul class="menu dropdown-content z-10 mt-2 w-48 rounded-box bg-base-100 p-2 shadow">
+                  {# Only pages that exist; #16, #18, #20 and #26 add their own links (spec decision D4). #}
+                  {# Every item starts with an icon, daisyUI's menu puts the gap (#84, branding.md D19). #}
+                  {% if user.role == "worker" %}
+                    <li><a href="{% url 'worker_profile' %}">{% icon "user" class="size-4" %}{% translate "My profile" %}</a></li>
+                    <li><a href="{% url 'my_applications' %}">{% icon "clipboard-list" class="size-4" %}{% translate "My applications" %}</a></li>
+                    {% include "chat/_chats_menu_item.html" %}
+                  {% elif user.role == "employer" %}
+                    <li><a href="{% url 'employer_profile' %}">{% icon "building" class="size-4" %}{% translate "My company" %}</a></li>
+                    <li><a href="{% url 'job_create' %}">{% icon "square-plus" class="size-4" %}{% translate "Post a job" %}</a></li>
+                    <li><a href="{% url 'my_jobs' %}">{% icon "briefcase" class="size-4" %}{% translate "My jobs" %}</a></li>
+                    {% include "chat/_chats_menu_item.html" %}
+                  {% endif %}
+                  <li>
+                    {# Logout must be a POST form: a plain link could be triggered by another site. #}
+                    {# daisyUI styles the form as the menu item; block + p-0 hand the padding to the #}
+                    {# button, so the whole row is clickable, not only the text. #}
+                    <form method="post" action="{% url 'logout' %}" class="block p-0">
+                      {% csrf_token %}
+                      <button type="submit" class="flex w-full cursor-pointer items-center gap-2 px-3 py-1.5 text-start">{% icon "logout" class="size-4" %}{% translate "Log out" %}</button>
+                    </form>
+                  </li>
+                </ul>
+              </details>
+            </div>
+          {% else %}
+            {# The two icons show only from 400 px: below it German and Romanian do not fit in a 360 px header (branding.md D27). #}
+            <div class="flex items-center gap-1 sm:gap-2">
+              <a href="{% url 'login' %}" class="btn btn-ghost btn-sm gap-1 px-2 sm:px-3">{% icon "login" class="hidden size-4 min-[400px]:block" %}{% translate "Log in" %}</a>
+              <a href="{% url 'register' %}" class="btn btn-primary btn-sm gap-1 px-2 sm:px-3">{% icon "user-plus" class="hidden size-4 min-[400px]:block" %}{% translate "Register" %}</a>
+            </div>
+          {% endif %}
+        {% endblock %}
+      </nav>
+    </div>
   </header>
 
   {% if messages %}
