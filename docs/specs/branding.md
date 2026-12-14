@@ -1,6 +1,6 @@
 # Spec: logo, icons and a landing page (#84)
 
-Status: **agreed for iteration 1**, before any tests. I decided D1, D2, D4–D6 and D11 on
+Status: **agreed for iteration 1**, before any tests; **iteration 2 agreed** (D15–D18, Claude's defaults, accepted). I decided D1, D2, D4–D6 and D11 on
 2026-12-14 and accepted Claude's recommendation D3 and defaults D7–D10.
 
 ## Goal
@@ -70,6 +70,8 @@ D7. **Each icon is a copied SVG file in `templates/icons/`, put into the page wi
     the text colour, so it works in the light and the dark theme. One mapping "job type →
     icon" in Python, so templates do not repeat it. Revisit when the same icon is used so
     often that the page weight grows.
+    **Changed by D15**: a template tag puts the file into the page instead of a bare
+    `{% include %}`; the rest of D7 stays.
 
 D11. **One colour rule for the whole site, checked by a test** (mine, 2026-12-14; option
     B; criterion: the rule must hold without anyone remembering it, as it did not in #26
@@ -146,3 +148,42 @@ D14. **The login page shows the worker with a shovel above the form** (mine, 202
 - Unit (D11): no `#hex` or Tailwind palette colour in `templates/` and our JavaScript;
   `tab_groups` uses only `badge-success`, `badge-warning`, `badge-error`, `badge-info`,
   `badge-secondary`.
+
+### Iteration 2: icons
+
+D15. **A template tag `{% icon "name" class="…" %}` puts an icon into the page** (Claude's
+    default, accepted). It reads `templates/icons/<name>.svg` and adds what the copied file lacks:
+    `aria-hidden="true"` (the text next to it already says what the button does), the size
+    class, and no fixed `width`/`height`, so the class sets the size. The file stays as
+    Tabler made it. A bare `{% include %}` (D7) could not add these without a wrapper
+    around every icon. A wrong name stops the page with an error in development and in
+    the tests, never shows a blank. The tag lives in `apps/jobs/templatetags/icons.py`, as
+    the job types are the jobs app's. Revisit when another app needs its own icons.
+D16. **Job type → icon, one mapping in the same module** (Claude's default, accepted, after
+    D4 and D6): demolition `hammer`, debris clearing `trash`, carrying materials `package`,
+    earthworks `shovel`, site cleaning `brush`, scaffolding `ladder`, bricklayer's helper
+    `wall`, drywall `layers-subtract`, plastering `trowel`, painting `paint`.
+    `{% job_type_icon job.job_type class="…" %}` uses it. Revisit when a job type is added
+    (a test fails until it has an icon).
+D17. **Where icons go in this iteration** (Claude's default, accepted, from D5): the menu button
+    (`menu-2` instead of "☰", its `aria-label` stays), "Log in" (`login`), "Register"
+    (`user-plus`), "Near me" (`map-pin`), "Chats" in the menu (`message-circle`), and the
+    job type on the job list card (before its name). Always left of the text, in the text's
+    colour (`currentColor`), 16 px in small buttons and 20 px on the card. The landing page
+    icons come with the landing page (iteration 3). The cards of "My jobs" and "My
+    applications" keep text only. Revisit when one of them looks bare next to the job list.
+D18. **Tabler Icons 3.58.0, from its npm package, checked against the package's sha512**
+    (Claude's default, accepted, as Leaflet in #42): only the 15 icons we use and Tabler's `LICENSE`
+    go to `templates/icons/`, listed in `CLAUDE.md` as downloaded files never edited by
+    hand. Revisit when Tabler is updated: the same download over the old files.
+
+## Tests (iteration 2)
+
+- Unit (D16): every job type has an icon, and its file is in `templates/icons/`.
+- Unit (D18): every icon file is Tabler's (its `icon-tabler-<name>` class), and
+  `templates/icons/LICENSE` is Tabler's MIT licence.
+- Unit (D15): the tag's output has `aria-hidden="true"`, the given class, no `width` or
+  `height`, and `stroke="currentColor"`; a name without a file raises an error.
+- Integration (D17): the menu button shows `menu-2` and no "☰"; a guest sees the "Log in"
+  and "Register" icons; "Near me" and "Chats" have theirs; a job card shows its job type's
+  icon.
