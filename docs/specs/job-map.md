@@ -1,6 +1,6 @@
 # Spec: job map and "Near me" (#42)
 
-Status: **agreed**, all three iterations built. I decided D1–D3 on 2026-12-13 and accepted Claude's defaults D4–D9 the
+Status: **draft** for iteration 4 (#191); iterations 1–3 built. I decided D1–D3 on 2026-12-13 and accepted Claude's defaults D4–D9 the
 same day, before any tests. Iteration 2 came from my manual check of iteration 1 (D10): I
 decided D10 and accepted D11–D17 on 2026-12-13, before its tests.
 
@@ -237,6 +237,50 @@ AC15. The job list has the tab "Map" to `/jobs/map/` with its filters.
 
 The map itself (tiles, marker taps, popups) is checked by hand on screenshots and by #179.
 
+## Iteration 4: the map next to the list on laptops (#191)
+
+On a laptop the job list was 1152 px wide, shifted right of where every other page stands,
+and the map was a tab away. I tried a local draft and chose three columns (D19).
+
+### Requirements
+
+R18. From 1366 px (D23) the job list page has three columns: the filters, the list, the map
+     (D19). Below 1366 px the page stays as it was (job-list.md D13, R16 here).
+R19. The list column has the site's standard width, 46rem, and stands where the content of
+     the other pages stands; the side columns share the rest; the filters keep 16rem and
+     stand next to the list (D20). The title and the count stand over the list (D24).
+R20. The map shows the markers of the list's current page (D21), with the popups of R13 and
+     "You" of R14; it stays in place while the list scrolls, 60% of the window high (D22).
+R21. From 1366 px the tabs "List" / "Map" are hidden; `/jobs/map/` stays as it is (D24).
+R22. Below 1366 px the map box is hidden and its script stops before building the map, so
+     no OpenStreetMap tile is loaded (D19).
+R23. The map box, its popups, its data and its script are one partial,
+     `jobs/_job_map.html`, included by the list and the map page; one function builds the
+     map's context for both views (R15).
+
+### Out of scope
+
+- A map next to the list between 1024 and 1366 px (under 200 px wide there, D19).
+- A marker for a hovered card; zooming to the list's markers by hand (D25).
+
+### Acceptance criteria
+
+Unit tests:
+
+AC16. The map's context for two jobs in Sendling and one in Moosach, with "Near me" on, holds
+      Sendling (2) and Moosach (1) and the worker's point as "you".
+
+Integration tests:
+
+AC17. The job list loads `leaflet.js` and `leaflet.css` and has the map box with the OSM
+      script; its `json_script` data holds the points of the page's jobs.
+AC18. With 21 open jobs, page 2 of the list has in its map data only the job of page 2.
+AC19. The map box on the list is hidden below 1366 px and the tabs are hidden from 1366 px
+      (their classes); `/jobs/map/` still passes AC10–AC15.
+
+No tile on a phone (R22) and the layout (R19) are checked by hand on screenshots at 360 and
+1440 px.
+
 ## Decisions
 
 D1. **"Near me" is computed on the server, from a point rounded to about 1 km** (mine,
@@ -256,6 +300,7 @@ D2. **The map has its own page, `/jobs/map/`** (mine, 2026-12-13). Each view doe
     then. Rejected: a switch on the home page (`/?view=map`, one view with branches); the
     map above the list (tiles for every visitor, half the phone screen). Costs: a new URL
     and view; the filters stand above both pages. Revisit when workers use only the map.
+    Changed by #191 (D19): from 1366 px the list loads the map too.
 D3. **One marker per place with the number of its jobs; the popup lists them** (mine,
     2026-12-13). After #41 all jobs of a place share its centre, so markers per job would lie
     on top of each other. Python groups the jobs, the template renders each popup (translated,
@@ -317,3 +362,33 @@ D18. **One script file for both search fields** (Claude's default). The job form
      script (#41) and the filter's would be the same ~25 lines; one file, read by both
      pages through `data-` attributes, keeps one copy to fix. Revisit when the two fields
      must behave differently.
+D19. **From 1366 px the list has the map on its right, the filters on its left** (mine,
+     2026-12-14, after a local draft). A laptop has room for both, so the worker sees the
+     jobs and where they are without switching tabs. Rejected: the filters above the list
+     (half of the screen empty); keeping the tabs (a switch to see the map). From 1366 px,
+     not 1024: with the standard middle the map would be under 200 px at 1280. Costs:
+     OpenStreetMap sees the IP of every list visitor from 1366 px, not only of those who
+     open the map (for `docs/SECURITY.md`); the list page loads `leaflet.js` on every
+     screen, from our server, though only laptops use it. Changes D2.
+D20. **The list in the middle at the site's standard width; the sides adapt** (mine,
+     2026-12-14). The list stands exactly where the content of every other page stands, so
+     the site does not jump between pages; the filters stay next to the list, the map takes
+     what is left. Revisit when the list needs more width than other pages.
+D21. **The map shows the list's current page** (mine, 2026-12-14; option A). The map then
+     says where the jobs I am reading are; it never shows a marker whose jobs are on another
+     page. Rejected: all found jobs (B: a marker "Sendling 5" next to a page with 2 of
+     them, and one more query). Costs: the jobs of other pages are not on the map; the map
+     page still shows them all. Revisit when workers look for jobs mostly on the map.
+D22. **The map is 60% of the window high, at least 20rem, and stays in place** (Claude's
+     default, accepted 2026-12-14: the 65vh of the map page was too high next to the
+     list). Revisit with D25.
+D23. **1366 px is a named breakpoint, `wide:`, in `tailwind/input.css`** (Claude's default).
+     The draft's `min-[1366px]:` came after `lg:` in the built CSS (Tailwind sorts px and rem
+     apart), so `lg:` won; a named breakpoint in rem (85.375rem) sorts with the others and
+     says what it is. Revisit when another page needs the same layout.
+D24. **The title and the count stand over the list; no tabs from 1366 px** (Claude's
+     default). Over the full width they stood at the screen's edges. The map page keeps its
+     URL for phones and shared links. Revisit when the map page is not used.
+D25. **The map fits all its markers, as on the map page** (Claude's default). A narrow, tall
+     map zooms out further than needed; with one page of jobs that is rarely more than
+     Munich. Revisit when workers say the map is too far out.
