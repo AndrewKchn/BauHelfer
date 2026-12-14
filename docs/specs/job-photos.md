@@ -368,6 +368,7 @@ D26. **The placeholder is a hard hat** (I asked for "something from construction
      and a traffic cone on the real list at 360 px in both themes; the brick wall read like a
      table, the cone like road works. Rejected: an icon per job type (8+ icons to keep), the
      BauHelfer initials (say nothing), a plain empty square.
+     **Changed by #84** (branding.md D20): the hard hat of the logo, in one colour.
 D27. **"3 photos" on the thumbnail**, as in the mockup: the worker sees at once how many
      photos there are. Until #19 there is no page that shows them all.
 D28. **The list loads the photos in one query** (`prefetch_related`). Without it Django asks

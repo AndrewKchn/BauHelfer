@@ -1,4 +1,4 @@
-{% load i18n static %}
+{% load i18n static icons %}
 {% comment %}
   The job filters (#18, docs/specs/job-list.md R12-R20; #42, docs/specs/job-map.md R7, R24,
   R25) with their scripts, above the job list and the job map (job-map.md D2): one form,
@@ -19,7 +19,7 @@
     {# cleaned_data: the form was checked by filter() in the view, so near is the #}
     {# point when it is valid and None otherwise. #}
     <button type="button" id="near-me-button" class="btn btn-primary btn-sm" aria-pressed="{% if filter_form.cleaned_data.near %}true{% else %}false{% endif %}">
-      {% translate "Near me" %}{% if filter_form.cleaned_data.near %} ✓{% endif %}
+      {% icon "map-pin" class="size-4" %}{% translate "Near me" %}{% if filter_form.cleaned_data.near %} ✓{% endif %}
     </button>
     {% if filter_form.cleaned_data.near %}
       {# Removes only the point; the other filters stay. #}

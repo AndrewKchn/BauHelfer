@@ -76,11 +76,11 @@ def test_other_jobs_that_are_over_keep_their_tab(as_employer, employer, status):
 
 
 def test_past_tab_comes_last_in_grey(as_employer, employer):
-    """After "Cancelled", labelled "Past", in the quiet grey (R22, D20).
+    """After "Cancelled", labelled "Past", in grey (R22, D20; #84, branding.md D11).
 
     1. Save a cancelled job next week and an open job that ended yesterday
     2. Open "My jobs"
-    3. Expect: the tabs cancelled, past; the badge "Past 1" with data-colour bg-base-300
+    3. Expect: the tabs cancelled, past; the badge "Past 1" with data-colour badge-secondary
     """
     make_job(employer, status=Job.Status.CANCELLED)
     make_job(employer, date=TODAY - DAY)
@@ -89,7 +89,7 @@ def test_past_tab_comes_last_in_grey(as_employer, employer):
 
     assert [status for status, _ in groups(response)] == ["cancelled", "past"]
     assertContains(response, ">Past 1</a>")
-    assertContains(response, 'data-colour="bg-base-300"')
+    assertContains(response, 'data-colour="badge-secondary"')
 
 
 def test_jobs_that_are_over_go_last_in_their_tab(as_employer, employer):

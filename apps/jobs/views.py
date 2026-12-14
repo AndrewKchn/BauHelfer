@@ -32,7 +32,7 @@ from django.views.generic import (
 from django.views.generic.detail import SingleObjectMixin
 
 from apps.accounts.forms import AppealForm
-from apps.accounts.models import Appeal, User
+from apps.accounts.models import Appeal, Skill, User
 from apps.accounts.views import RoleRequiredMixin
 from apps.chat.models import with_has_messages
 from apps.reviews.models import NO_RATING, Review
@@ -214,7 +214,7 @@ class MyJobsView(EmployerRequiredMixin, ListView):
     template_name = "jobs/my_jobs.html"
     context_object_name = "jobs"
     # In the order of Job.Status, each in the colour of its status (my-jobs.md D7); then
-    # "Past" in the quiet grey of "My applications" (my-applications.md R22, D20).
+    # "Past" in grey, as everything finished (#84, branding.md D11; a test checks it).
     tabs = (
         (Job.Status.OPEN, "badge-success"),
         (Job.Status.FILLED, "badge-info"),
@@ -222,7 +222,7 @@ class MyJobsView(EmployerRequiredMixin, ListView):
         (Job.Status.CANCELLED, "badge-error"),
         # Yellow: red is "Cancelled" already (#45, moderation.md D4).
         (Job.Status.REMOVED, "badge-warning"),
-        ("past", "bg-base-300"),
+        ("past", "badge-secondary"),
     )
 
     @override
@@ -261,7 +261,8 @@ class MyApplicationsView(WorkerRequiredMixin, ListView):
     template_name = "jobs/my_applications.html"
     context_object_name = "applications"
     # What the worker has to act on first, then what waits, then what is closed (D12); in
-    # the colours of the application status badges, "Withdrawn" and "Past" grey (D20).
+    # the colours of the application status badges, "Withdrawn" and "Past" grey (D20;
+    # #84, branding.md D11: only the five status colours, a test checks it).
     tabs = (
         (Application.Status.ACCEPTED, "badge-success"),
         # The next step of an accepted one, in the colour of the done jobs (#37 R7, D6).
@@ -272,8 +273,8 @@ class MyApplicationsView(WorkerRequiredMixin, ListView):
         (Application.Status.CANCELLED, "badge-secondary"),
         # The job's own status, yellow as on "My jobs" (#45, moderation.md D7).
         (Job.Status.REMOVED, "badge-warning"),
-        (Application.Status.WITHDRAWN, "bg-base-300"),
-        ("past", "bg-base-300"),
+        (Application.Status.WITHDRAWN, "badge-secondary"),
+        ("past", "badge-secondary"),
     )
 
     @override
@@ -469,8 +470,29 @@ class JobDoneView(EmployerRequiredMixin, SingleObjectMixin, View):
         return redirect("my_jobs")
 
 
+class LandingView(TemplateView):
+    """The landing page at / for guests (#84, branding.md D2, D23).
+
+    A logged-in user came for the jobs: a temporary redirect (302, D26) sends them on to the
+    job list, so the browser does not remember it and a guest after logout gets this page.
+    """
+
+    template_name = "jobs/landing.html"
+
+    @override
+    def get(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            return redirect("home")  # the job list at /jobs/ (D24)
+        return super().get(request, *args, **kwargs)
+
+    @override
+    def get_context_data(self, **kwargs):
+        # The 10 job types as links to the filtered job list (D25).
+        return super().get_context_data(**kwargs) | {"job_types": Skill.choices}
+
+
 class JobListView(ListView):
-    """The home page: open jobs that have not started yet, for everyone (#18, spec R1-R4).
+    """The job list at /jobs/: open jobs that have not started yet, for everyone (#18, R1-R4).
 
     No login mixin: guests see the list too (spec D1).
     """

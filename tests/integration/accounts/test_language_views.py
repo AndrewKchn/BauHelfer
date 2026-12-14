@@ -103,7 +103,7 @@ def test_logged_in_switch_is_saved_in_the_profile(client, worker):
 
     worker.refresh_from_db()
     assert worker.preferred_language == "uk"
-    assert page_language(client.get("/")) == "uk"
+    assert page_language(client.get(reverse("home"))) == "uk"
 
 
 def test_profile_language_wins_over_the_cookie(client, worker):
@@ -118,7 +118,7 @@ def test_profile_language_wins_over_the_cookie(client, worker):
     client.cookies[COOKIE] = "de"
     client.force_login(worker)
 
-    response = client.get("/")
+    response = client.get(reverse("home"))
 
     assert page_language(response) == "ru"
 

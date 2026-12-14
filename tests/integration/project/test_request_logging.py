@@ -39,13 +39,13 @@ def test_page_is_logged_with_method_path_status_and_time(client, caplog):
     """Opening a page writes one INFO line: method, path, status, time (R2, AC2).
 
     1. Open the home page
-    2. Expect: one INFO record from config.middleware, "GET / 200 <n>ms"
+    2. Expect: one INFO record from config.middleware, "GET /jobs/ 200 <n>ms"
     """
     client.get(reverse("home"))
 
     [record] = [r for r in caplog.records if r.name == "config.middleware"]
     assert record.levelname == "INFO"
-    assert re.fullmatch(r"GET / 200 \d+ms", record.getMessage())
+    assert re.fullmatch(r"GET /jobs/ 200 \d+ms", record.getMessage())
 
 
 def test_post_with_redirect_is_logged_with_its_status(client, caplog):

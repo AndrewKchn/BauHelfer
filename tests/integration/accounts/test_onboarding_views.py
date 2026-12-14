@@ -316,4 +316,9 @@ def test_menu_logout_button_is_inside_the_post_form(client):
     )
     assert form is not None
     assert 'name="csrfmiddlewaretoken"' in form[1]
-    assert re.search(r'<button type="submit"[^>]*>\s*Log out\s*</button>', form[1])
+    # The icon before the word comes from #84 (branding.md D19).
+    assert re.search(
+        r'<button type="submit"[^>]*>(?:\s*<svg\b.*?</svg>)?\s*Log out\s*</button>',
+        form[1],
+        re.DOTALL,
+    )

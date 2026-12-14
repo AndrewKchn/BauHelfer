@@ -293,7 +293,7 @@ def test_save_built_screenshots(page):
     )
     page.emulate_media(color_scheme="light")
     page.set_viewport_size(MOCKUP)
-    shoot(page, "/", "jobs-list")
+    shoot(page, "/jobs/", "jobs-list")  # a guest gets the landing page at / (#84)
     # "Near me" in Ludwigsvorstadt, 10 km: the three jobs and "You" (#42); tiles from OSM.
     shoot(page, "/jobs/map/?near=48.13,11.56&km=10", "map")
     log_in(page, "ana@example.com")

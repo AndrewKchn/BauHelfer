@@ -110,7 +110,8 @@ def test_every_page_fits_a_phone_in_german(new_context):
     too_wide = pages_too_wide(
         guest,
         [
-            "/",
+            "/",  # the landing page (#84)
+            "/jobs/",
             f"/jobs/{open_job.pk}/",
             f"/accounts/employers/{employer.pk}/",
             "/accounts/login/",

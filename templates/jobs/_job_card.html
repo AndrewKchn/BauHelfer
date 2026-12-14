@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n icons %}
 {# One job on the job list (#18), as in the UI mockup "Jobs list": type and rate, then place #}
 {# and time, then how many workers are still needed (#24: minus the accepted ones). No #}
 {# address or description (spec D1, R7). #}
@@ -10,7 +10,8 @@
   {% include "jobs/_job_thumbnail.html" with photos=job.photos.all %}
   <div class="min-w-0 flex-1">
     <div class="flex items-start justify-between gap-2">
-      <p class="min-w-0 text-base font-semibold break-words hyphens-auto"><a href="{% url 'job_detail' job.pk %}" class="link link-hover">{{ job.get_job_type_display }}</a></p>
+      {# The job type's icon before its name (#84, D16, D17); shrink-0 keeps it whole when the name wraps. #}
+      <p class="flex min-w-0 items-start gap-1.5 text-base font-semibold break-words hyphens-auto">{% job_type_icon job.job_type class="mt-0.5 size-5 shrink-0" %}<a href="{% url 'job_detail' job.pk %}" class="link link-hover min-w-0">{{ job.get_job_type_display }}</a></p>
       <p class="shrink-0 text-end text-base font-semibold">{% blocktranslate with rate=job.hourly_rate %}{{ rate }} €/h{% endblocktranslate %}</p>
     </div>
     {# The district has a line of its own and is cut with "…" if it does not fit (the longest #}
@@ -18,7 +19,9 @@
     {# job page (#19), linked from the job type (job-detail.md D6). Spec D8. #}
     {# With "Near me" the distance follows the place and is never cut: only the name is #}
     {# (#42, job-map.md R6, D7). floatformat writes 1,2 in German, 1.2 in English. #}
-    <p class="flex gap-1 text-sm text-base-content/70">
+    {# The pin before the district (#84, D21), kept whole while the name is cut. #}
+    <p class="flex items-center gap-1 text-sm text-base-content/70">
+      {% icon "map-pin" class="size-4 shrink-0" %}
       <span class="truncate">{{ job.get_place_display }}</span>
       {% if job.distance_km is not None %}
         <span class="shrink-0">· {% blocktranslate with km=job.distance_km|floatformat:1 %}{{ km }} km{% endblocktranslate %}</span>

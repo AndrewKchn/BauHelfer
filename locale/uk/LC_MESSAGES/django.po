@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 00:38+0100\n"
+"POT-Creation-Date: 2026-12-14 16:04+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1277,7 +1277,8 @@ msgid "My applications"
 msgstr "Мої заявки"
 
 #: templates/base.html templates/jobs/_job_filters.html
-#: templates/jobs/job_form.html templates/jobs/my_jobs.html
+#: templates/jobs/job_form.html templates/jobs/landing.html
+#: templates/jobs/my_jobs.html
 msgid "Post a job"
 msgstr "Розмістити вакансію"
 
@@ -1297,8 +1298,8 @@ msgstr "Вийти"
 msgid "Log in"
 msgstr "Увійти"
 
-#: templates/base.html templates/registration/login.html
-#: templates/registration/register.html
+#: templates/base.html templates/jobs/landing.html
+#: templates/registration/login.html templates/registration/register.html
 msgid "Register"
 msgstr "Реєстрація"
 
@@ -1896,7 +1897,7 @@ msgstr[1] "%(counter)s робітники"
 msgstr[2] "%(counter)s робітників"
 msgstr[3] "%(counter)s робітника"
 
-#: templates/jobs/job_detail.html
+#: templates/jobs/job_detail.html templates/jobs/landing.html
 msgid "Apply"
 msgstr "Подати заявку"
 
@@ -1999,13 +2000,63 @@ msgstr[3] "%(counter)s вакансії за містом — лише у спи
 msgid "Map of the jobs"
 msgstr "Мапа вакансій"
 
+#: templates/jobs/landing.html
+msgid "Construction jobs in Munich"
+msgstr "Вакансії на будовах Мюнхена"
+
+#: templates/jobs/landing.html
+msgid "Short jobs on building sites. Apply in a minute, in your language."
+msgstr ""
+"Короткострокова робота на будовах. Подайте заявку за хвилину своєю мовою."
+
+#: templates/jobs/landing.html templates/jobs/my_applications.html
+msgid "Find a job"
+msgstr "Знайти роботу"
+
+#: templates/jobs/landing.html
+msgid "Jobs by type"
+msgstr "Вакансії за видами робіт"
+
+#: templates/jobs/landing.html
+msgid "Speak your language"
+msgstr "Говоріть своєю мовою"
+
+#: templates/jobs/landing.html
+msgid "Write in your language: BauHelfer translates the job and the chat for the other side. The original is always one tap away."
+msgstr "Пишіть своєю мовою: BauHelfer перекладає вакансію і чат для іншої сторони. Оригінал завжди в один дотик."
+
+#: templates/jobs/landing.html
+msgid "How it works"
+msgstr "Як це працює"
+
+#: templates/jobs/landing.html
+msgid "Filter by job type, district and date, or open the map."
+msgstr "Фільтруйте за видом роботи, районом і датою або відкрийте карту."
+
+#: templates/jobs/landing.html
+msgid "Say how many workers you bring."
+msgstr "Вкажіть, скільки робітників ви приведете."
+
+#: templates/jobs/landing.html
+msgid "Get accepted"
+msgstr "Вас приймають"
+
+#: templates/jobs/landing.html
+msgid "Agree on the details in the chat and leave a review after the job."
+msgstr "Обговоріть деталі в чаті й залиште відгук після роботи."
+
+#: templates/jobs/landing.html
+msgid "Ready to start?"
+msgstr "Готові почати?"
+
+#: templates/jobs/landing.html
+msgid "Registration is free. Then choose: you look for work or for workers."
+msgstr ""
+"Реєстрація безкоштовна. Потім оберіть: ви шукаєте роботу чи робітників."
+
 #: templates/jobs/my_applications.html
 msgid "You have not applied to any job yet."
 msgstr "Ви ще не подавали заявок."
-
-#: templates/jobs/my_applications.html
-msgid "Find a job"
-msgstr "Знайти роботу"
 
 #: templates/jobs/my_jobs.html
 msgid "You have not posted any jobs yet."

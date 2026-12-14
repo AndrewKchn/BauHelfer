@@ -60,9 +60,12 @@ Copy `.env.example` to `.env` before the first run.
   `tailwind/daisyui-theme.mjs` (daisyUI 5.7.47, both from the same release, used only while
   building CSS), `static/js/htmx.min.js` (HTMX 2.0.10) and `static/leaflet/` (Leaflet
   1.9.4: `leaflet.js` with its `.js.map`, which collectstatic needs, `leaflet.css`,
-  `images/`, `LICENSE`; from the npm package, checked against its sha512, #42). Marked
-  `linguist-vendored` in `.gitattributes`. To update: download the new release file over the
-  old one, change the version here and in `docs/PLAN.md`, rebuild CSS, run the tests.
+  `images/`, `LICENSE`; from the npm package, checked against its sha512, #42) and
+  `templates/icons/` (Tabler Icons 3.58.0: only the outline icons we use and `LICENSE`, from
+  the npm package, checked against its sha512; put into pages by `{% icon %}` from
+  `apps/jobs/templatetags/icons.py`, #84). Marked `linguist-vendored` in `.gitattributes`.
+  To update: download the new release file over the old one, change the version here and
+  in `docs/PLAN.md`, rebuild CSS, run the tests.
 - `docs/PLAN.md` — plan; `docs/AI_LOG.md` — log of AI-assisted work; `docs/SECURITY.md` —
   what is protected, where, which tests check it, known limitations
 - `docs/adr/` — architecture decision records: the big decisions, each linking down to its spec
