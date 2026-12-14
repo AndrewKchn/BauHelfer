@@ -3767,3 +3767,23 @@ from 400 px. makemessages guessed wrong fuzzy translations ("Get accepted" → "
 рабочих"), fixed by hand; back-translation found the German "Tipp" (a hint, not a tap). A
 mutation check showed a test passing with "Post a job" pointing at the login page: its regex
 matched across two links.
+
+## 2026-12-14 · #132 Own 404 and 500 pages on base.html
+
+**Task:** own 404 and 500 pages on `base.html` with a link back to the job list, with
+Django's built-in error views only.
+
+**My decisions:** on the 500 page I kept only the logo, because Django renders it without
+the request; I rejected our own `handler500`. The 404 page keeps the full header, so a lost
+user can go on from there. I wanted to cover every error, so I added `403.html`,
+`403_csrf.html` and `400.html` (405 and errors in HTMX requests need code: ideas in #100);
+the 400 text names its one real case, more than 100 files. Tests must be independent and
+must not affect each other, so a language left on by one test is reset by a shared fixture
+for all of them; I had the run time measured (+0.07 s). I kept the Polish and Turkish back
+buttons in the same form as the existing ones.
+
+**What went wrong:** the first tests passed without the page's `<h1>` (`<title>` repeats the
+text); a mutation check found it. The 400 test showed the 400 page crashing into a 500: our
+two context processors read `request.user`, which a request with a foreign `Host` never
+gets. Running the error tests with others showed a German form label in a unit test: a
+language left on by an earlier test, also by the #47 footer test.

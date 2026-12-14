@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# Django's own page_not_found view shows this page when DEBUG is off: a wrong address or #}
+{# an old link (#132). It renders with the request, so the header is the usual one. #}
+
+{% block title %}{% translate "Page not found" %} · BauHelfer{% endblock %}
+
+{% block content %}
+  <div class="card bg-base-100 shadow-sm">
+    <div class="card-body">
+      <h1 class="card-title text-2xl">{% translate "Page not found" %}</h1>
+      <p>{% translate "This page does not exist or has been removed. The link may be old." %}</p>
+      <a href="{% url 'home' %}" class="btn btn-primary mt-4 w-full">{% translate "Back to the job list" %}</a>
+    </div>
+  </div>
+{% endblock %}

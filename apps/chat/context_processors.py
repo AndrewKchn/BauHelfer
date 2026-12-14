@@ -13,9 +13,15 @@ from .models import unread_count
 def unread_messages(request):
     """`unread_messages`: the count for a logged-in worker or employer, 0 for anyone else.
 
-    A guest or a user without a role has no chats: 0 without asking the database.
+    A guest or a user without a role has no chats: 0 without asking the database. So is a
+    request without `user`: a middleware before the login one stopped it, e.g. a foreign
+    Host, and Django still renders 400.html with it (#132, error-pages.md D3).
     """
-    user = request.user
-    if user.is_authenticated and user.role in (User.Role.WORKER, User.Role.EMPLOYER):
+    user = getattr(request, "user", None)
+    if (
+        user is not None
+        and user.is_authenticated
+        and user.role in (User.Role.WORKER, User.Role.EMPLOYER)
+    ):
         return {"unread_messages": unread_count(user)}
     return {"unread_messages": 0}

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 16:04+0100\n"
+"POT-Creation-Date: 2026-12-14 18:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1050,6 +1050,67 @@ msgstr "Bewertungen"
 msgid "Review published."
 msgstr "Bewertung veröffentlicht."
 
+#: templates/400.html
+msgid "Bad request"
+msgstr "Fehlerhafte Anfrage"
+
+#: templates/400.html
+msgid ""
+"We could not process this request, for example because it had too many "
+"files. Please open the page again."
+msgstr ""
+"Wir konnten diese Anfrage nicht verarbeiten, zum Beispiel weil sie zu viele "
+"Dateien enthielt. Bitte öffnen Sie die Seite erneut."
+
+#: templates/400.html templates/403.html templates/403_csrf.html
+#: templates/404.html templates/500.html
+msgid "Back to the job list"
+msgstr "Zurück zur Jobliste"
+
+#: templates/403.html
+msgid "No access"
+msgstr "Kein Zugriff"
+
+#: templates/403.html
+msgid ""
+"This page is for another type of account: workers and employers each have "
+"their own pages."
+msgstr ""
+"Diese Seite ist für eine andere Kontoart: Helfer und Auftraggeber haben "
+"jeweils eigene Seiten."
+
+#: templates/403_csrf.html
+msgid "The form is out of date"
+msgstr "Das Formular ist veraltet"
+
+#: templates/403_csrf.html
+msgid ""
+"Please open the page again and send the form once more. This happens after "
+"logging in or out in another tab."
+msgstr ""
+"Bitte öffnen Sie die Seite erneut und senden Sie das Formular noch einmal. "
+"Das passiert nach einer An- oder Abmeldung in einem anderen Tab."
+
+#: templates/404.html
+msgid "Page not found"
+msgstr "Seite nicht gefunden"
+
+#: templates/404.html
+msgid "This page does not exist or has been removed. The link may be old."
+msgstr ""
+"Diese Seite gibt es nicht oder sie wurde entfernt. Vielleicht ist der Link "
+"veraltet."
+
+#: templates/500.html
+msgid "Something went wrong"
+msgstr "Etwas ist schiefgelaufen"
+
+#: templates/500.html
+msgid "An error happened on our side. Please try again in a few minutes."
+msgstr ""
+"Bei uns ist ein Fehler aufgetreten. Bitte versuchen Sie es in ein paar "
+"Minuten noch einmal."
+
 #: templates/_appeal.html
 #, python-format
 msgid "You appealed on %(date)s."
@@ -2003,8 +2064,12 @@ msgid "Speak your language"
 msgstr "In Ihrer Sprache"
 
 #: templates/jobs/landing.html
-msgid "Write in your language: BauHelfer translates the job and the chat for the other side. The original is always one tap away."
-msgstr "Schreiben Sie in Ihrer Sprache: BauHelfer übersetzt den Job und den Chat für die andere Seite. Das Original sehen Sie jederzeit mit einem Fingertipp."
+msgid ""
+"Write in your language: BauHelfer translates the job and the chat for the "
+"other side. The original is always one tap away."
+msgstr ""
+"Schreiben Sie in Ihrer Sprache: BauHelfer übersetzt den Job und den Chat für "
+"die andere Seite. Das Original sehen Sie jederzeit mit einem Fingertipp."
 
 #: templates/jobs/landing.html
 msgid "How it works"

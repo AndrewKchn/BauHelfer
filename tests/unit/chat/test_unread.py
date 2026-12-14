@@ -6,8 +6,10 @@ read, the badge and the "Chats" page are in test_unread_views.py.
 
 import pytest
 from django.db import connection
+from django.test import RequestFactory
 from django.test.utils import CaptureQueriesContext
 
+from apps.chat.context_processors import unread_messages
 from apps.chat.models import unread_count
 from tests.support.chat import NOW, apply, write
 from tests.support.factories import make_employer, make_worker
@@ -68,3 +70,19 @@ def test_unread_count_is_one_query(application, employer, worker):
         count = unread_count(employer)
 
     assert (count, len(queries)) == (2, 1)
+
+
+@pytest.mark.story(132)
+def test_unread_messages_is_zero_for_a_request_without_user():
+    """The header badge works when a middleware stopped the request before the login one.
+
+    (#132, error-pages.md R11, D3: a foreign Host stops it in CommonMiddleware, and the
+    400 page is still rendered with the request.)
+
+    1. Build a request that never got `user`
+    2. Ask the context processor for the unread count
+    3. Expect: 0, no error
+    """
+    request = RequestFactory().get("/")
+
+    assert unread_messages(request) == {"unread_messages": 0}
