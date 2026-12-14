@@ -3,7 +3,8 @@
 Status: **agreed for iteration 1**, before any tests; **iteration 2 agreed** (D15–D18, Claude's defaults, accepted). I decided D1, D2, D4–D6 and D11 on
 2026-12-14 and accepted Claude's recommendation D3 and defaults D7–D10. I decided D19–D21
 on 2026-12-14. **Iteration 3 agreed** on 2026-12-14: D22 and D24 mine, D23 Claude's draft
-that I accepted, D25 and D26 Claude's defaults, accepted.
+that I accepted, D25 and D26 Claude's defaults, accepted. After the first screenshots
+on 2026-12-14: D27 and D28 mine.
 
 ## Goal
 
@@ -179,6 +180,7 @@ D17. **Where icons go in this iteration** (Claude's default, accepted, from D5):
     applications" keep text only. Revisit when one of them looks bare next to the job list.
     **Changed by D19**: every item of the menu gets an icon, not only "Chats".
     **Changed by D21**: the district gets `map-pin` on those cards too.
+    **Changed by D27**: the icons of "Log in" and "Register" show only from 400 px.
 D18. **Tabler Icons 3.58.0, from its npm package, checked against the package's sha512**
     (Claude's default, accepted, as Leaflet in #42): only the 15 icons we use and Tabler's `LICENSE`
     go to `templates/icons/`, listed in `CLAUDE.md` as downloaded files never edited by
@@ -252,6 +254,8 @@ D23. **The texts of the landing page** (Claude's draft, accepted by me, 2026-12-
     in onboarding (#10), so Claude's first draft "Workers and employers use the same
     account" was wrong and was replaced. New strings are translated into the 6 languages
     as in `CLAUDE.md`. Revisit when the site does something the texts should mention.
+    **Changed by D28**: a block about translation, and step 2 says only "Say how many
+    workers you bring."
 D24. **The job list keeps the URL name `home` and moves to `/jobs/`; the landing page is
     `landing` at `/`** (mine, 2026-12-14; option A). One line of `config/urls.py` changes,
     and every link to the job list (14 in the code, about 30 test files) goes to `/jobs/`
@@ -262,6 +266,10 @@ D24. **The job list keeps the URL name `home` and moves to `/jobs/`; the landing
     (honest names, but about 45 files change, and a link missed in the job filters would
     send a guest to the landing page). Revisit when the URL names are cleaned up for
     another reason.
+    **Correction** (2026-12-14, found when the code ran): "the old tests stay as they are"
+    was wrong. 8 old tests in 5 files wrote the path `"/"` as a string, or found the header
+    logo by the name `home`; only their paths changed (`/jobs/`, `reverse("home")`, the
+    logo `reverse("landing")`), what they check stayed the same.
 D25. **Smaller choices of the landing page** (Claude's defaults, accepted): the logo in
     the header links to `landing` (`/`), so a guest gets the landing page and a logged-in
     user the job list through D3's redirect; the page extends `base.html` (the header and
@@ -272,6 +280,26 @@ D26. **The redirect of a logged-in user from `/` is a 302** (Claude's default, a
     temporary redirect, as it depends on who asks; a browser does not remember it, so after
     logout `/` shows the landing page again. Revisit when `/` shows logged-in users
     something.
+D27. **The icons of "Log in" and "Register" in the header show only from 400 px** (mine,
+    2026-12-14; option A). The screenshots of the landing page showed that the D17 icons
+    make the guest's header wider than a 360 px phone in German (5 px) and Romanian
+    (19 px), on every page, so the page slides sideways. Below 400 px the two buttons are
+    text only, as before D17; the text is what a worker needs. Rejected: B, icons without
+    text on a narrow screen (a worker who reads little German may not know the "log in"
+    icon); C, no icons in the header at all (loses them on every screen, against D5).
+    Revisit when the header gets another button.
+D28. **A block "Speak your language" between "Jobs by type" and "How it works"** (mine,
+    2026-12-14; option A, after I noticed the page said almost nothing about translation
+    and nothing about the chat in different languages). Tabler's `language` icon, the
+    title "Speak your language" and "Write in your language: BauHelfer translates the job
+    and the chat for the other side. The original is always one tap away." It says only
+    what the site does: the job (`apps/jobs/shown_text.py`) and the chat messages
+    (`apps/chat/shown_text.py`) are translated into the reader's language, both with
+    "Show original"; reviews are not, so they are not named. Step 2 of D23 loses "The job
+    is shown in your language." (now a repeat). Rejected: B, only a sentence in step 3
+    (the main feature in small print); C, a sentence in the hero (the first screen is
+    already full, and longer in German). Revisit when another kind of text is translated
+    or stops being translated.
 
 ## Tests (iteration 3)
 
@@ -285,4 +313,8 @@ D26. **The redirect of a logged-in user from `/` is a 302** (Claude's default, a
   registration; the three steps with their icons; the tab title.
 - Integration (D25): ten links to `/jobs/?job_type=<type>`, one per job type, each with its
   icon; the header logo links to `/`.
+- Integration (D28): the block "Speak your language" with the `language` icon, before
+  "How it works".
+- Integration (D27): the "Log in" and "Register" icons in the header carry the class that
+  hides them below 400 px.
 - The existing translation test: every new string is translated into the 6 languages.
