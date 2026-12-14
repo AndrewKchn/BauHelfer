@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 00:38+0100\n"
+"POT-Creation-Date: 2026-12-14 16:04+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1275,7 +1275,8 @@ msgid "My applications"
 msgstr "Meine Bewerbungen"
 
 #: templates/base.html templates/jobs/_job_filters.html
-#: templates/jobs/job_form.html templates/jobs/my_jobs.html
+#: templates/jobs/job_form.html templates/jobs/landing.html
+#: templates/jobs/my_jobs.html
 msgid "Post a job"
 msgstr "Job einstellen"
 
@@ -1295,8 +1296,8 @@ msgstr "Abmelden"
 msgid "Log in"
 msgstr "Anmelden"
 
-#: templates/base.html templates/registration/login.html
-#: templates/registration/register.html
+#: templates/base.html templates/jobs/landing.html
+#: templates/registration/login.html templates/registration/register.html
 msgid "Register"
 msgstr "Registrieren"
 
@@ -1879,7 +1880,7 @@ msgid_plural "%(counter)s workers"
 msgstr[0] "%(counter)s Helfer"
 msgstr[1] "%(counter)s Helfer"
 
-#: templates/jobs/job_detail.html
+#: templates/jobs/job_detail.html templates/jobs/landing.html
 msgid "Apply"
 msgstr "Bewerben"
 
@@ -1979,13 +1980,68 @@ msgstr[1] "%(counter)s Jobs außerhalb der Stadt stehen nur in der Liste"
 msgid "Map of the jobs"
 msgstr "Karte der Jobs"
 
+#: templates/jobs/landing.html
+msgid "Construction jobs in Munich"
+msgstr "Baustellen-Jobs in München"
+
+#: templates/jobs/landing.html
+msgid "Short jobs on building sites. Apply in a minute, in your language."
+msgstr ""
+"Kurze Jobs auf Baustellen. Bewerben Sie sich in einer Minute, in Ihrer "
+"Sprache."
+
+#: templates/jobs/landing.html templates/jobs/my_applications.html
+msgid "Find a job"
+msgstr "Job finden"
+
+#: templates/jobs/landing.html
+msgid "Jobs by type"
+msgstr "Jobs nach Art der Arbeit"
+
+#: templates/jobs/landing.html
+msgid "Speak your language"
+msgstr "In Ihrer Sprache"
+
+#: templates/jobs/landing.html
+msgid "Write in your language: BauHelfer translates the job and the chat for the other side. The original is always one tap away."
+msgstr "Schreiben Sie in Ihrer Sprache: BauHelfer übersetzt den Job und den Chat für die andere Seite. Das Original sehen Sie jederzeit mit einem Fingertipp."
+
+#: templates/jobs/landing.html
+msgid "How it works"
+msgstr "So funktioniert es"
+
+#: templates/jobs/landing.html
+msgid "Filter by job type, district and date, or open the map."
+msgstr ""
+"Filtern Sie nach Art der Arbeit, Stadtteil und Datum oder öffnen Sie die "
+"Karte."
+
+#: templates/jobs/landing.html
+msgid "Say how many workers you bring."
+msgstr "Geben Sie an, wie viele Helfer Sie mitbringen."
+
+#: templates/jobs/landing.html
+msgid "Get accepted"
+msgstr "Angenommen werden"
+
+#: templates/jobs/landing.html
+msgid "Agree on the details in the chat and leave a review after the job."
+msgstr ""
+"Klären Sie die Details im Chat und geben Sie nach dem Job eine Bewertung ab."
+
+#: templates/jobs/landing.html
+msgid "Ready to start?"
+msgstr "Bereit loszulegen?"
+
+#: templates/jobs/landing.html
+msgid "Registration is free. Then choose: you look for work or for workers."
+msgstr ""
+"Die Registrierung ist kostenlos. Danach wählen Sie, ob Sie Arbeit oder "
+"Helfer suchen."
+
 #: templates/jobs/my_applications.html
 msgid "You have not applied to any job yet."
 msgstr "Sie haben sich noch auf keinen Job beworben."
-
-#: templates/jobs/my_applications.html
-msgid "Find a job"
-msgstr "Job finden"
 
 #: templates/jobs/my_jobs.html
 msgid "You have not posted any jobs yet."

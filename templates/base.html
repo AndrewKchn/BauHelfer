@@ -18,7 +18,8 @@
   <header class="navbar bg-base-100 shadow-sm">
     <div class="flex-1">
       {# The logo and the word, one link (#84, D9). alt="": the word already names the link. #}
-      <a href="{% url 'home' %}" class="btn btn-ghost gap-2 px-2 text-xl sm:px-4">
+      {# To the landing page; a logged-in user goes on from there to the job list (D25). #}
+      <a href="{% url 'landing' %}" class="btn btn-ghost gap-2 px-2 text-xl sm:px-4">
         <img src="{% static 'img/logo.svg' %}" alt="" class="size-7">
         {# The word in two theme colours, "Helfer" in the accent like the helmet (D13); one word for screen readers. #}
         <span>Bau<span class="text-accent">Helfer</span></span>
@@ -76,9 +77,10 @@
             </details>
           </div>
         {% else %}
+          {# The two icons show only from 400 px: below it German and Romanian do not fit in a 360 px header (branding.md D27). #}
           <div class="flex items-center gap-1 sm:gap-2">
-            <a href="{% url 'login' %}" class="btn btn-ghost btn-sm gap-1 px-2 sm:px-3">{% icon "login" class="size-4" %}{% translate "Log in" %}</a>
-            <a href="{% url 'register' %}" class="btn btn-primary btn-sm gap-1 px-2 sm:px-3">{% icon "user-plus" class="size-4" %}{% translate "Register" %}</a>
+            <a href="{% url 'login' %}" class="btn btn-ghost btn-sm gap-1 px-2 sm:px-3">{% icon "login" class="hidden size-4 min-[400px]:block" %}{% translate "Log in" %}</a>
+            <a href="{% url 'register' %}" class="btn btn-primary btn-sm gap-1 px-2 sm:px-3">{% icon "user-plus" class="hidden size-4 min-[400px]:block" %}{% translate "Register" %}</a>
           </div>
         {% endif %}
       {% endblock %}

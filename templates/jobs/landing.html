@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load i18n static icons %}
+
+{# The landing page for guests (#84, docs/specs/branding.md D2, D22–D25): hero, job types, #}
+{# "How it works", a closing call to action. Logged-in users never see it (LandingView). #}
+
+{% block title %}{% translate "Construction jobs in Munich" %} · BauHelfer{% endblock %}
+
+{% block content %}
+  {# The hero (D22): the photo fills the block, cut around the worker; the dark layer of the #}
+  {# theme's neutral colour keeps the white text readable. -mx-4 -mt-6: edge to edge on a #}
+  {# phone, over main's padding. alt="": decorative, the headline says what the page is. #}
+  <section class="relative -mx-4 -mt-6 flex min-h-[70svh] items-end overflow-hidden sm:mx-0 sm:mt-0 sm:min-h-96 sm:rounded-box">
+    <img src="{% static 'img/hero.webp' %}" alt="" width="1024" height="576" fetchpriority="high"
+         class="absolute inset-0 size-full object-cover object-[62%_center]">
+    <div class="absolute inset-0 bg-gradient-to-t from-neutral/90 via-neutral/50 to-neutral/10"></div>
+    <div class="relative p-6 text-neutral-content">
+      <h1 class="text-3xl font-bold">{% translate "Construction jobs in Munich" %}</h1>
+      <p class="mt-2 text-lg">{% translate "Short jobs on building sites. Apply in a minute, in your language." %}</p>
+      <div class="mt-5 flex flex-wrap gap-3">
+        <a href="{% url 'home' %}" class="btn btn-primary">{% icon "search" class="size-5" %}{% translate "Find a job" %}</a>
+        {# As the guest's "Post a job" in the job filters: an employer starts by registering. #}
+        <a href="{% url 'register' %}" class="btn btn-accent">{% icon "square-plus" class="size-5" %}{% translate "Post a job" %}</a>
+      </div>
+    </div>
+  </section>
+
+  {# The 10 job types as links to the job list filtered by that type (D25, the filter of #18). #}
+  <section class="mt-10">
+    <h2 class="text-xl font-bold">{% translate "Jobs by type" %}</h2>
+    <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+      {% for value, label in job_types %}
+        <li>
+          <a href="{% url 'home' %}?job_type={{ value }}"
+             class="flex h-full items-center gap-2 rounded-box bg-base-100 p-3 font-medium shadow-sm hover:bg-base-300">
+            {% job_type_icon value class="size-6 shrink-0 text-accent" %}
+            {# Long German words ("Baustellenreinigung") break inside the card, not past it. #}
+            <span class="min-w-0 wrap-break-word hyphens-auto">{{ label }}</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  {# Translation, the main feature for a worker who reads little German (D28). #}
+  <section class="mt-10 flex items-start gap-4 rounded-box bg-base-100 p-4 shadow-sm">
+    {% icon "language" class="size-10 shrink-0 text-accent" %}
+    <div>
+      <h2 class="text-xl font-bold">{% translate "Speak your language" %}</h2>
+      <p class="mt-1">{% translate "Write in your language: BauHelfer translates the job and the chat for the other side. The original is always one tap away." %}</p>
+    </div>
+  </section>
+
+  {# "How it works" in 3 steps, from a worker's side (D23, D28). #}
+  <section class="mt-10">
+    <h2 class="text-xl font-bold">{% translate "How it works" %}</h2>
+    <ol class="mt-4 grid gap-4 sm:grid-cols-3">
+      <li class="rounded-box bg-base-100 p-4 shadow-sm">
+        {% icon "search" class="size-8 text-accent" %}
+        <h3 class="mt-2 font-bold">1. {% translate "Find a job" %}</h3>
+        <p class="mt-1 text-sm">{% translate "Filter by job type, district and date, or open the map." %}</p>
+      </li>
+      <li class="rounded-box bg-base-100 p-4 shadow-sm">
+        {% icon "send" class="size-8 text-accent" %}
+        <h3 class="mt-2 font-bold">2. {% translate "Apply" %}</h3>
+        <p class="mt-1 text-sm">{% translate "Say how many workers you bring." %}</p>
+      </li>
+      <li class="rounded-box bg-base-100 p-4 shadow-sm">
+        {% icon "circle-check" class="size-8 text-accent" %}
+        <h3 class="mt-2 font-bold">3. {% translate "Get accepted" %}</h3>
+        <p class="mt-1 text-sm">{% translate "Agree on the details in the chat and leave a review after the job." %}</p>
+      </li>
+    </ol>
+  </section>
+
+  {# The closing call to action (D23): an account has one role, chosen after registering (#10). #}
+  <section class="mt-10 rounded-box bg-base-100 p-6 text-center shadow-sm">
+    <h2 class="text-xl font-bold">{% translate "Ready to start?" %}</h2>
+    <p class="mt-2">{% translate "Registration is free. Then choose: you look for work or for workers." %}</p>
+    <a href="{% url 'register' %}" class="btn btn-primary mt-4">{% icon "user-plus" class="size-5" %}{% translate "Register" %}</a>
+  </section>
+{% endblock %}

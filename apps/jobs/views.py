@@ -32,7 +32,7 @@ from django.views.generic import (
 from django.views.generic.detail import SingleObjectMixin
 
 from apps.accounts.forms import AppealForm
-from apps.accounts.models import Appeal, User
+from apps.accounts.models import Appeal, Skill, User
 from apps.accounts.views import RoleRequiredMixin
 from apps.chat.models import with_has_messages
 from apps.reviews.models import NO_RATING, Review
@@ -470,8 +470,29 @@ class JobDoneView(EmployerRequiredMixin, SingleObjectMixin, View):
         return redirect("my_jobs")
 
 
+class LandingView(TemplateView):
+    """The landing page at / for guests (#84, branding.md D2, D23).
+
+    A logged-in user came for the jobs: a temporary redirect (302, D26) sends them on to the
+    job list, so the browser does not remember it and a guest after logout gets this page.
+    """
+
+    template_name = "jobs/landing.html"
+
+    @override
+    def get(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            return redirect("home")  # the job list at /jobs/ (D24)
+        return super().get(request, *args, **kwargs)
+
+    @override
+    def get_context_data(self, **kwargs):
+        # The 10 job types as links to the filtered job list (D25).
+        return super().get_context_data(**kwargs) | {"job_types": Skill.choices}
+
+
 class JobListView(ListView):
-    """The home page: open jobs that have not started yet, for everyone (#18, spec R1-R4).
+    """The job list at /jobs/: open jobs that have not started yet, for everyone (#18, R1-R4).
 
     No login mixin: guests see the list too (spec D1).
     """

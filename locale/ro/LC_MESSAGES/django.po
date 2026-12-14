@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 00:38+0100\n"
+"POT-Creation-Date: 2026-12-14 16:04+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1277,7 +1277,8 @@ msgid "My applications"
 msgstr "Candidaturile mele"
 
 #: templates/base.html templates/jobs/_job_filters.html
-#: templates/jobs/job_form.html templates/jobs/my_jobs.html
+#: templates/jobs/job_form.html templates/jobs/landing.html
+#: templates/jobs/my_jobs.html
 msgid "Post a job"
 msgstr "Publicați o lucrare"
 
@@ -1297,8 +1298,8 @@ msgstr "Deconectare"
 msgid "Log in"
 msgstr "Autentificare"
 
-#: templates/base.html templates/registration/login.html
-#: templates/registration/register.html
+#: templates/base.html templates/jobs/landing.html
+#: templates/registration/login.html templates/registration/register.html
 msgid "Register"
 msgstr "Înregistrare"
 
@@ -1888,7 +1889,7 @@ msgstr[0] "%(counter)s muncitor"
 msgstr[1] "%(counter)s muncitori"
 msgstr[2] "%(counter)s de muncitori"
 
-#: templates/jobs/job_detail.html
+#: templates/jobs/job_detail.html templates/jobs/landing.html
 msgid "Apply"
 msgstr "Candidați"
 
@@ -1989,13 +1990,64 @@ msgstr[2] "%(counter)s de lucrări din afara orașului sunt doar în listă"
 msgid "Map of the jobs"
 msgstr "Harta lucrărilor"
 
+#: templates/jobs/landing.html
+msgid "Construction jobs in Munich"
+msgstr "Lucrări în construcții în München"
+
+#: templates/jobs/landing.html
+msgid "Short jobs on building sites. Apply in a minute, in your language."
+msgstr ""
+"Lucrări scurte pe șantiere. Candidați într-un minut, în limba dumneavoastră."
+
+#: templates/jobs/landing.html templates/jobs/my_applications.html
+msgid "Find a job"
+msgstr "Găsiți o lucrare"
+
+#: templates/jobs/landing.html
+msgid "Jobs by type"
+msgstr "Lucrări după tip"
+
+#: templates/jobs/landing.html
+msgid "Speak your language"
+msgstr "În limba dumneavoastră"
+
+#: templates/jobs/landing.html
+msgid "Write in your language: BauHelfer translates the job and the chat for the other side. The original is always one tap away."
+msgstr "Scrieți în limba dumneavoastră: BauHelfer traduce lucrarea și chatul pentru cealaltă parte. Originalul este mereu la o atingere distanță."
+
+#: templates/jobs/landing.html
+msgid "How it works"
+msgstr "Cum funcționează"
+
+#: templates/jobs/landing.html
+msgid "Filter by job type, district and date, or open the map."
+msgstr "Filtrați după tipul lucrării, cartier și dată sau deschideți harta."
+
+#: templates/jobs/landing.html
+msgid "Say how many workers you bring."
+msgstr "Indicați câți muncitori aduceți."
+
+#: templates/jobs/landing.html
+msgid "Get accepted"
+msgstr "Acceptarea"
+
+#: templates/jobs/landing.html
+msgid "Agree on the details in the chat and leave a review after the job."
+msgstr "Stabiliți detaliile în chat și lăsați o recenzie după lucrare."
+
+#: templates/jobs/landing.html
+msgid "Ready to start?"
+msgstr "Sunteți gata să începeți?"
+
+#: templates/jobs/landing.html
+msgid "Registration is free. Then choose: you look for work or for workers."
+msgstr ""
+"Înregistrarea este gratuită. Apoi alegeți: căutați de lucru sau căutați "
+"muncitori."
+
 #: templates/jobs/my_applications.html
 msgid "You have not applied to any job yet."
 msgstr "Nu ați candidat încă la nicio lucrare."
-
-#: templates/jobs/my_applications.html
-msgid "Find a job"
-msgstr "Găsiți o lucrare"
 
 #: templates/jobs/my_jobs.html
 msgid "You have not posted any jobs yet."

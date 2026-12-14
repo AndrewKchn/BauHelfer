@@ -21,10 +21,14 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
-from apps.jobs.views import JobListView
+from apps.jobs.views import JobListView, LandingView
 
 urlpatterns = [
-    path("", JobListView.as_view(), name="home"),  # the home page is the job list (#18)
+    # The landing page for guests; logged-in users go on to the job list (#84, D2, D3).
+    path("", LandingView.as_view(), name="landing"),
+    # The job list (#18). It keeps the name "home" from when it was the home page, so every
+    # link and redirect to it reaches /jobs/ unchanged (#84, branding.md D24).
+    path("jobs/", JobListView.as_view(), name="home"),
     path("accounts/", include("apps.accounts.urls")),
     path("jobs/", include("apps.jobs.urls")),
     path("applications/", include("apps.reviews.urls")),  # the review page (#38)
