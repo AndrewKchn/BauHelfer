@@ -3829,3 +3829,28 @@ between pages.
 screenshots; a named breakpoint in rem fixed it. CI failed on the translation check: the
 map's strings had moved to a new partial, so the `.po` files' locations changed, which
 the local test run does not check.
+
+## 2026-12-24 · #176 Keep the live site awake with cron-job.org instead of GitHub Actions
+
+**Task:** replace the GitHub Actions ping from #46, which GitHub hardly ever started, with
+cron-job.org, so the live site and its database stay awake.
+
+**My decisions:** I had chosen cron-job.org before the ticket; I accepted pinging `/jobs/`
+instead of `/`. When the pings got 503, I suggested a custom request; the test with
+cron-job.org's User-Agent showed the headers were not the cause. I chose to ping 24/7
+(744 of 750 free hours, my only Render service) and to wait a full day for the evidence
+instead of closing early. When that failed too, I rejected all ping options, including
+the recommended GitHub Actions request for the database: every attempt had failed, and
+reading about it online I found this is a known problem whose reliable fix is a paid plan.
+I asked how to deploy differently, then moved that to Stretch and merged only the deletion
+of the old workflow: with all the checks the ticket had already taken a lot of time, and
+in a learning project I chose to focus on the remaining tickets.
+
+**What went wrong:** the issue assumed the home page reads the database, but since #84
+`/` is a landing page that does not; found by reading the view before setup. AI expected
+only the first morning ping to fail, but cron-job.org never woke the sleeping server
+(503). Its first explanation, a paused Supabase failing `migrate` in the start command,
+was wrong: I had used the site the day before. Two `curl` tests then ruled out the
+timeout and the User-Agent. 24/7 did not help: after a day Render stopped the server
+without a deploy, cron-job.org could not wake it and disabled the job. The search found no
+free EU host without a card that does not sleep.
