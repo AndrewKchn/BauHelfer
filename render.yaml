@@ -84,3 +84,7 @@ services:
       # Translating user texts with Claude (#31, docs/specs/ai-translation.md R9).
       - key: ANTHROPIC_API_KEY
         sync: false  # secret: the Claude API key "bauhelfer-render"
+      # Error monitoring with Sentry (#73, docs/specs/error-monitoring.md R7). The DSN only
+      # lets someone send events, but a leaked one could use up the monthly quota.
+      - key: SENTRY_DSN
+        sync: false  # secret: Sentry -> Projects -> bauhelfer -> Client Keys (DSN)

@@ -22,6 +22,7 @@ from django.contrib import admin
 from django.urls import include, path
 
 from apps.jobs.views import JobListView, LandingView
+from config.views import sentry_check
 
 urlpatterns = [
     # The landing page for guests; logged-in users go on to the job list (#84, D2, D3).
@@ -34,6 +35,8 @@ urlpatterns = [
     path("applications/", include("apps.reviews.urls")),  # the review page (#38)
     path("chat/", include("apps.chat.urls")),  # #35
     path("admin/", admin.site.urls),
+    # An error on purpose for superusers, the live check of Sentry (#73, D8); 404 for others.
+    path("sentry-check/", sentry_check, name="sentry_check"),
 ]
 
 # Uploaded photos from media/ on the dev server (#64). static() returns nothing when DEBUG
