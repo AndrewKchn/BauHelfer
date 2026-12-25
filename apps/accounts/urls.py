@@ -9,7 +9,7 @@ from django.urls import path
 from django.views.generic import TemplateView
 
 from . import views
-from .forms import ConfirmedPasswordResetForm, LoginForm
+from .forms import LoginForm
 
 urlpatterns = [
     path("register/", views.RegisterView.as_view(), name="register"),
@@ -77,12 +77,8 @@ urlpatterns = [
     # Password reset in four steps: ask for the email -> "email sent" -> new password -> done.
     path(
         "password-reset/",
-        auth_views.PasswordResetView.as_view(
-            # Only to confirmed addresses (#27, docs/specs/notifications.md D13).
-            form_class=ConfirmedPasswordResetForm,
-            # .txt, not .html: an email is not a page and does not extend base.html.
-            email_template_name="registration/password_reset_email.txt",
-        ),
+        # Only to confirmed addresses (#27), at most 5 a time per address (#91).
+        views.PasswordResetView.as_view(),
         name="password_reset",
     ),
     path(

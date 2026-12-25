@@ -1,5 +1,6 @@
 """Forms for signing up, logging in, choosing a role, the profiles and the user admin."""
 
+import logging
 from typing import override
 
 from django import forms
@@ -22,6 +23,10 @@ from .models import (
     User,
     WorkerProfile,
 )
+from .ratelimit import LOGIN_BY_EMAIL, LOGIN_BY_IP, client_ip, email_key
+
+# "apps.accounts.forms". Ids only, never an email or an IP (#124, rate-limits.md R7).
+logger = logging.getLogger(__name__)
 
 
 # Django's admin forms are tied to the default User with a username field;
@@ -85,10 +90,48 @@ class LoginForm(AuthenticationForm):
             "blocked": _(
                 "Your account was blocked by a moderator. Reason: %(reason)s."
             ),
+            # The same for every address and for the IP limit (#91, rate-limits.md R5).
+            "rate_limited": _(
+                "Too many failed login attempts. Please try again in 15 minutes or "
+                "reset your password."
+            ),
         }
         # Who typed the right password of a blocked account; LoginView sends them to
         # /blocked/ (#45, moderation.md D16). None for everyone else.
         self.blocked_user = None
+
+    @override
+    def clean(self):
+        """Django's password check, but not while the email or the IP is blocked (#91).
+
+        docs/specs/rate-limits.md R5, R6: a blocked try is refused before the password is
+        checked (D5) and is not counted (D10). A failed check counts one for the email and
+        one for the IP; a successful one resets the email's count only (D6).
+        """
+        email = email_key(self.cleaned_data.get("username"))
+        ip = client_ip(self.request) if self.request else ""
+        if LOGIN_BY_EMAIL.is_exceeded(email) or LOGIN_BY_IP.is_exceeded(ip):
+            raise forms.ValidationError(
+                self.error_messages["rate_limited"], code="rate_limited"
+            )
+        try:
+            cleaned_data = super().clean()
+        except forms.ValidationError:
+            self.count_failure(email, ip)
+            raise
+        LOGIN_BY_EMAIL.reset(email)
+        return cleaned_data
+
+    def count_failure(self, email, ip):
+        """Count a failed login; log the moment a block starts, once (R7, D7)."""
+        if LOGIN_BY_EMAIL.hit(email):
+            user = User.objects.filter(email__iexact=email).first()
+            if user is None:
+                logger.warning("Login blocked: unknown account")
+            else:
+                logger.warning("Login blocked: user_id=%s", user.pk)
+        if LOGIN_BY_IP.hit(ip):
+            logger.warning("Login blocked by IP")
 
     @override
     def get_invalid_login_error(self):
