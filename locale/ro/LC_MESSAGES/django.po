@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 09:30+0100\n"
+"POT-Creation-Date: 2026-12-25 09:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -56,7 +56,9 @@ msgstr "Contul dumneavoastră a fost blocat de un moderator. Motiv: %(reason)s."
 msgid ""
 "Too many failed login attempts. Please try again in 15 minutes or reset your "
 "password."
-msgstr "Prea multe încercări de autentificare eșuate. Vă rugăm să încercați din nou peste 15 minute sau să resetați parola."
+msgstr ""
+"Prea multe încercări de autentificare eșuate. Vă rugăm să încercați din nou "
+"peste 15 minute sau să resetați parola."
 
 #: apps/accounts/forms.py templates/accounts/employer_profile.html
 #: templates/accounts/worker_profile.html
@@ -541,6 +543,14 @@ msgstr "Mesaj"
 #: apps/chat/forms.py
 msgid "Write a message…"
 msgstr "Scrieți un mesaj…"
+
+#: apps/chat/limits.py
+msgid "You have sent 100 messages today. Please continue tomorrow."
+msgstr "Ați trimis astăzi 100 de mesaje. Vă rugăm să continuați mâine."
+
+#: apps/chat/limits.py
+msgid "You are sending messages too fast. Please wait a little and try again."
+msgstr "Trimiteți mesaje prea repede. Vă rugăm să așteptați puțin și să încercați din nou."
 
 #: apps/chat/models.py apps/jobs/models.py apps/reviews/models.py
 msgid "application"
