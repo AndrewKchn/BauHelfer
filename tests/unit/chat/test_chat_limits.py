@@ -86,6 +86,20 @@ def test_the_hundred_and_first_message_in_a_day_is_refused(ivan, clock):  # noqa
     assert message_limit_error(ivan) == DAY_USED_UP
 
 
+def test_when_both_are_used_up_the_day_is_named(ivan, clock):  # noqa: F811
+    """The 100th message also fills its minute: the reason is the day (R11).
+
+    Waiting a minute would not help, so "too fast" would send him back for nothing.
+
+    1. Ivan sends 100 messages, ten a minute; the last ten in the same minute
+    2. Right away he sends one more
+    3. Expect: the day message, not "too fast"
+    """
+    send(ivan, 100, clock)
+
+    assert message_limit_error(ivan) == DAY_USED_UP
+
+
 def test_the_day_ends_24_hours_after_its_first_message(ivan, clock):  # noqa: F811
     """The day's count is 24 hours from its first message, not the calendar day (R10).
 
