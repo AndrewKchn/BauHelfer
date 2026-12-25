@@ -5,6 +5,7 @@ autouse: a test file that imports it gets the variables for every test.
 """
 
 import importlib
+import sys
 
 import pytest
 
@@ -48,18 +49,23 @@ PRODUCTION_ENV = {**MEDIA_ENV, **EMAIL_ENV, **TRANSLATION_ENV, **SENTRY_ENV}
 def media_env(monkeypatch):
     """Set the variables production.py requires, as Render does, so it can load.
 
-    The photo storage (#64), since #27 the email ones, since #31 the Claude API key. The
-    name stayed from #64: other test files import the fixture by it.
+    The photo storage (#64), since #27 the email ones, since #31 the Claude API key, since
+    #73 the Sentry DSN. The name stayed from #64: other test files import the fixture by it.
     """
     for name, value in PRODUCTION_ENV.items():
         monkeypatch.setenv(name, value)
 
 
 def load_production_settings():
-    """Import production.py fresh, so it sees the environment set by the test."""
-    from config.settings import production
+    """Run production.py once, fresh, so it sees the environment set by the test.
 
-    return importlib.reload(production)
+    Reloaded if an earlier test imported it, imported otherwise: an import followed by a
+    reload would run it twice and start Sentry twice (#73).
+    """
+    name = "config.settings.production"
+    if name in sys.modules:
+        return importlib.reload(sys.modules[name])
+    return importlib.import_module(name)
 
 
 @pytest.fixture
@@ -67,6 +73,4 @@ def production(monkeypatch):
     """production.py loaded fresh, with the variables Render sets (photos #64, email #27)."""
     for name, value in PRODUCTION_ENV.items():
         monkeypatch.setenv(name, value)
-    from config.settings import production
-
-    return importlib.reload(production)
+    return load_production_settings()
