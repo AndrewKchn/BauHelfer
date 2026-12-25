@@ -1,7 +1,7 @@
 """Unit tests: /sentry-check/ fails on purpose for a superuser, is 404 for everyone else (#73).
 
-Spec: docs/specs/error-monitoring.md (R8, D8). Render's free plan has no shell, so the live
-check of Sentry is a request to this page. The view is called directly with a made-up
+Spec: docs/specs/error-monitoring.md (R8, D8, D10). Render's free plan has no shell, so the
+live check of Sentry is a request to this page. The view is called directly with a made-up
 request; users are not saved, no database is needed.
 """
 
@@ -37,14 +37,22 @@ def test_the_check_page_has_its_address():
     assert reverse("sentry_check") == "/sentry-check/"
 
 
-def test_a_superuser_gets_an_error():
-    """For a superuser the page raises ZeroDivisionError, the error Sentry should receive (D8).
+def test_a_superuser_gets_our_check_error():
+    """For a superuser the page raises SentryCheckError, the error Sentry should receive (D10).
+
+    Imported inside the test: before the class existed, an import at the top would have
+    stopped the whole file instead of failing this one test.
 
     1. Open the page as a superuser
-    2. Expect: ZeroDivisionError, not caught by the view
+    2. Expect: SentryCheckError, not caught by the view
+    3. Expect: its text says it is a test, not a bug (the title of the issue in Sentry)
     """
-    with pytest.raises(ZeroDivisionError):
+    from config.views import SentryCheckError
+
+    with pytest.raises(SentryCheckError) as raised:
         call_check(User(email="admin@example.com", is_superuser=True, is_staff=True))
+
+    assert str(raised.value) == "Test error from /sentry-check/, not a bug"
 
 
 @pytest.mark.parametrize(

@@ -1,8 +1,8 @@
 """Integration tests: /sentry-check/ through the whole request path (#73, error-monitoring.md).
 
-Spec: R8, D8. With DEBUG off, as on Render. Sentry's Django integration listens to Django's
+Spec: R8, D8, D10. With DEBUG off, as on Render. Sentry's Django integration listens to Django's
 `got_request_exception` signal, so the superuser test checks that the signal fires with our
-ZeroDivisionError: the point where production hands the error to Sentry.
+SentryCheckError: the point where production hands the error to Sentry.
 """
 
 import sys
@@ -53,7 +53,7 @@ def test_a_superuser_gets_the_500_page_and_django_reports_the_error(
     1. Log in as a superuser; let the test client answer instead of raising, as gunicorn does
     2. Open /sentry-check/
     3. Expect: status 500 with our 500.html
-    4. Expect: got_request_exception fired once with a ZeroDivisionError (what Sentry hears)
+    4. Expect: got_request_exception fired once with our SentryCheckError (what Sentry hears)
     """
     as_superuser.client.raise_request_exception = False
 
@@ -61,7 +61,9 @@ def test_a_superuser_gets_the_500_page_and_django_reports_the_error(
 
     assert response.status_code == 500
     assertTemplateUsed(response, "500.html")
-    assert [type(error) for error in raised_errors] == [ZeroDivisionError]
+    from config.views import SentryCheckError  # inside: see the unit test of the view
+
+    assert [type(error) for error in raised_errors] == [SentryCheckError]
 
 
 @pytest.mark.parametrize("who", ["guest", "worker"])
