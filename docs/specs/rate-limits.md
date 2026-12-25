@@ -55,7 +55,8 @@ R5. Login (`LoginForm.clean`): before the password is checked, if the email or t
 R6. A failed login (wrong email or password, unconfirmed or blocked account) counts one for
     the email and one for the IP. A successful login resets the email counter only (D6).
 R7. The moment a limit is reached (the hit that makes it exceeded), the logger `accounts`
-    writes one WARNING (D7): `Login blocked: user_id=<id>` (`None` for an unknown email), or
+    writes one WARNING (D7): `Login blocked: user_id=<id>`, or `Login blocked: unknown
+    account` for an address without an account (as the `Failed login` lines of #124), or
     `Login blocked by IP` without the IP. Refused tries while the block lasts write nothing.
 R8. Password reset (`ConfirmedPasswordResetForm`) and "Send the link again"
     (`ResendVerificationForm`): every valid submit counts one for the email and one for the

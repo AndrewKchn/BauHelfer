@@ -69,3 +69,17 @@ def test_request_lines_are_logged_at_info(production):  # noqa: F811 (the fixtur
     2. Expect: the "config" logger has level INFO
     """
     assert production.LOGGING["loggers"]["config"]["level"] == "INFO"
+
+
+@pytest.mark.story(91)
+def test_render_runs_one_gunicorn_worker():
+    """render.yaml starts exactly one gunicorn worker (docs/specs/rate-limits.md R9, D1).
+
+    The login counters live in one process's memory: with two workers each would count
+    apart and allow twice as many guesses.
+
+    1. Read GUNICORN_CMD_ARGS from render.yaml
+    2. Parse it with gunicorn's own argument parser
+    3. Expect: workers is 1, set in the arguments (not left to WEB_CONCURRENCY)
+    """
+    assert gunicorn_args_from_render_yaml().workers == 1
