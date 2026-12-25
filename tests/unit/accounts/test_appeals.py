@@ -257,6 +257,23 @@ def test_blocked_user_can_appeal_once(employer):
     assert employer.can_appeal() is False
 
 
+@pytest.mark.story(179)
+def test_an_unblocked_user_has_no_block_appeal(employer, moderator):
+    """After an accepted appeal the user is not blocked, so no appeal is current (D17).
+
+    1. Block Anna; she appeals; the moderator accepts: she is unblocked
+    2. Ask block_appeal()
+    3. Expect: None, although her old appeal is still saved
+    """
+    employer.block(User.BlockReason.SPAM)
+    appeal = Appeal.objects.create(user=employer, text="It was a mistake.")
+    appeal.decide(Appeal.Decision.ACCEPTED, "Sorry.", moderator)
+    employer.refresh_from_db()
+
+    assert employer.block_appeal() is None
+    assert employer.appeals.exists()
+
+
 def test_a_new_block_allows_a_new_appeal(employer):
     """An appeal of an earlier block does not count for a new one (D17).
 
@@ -557,3 +574,28 @@ def test_decision_has_the_appeals_gender_in_russian():
         assert str(Appeal.Decision.ACCEPTED.label) == "Принято"
         assert str(Appeal.Decision.REJECTED.label) == "Отклонено"
         assert str(Application.Status.ACCEPTED.label) == "Принята"
+
+
+@pytest.mark.story(179)
+def test_saving_an_appeal_without_a_decision_keeps_it_waiting(employer, moderator):
+    """Saving the appeal's page with only an answer saves it, and decides nothing (D19).
+
+    1. Block Anna; she appeals
+    2. The moderator saves the appeal's page with an answer and no decision
+    3. Expect: the answer saved; no decision, nobody decided it; Anna still blocked
+    """
+    employer.block(User.BlockReason.SPAM)
+    appeal = Appeal.objects.create(user=employer, text="Mistake.")
+    appeal.answer = "Looking into it."
+    request = admin_request(moderator)
+    form = appeal_admin().get_form(request, appeal)(instance=appeal)
+    form.changed_data = ["answer"]
+
+    appeal_admin().save_model(request, appeal, form, change=True)
+
+    appeal.refresh_from_db()
+    employer.refresh_from_db()
+    assert appeal.answer == "Looking into it."
+    assert appeal.decision == ""
+    assert appeal.decided_by is None
+    assert employer.is_blocked is True
