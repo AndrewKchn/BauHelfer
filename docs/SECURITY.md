@@ -23,26 +23,34 @@ In [accounts/models.py](../apps/accounts/models.py) and [jobs/models.py](../apps
   empty = not confirmed, #13). Whether the user wants notification emails
   (`email_notifications`, #27), when the address was confirmed (`email_verified_at`; empty =
   no email goes there, #27, #81) and when the last confirmation link went out
-  (`verification_sent_at`, #81).
+  (`verification_sent_at`, #81). A block by a moderator (#45): when (`blocked_at`), the reason
+  the user reads (`blocked_reason`, from a fixed list) and a note only moderators see
+  (`blocked_note`).
 - **Worker profile (#11):** team size, skills, spoken languages, legal status. No district or
   address: no feature needs it.
 - **Employer profile (#12):** company name (optional), trades. No address, VAT or registration
   number.
 - **Job (#15):** the job's address — for a private employer this is their home address. It is
-  stored as entered; only the job's own employer sees it (#19), everyone else the district.
+  stored as entered; only the job's own employer sees it (#19), everyone else the location (a
+  Munich district or a town around Munich, #41). No coordinates: the map point is the centre of
+  the location, never the address.
 - **Job photos (#64):** pictures the employer uploads, without EXIF (no GPS, no camera data),
   under random file names.
 - **Application (#22):** the job, the worker, a free-text message (≤ 500 characters; it may
   hold a phone number or a name), how many workers were offered and accepted, the status.
-  Deleted with the job or the account (`CASCADE`); the data export (#44) has to include it.
+  Deleted with the job or the account (`CASCADE`); it is in the data export (#44).
 - **Chat messages (#35):** the application, the sender, the text (≤ 1000 characters, stored in
   plain text; it may hold a phone number or a name), its language, when it was sent and when
   the other person read it (`read_at`). Kept as long as the application, deleted with it, its
-  job or either account (`CASCADE`). Not in the Django admin (`docs/specs/chat.md` D10); the
-  data export (#44) has to include them.
+  job or either account (`CASCADE`). Not in the Django admin (`docs/specs/chat.md` D10); they
+  are in the data export (#44).
 - **Reviews (#38):** the application, the author, 1–5 stars and optional tags from a fixed
   positive list, when it was written. No free text, so a review cannot hold personal data
   (`docs/specs/reviews.md` D2). Deleted with the application or either account (`CASCADE`).
+  A review a moderator hid keeps its row with `removed_at` (#45).
+- **Appeals (#45):** the user, the removed job (or none for a block), the user's text
+  (≤ 2000 characters; it may hold personal data), when it was sent, the moderator's decision,
+  answer and name. Deleted with the account (`CASCADE`).
 - **Translations (#31–#36):** the cache keeps the SHA-256 of a job description, application
   message or chat message, not the text, but the translation itself can hold the same names
   and phone numbers. Deleted with its job, application or chat message, see
@@ -105,9 +113,9 @@ messages and chat messages are sent to Anthropic in the US for translation, see
 | Job forms cannot be sent from another site | `{% csrf_token %}` in all three forms. The test client skips the CSRF check by default, so one test sends a POST without the token and one checks that each page puts it in its form | [templates/jobs/](../templates/jobs/) | `test_job_forms_need_the_csrf_token`, `test_job_form_pages_carry_the_csrf_token` in [test_views.py](../tests/integration/jobs/test_views.py) |
 | No job below the minimum wage (MiLoG) | The rate is checked against the minimum wage of the job's **date** (13.90 € in 2026, 14.60 € from 2027); the model validator keeps the lowest rate | `MINIMUM_WAGES` in [base.py](../config/settings/base.py), `minimum_wage_on` in [jobs/models.py](../apps/jobs/models.py), `JobForm.clean` in [jobs/forms.py](../apps/jobs/forms.py) | [test_minimum_wage.py](../tests/unit/jobs/test_minimum_wage.py); `test_rate_one_cent_below_minimum_wage_of_the_date_is_rejected`, `test_same_rate_is_accepted_before_the_rise` in [test_forms.py](../tests/unit/jobs/test_forms.py) |
 | Invalid jobs never reach the database | `hours` and `workers_needed` stay 1–10 as `CheckConstraint`s; the employer field offers only users with the employer role; deleting an employer deletes their jobs | `Job` in [jobs/models.py](../apps/jobs/models.py) | `test_out_of_range_is_rejected_by_database`, `test_only_employers_can_be_chosen_as_employer`, `test_deleting_employer_deletes_their_jobs` in [test_models.py](../tests/unit/jobs/test_models.py) |
-| The public job list shows no personal data | Guests see the list too. A card shows job type, rate, district, date, time and workers — **never the address, the description or the employer**. Only open jobs that have not started | [_job_card.html](../templates/jobs/_job_card.html), `JobListView` in [jobs/views.py](../apps/jobs/views.py), `upcoming()` in [jobs/models.py](../apps/jobs/models.py) | `test_card_shows_what_a_worker_needs_and_no_address`, `test_home_page_hides_jobs_that_are_not_open` in [test_job_list_views.py](../tests/integration/jobs/test_job_list_views.py) |
-| Filter values cannot do harm | A GET form (changes nothing, so no CSRF token needed). Every value is checked against the fixed lists; one that is not listed (`?district=moon`) is ignored without an error. Values go only into the ORM | `JobFilterForm` in [jobs/forms.py](../apps/jobs/forms.py) | `test_a_value_that_is_not_listed_is_ignored_without_an_error`, `test_filter_form_is_a_get_form_with_a_show_button` in [test_job_list_views.py](../tests/integration/jobs/test_job_list_views.py); `test_a_value_that_is_not_listed_makes_only_that_field_invalid` in [test_job_filter.py](../tests/unit/jobs/test_job_filter.py) |
-| The exact address only for the owner and an accepted worker | The public job page shows everyone else the district and "The exact address is shown after the employer accepts you." The view decides (`show_address`), not the template: the owner, and since #25 an accepted worker (see [Applications and contacts](#applications-and-contacts-2026)). The employer card has no phone or email | `JobDetailView.get_context_data` in [jobs/views.py](../apps/jobs/views.py), [job_detail.html](../templates/jobs/job_detail.html) | `test_owner_sees_the_address`, `test_others_do_not_see_the_address`, `test_page_has_no_contact_details_of_the_employer` in [test_job_detail_views.py](../tests/integration/jobs/test_job_detail_views.py); end to end: `test_worker_applies_and_the_employer_accepts_on_two_phones` in [tests/e2e/test_application_flows.py](../tests/e2e/test_application_flows.py) (#28) |
+| The public job list shows no personal data | Guests see the list too. A card shows job type, rate, location, date, time and workers — **never the address, the description or the employer**. Only open jobs that have not started | [_job_card.html](../templates/jobs/_job_card.html), `JobListView` in [jobs/views.py](../apps/jobs/views.py), `upcoming()` in [jobs/models.py](../apps/jobs/models.py) | `test_card_shows_what_a_worker_needs_and_no_address`, `test_home_page_hides_jobs_that_are_not_open` in [test_job_list_views.py](../tests/integration/jobs/test_job_list_views.py) |
+| Filter values cannot do harm | A GET form (changes nothing, so no CSRF token needed). Every value is checked against the fixed lists; one that is not listed (`?place=moon`) is ignored without an error. Values go only into the ORM | `JobFilterForm` in [jobs/forms.py](../apps/jobs/forms.py) | `test_a_value_that_is_not_listed_is_ignored_without_an_error`, `test_filter_form_is_a_get_form_with_a_show_button` in [test_job_list_views.py](../tests/integration/jobs/test_job_list_views.py); `test_a_value_that_is_not_listed_makes_only_that_field_invalid` in [test_job_filter.py](../tests/unit/jobs/test_job_filter.py) |
+| The exact address only for the owner and an accepted worker | The public job page shows everyone else the location and "The exact address is shown after the employer accepts you." The view decides (`show_address`), not the template: the owner, and since #25 an accepted worker (see [Applications and contacts](#applications-and-contacts-2026)). The employer card has no phone or email | `JobDetailView.get_context_data` in [jobs/views.py](../apps/jobs/views.py), [job_detail.html](../templates/jobs/job_detail.html) | `test_owner_sees_the_address`, `test_others_do_not_see_the_address`, `test_page_has_no_contact_details_of_the_employer` in [test_job_detail_views.py](../tests/integration/jobs/test_job_detail_views.py); end to end: `test_worker_applies_and_the_employer_accepts_on_two_phones` in [tests/e2e/test_application_flows.py](../tests/e2e/test_application_flows.py) (#28) |
 | "My jobs" shows the address and the applications only to their employer (#20) | The page lists only `request.user.jobs` and counts only their applications; the job list and the job page keep hiding the address | `MyJobsView.get_queryset` in [jobs/views.py](../apps/jobs/views.py) | `test_my_jobs_lists_only_own_jobs` in [test_views.py](../tests/integration/jobs/test_views.py); `test_each_job_counts_only_its_own_applications`, `test_card_shows_the_address_and_the_district` in [test_my_jobs_views.py](../tests/integration/jobs/test_my_jobs_views.py) |
 
 ## Job photos (#64)
@@ -207,6 +215,48 @@ the Claude API (Anthropic). Specs: `docs/specs/ai-translation.md`, `job-translat
 | The cost is capped | Texts over 1000 characters are not sent (job descriptions are limited to 1000 in the form); at most 300 new translations in 24 hours for the whole site, shared by descriptions, applications and chat messages (#36); client timeout 10 s, 1 retry, `max_tokens` 1500. Outside the code: a $3/month spend limit in the Anthropic Console, auto-reload off | [translations/services.py](../apps/translations/services.py), [translations/backends/claude.py](../apps/translations/backends/claude.py) | `test_text_of_1001_characters_is_not_sent`, `test_new_text_is_not_sent_after_300_today`, `test_limits_are_1000_characters_and_300_a_day` in [test_errors_and_limits.py](../tests/integration/translations/test_errors_and_limits.py); `test_description_of_1001_characters_is_refused` in [test_description_length.py](../tests/unit/jobs/test_description_length.py) |
 | The key only on Render | `ANTHROPIC_API_KEY` lives only in Render's environment (`sync: false`); production does not start without it; locally and in tests the fake translator is used, so no text leaves the computer | [production.py](../config/settings/production.py), [render.yaml](../render.yaml) | `test_production_does_not_start_without_the_key`, `test_render_asks_for_the_key`, `test_local_settings_use_the_fake_translator` in [tests/unit/project/test_translation_production.py](../tests/unit/project/test_translation_production.py) |
 
+## Job places and the map (#41, #42)
+
+| Protection | How | Code | Tests |
+|---|---|---|---|
+| No address leaves the site | There is no geocoding service. A job's map point is the centre of its district or town, one of 69 fixed points, never its address, so the map cannot show the building (`docs/specs/job-places.md` D1, D7) | `Job.map_point` in [jobs/models.py](../apps/jobs/models.py), [jobs/places.py](../apps/jobs/places.py) | `test_map_point_is_the_district_centre`, `test_job_has_no_coordinate_fields` in [test_places.py](../tests/unit/jobs/test_places.py) |
+| The place search stores nothing | `/jobs/places/?q=` answers with public place names and postcodes only and neither stores nor logs the query (`job-places.md` D18). Open to everyone since #42: the job filter uses it too (`docs/specs/job-map.md` D15) | `PlaceSearchView` in [jobs/views.py](../apps/jobs/views.py) | `test_place_search_answers_a_guest_and_a_worker` in [test_place_radius_views.py](../tests/integration/jobs/test_place_radius_views.py) |
+| "Near me" sends only a rough point | The browser asks for the location; the page sends it as `?near=lat,lng` rounded to 2 decimals (~1 km), never the exact point. It is not stored, but it ends up in the URL, the browser history and Render's request logs (`job-map.md` D1). A value that is not a point is ignored | the inline script in [_job_filters.html](../templates/jobs/_job_filters.html), `JobFilterForm.clean_near` in [jobs/forms.py](../apps/jobs/forms.py) | `test_near_is_a_hidden_field`, `test_an_invalid_point_filters_nothing` in [test_near_me.py](../tests/unit/jobs/test_near_me.py) |
+| Map tiles see as little as possible | Leaflet is served from our server; only `/jobs/map/` and the map next to the list load tiles from `tile.openstreetmap.org`, so OpenStreetMap sees the visitor's IP. The Referer carries only our origin (`referrerPolicy: "strict-origin-when-cross-origin"`), never the page's query with `near` | [_job_map.html](../templates/jobs/_job_map.html), `static/leaflet/` | `test_map_loads_leaflet_from_our_server_and_tiles_from_osm` in [test_job_map_views.py](../tests/integration/jobs/test_job_map_views.py) |
+
+## Data export and account deletion (#44)
+
+| Protection | How | Code | Tests |
+|---|---|---|---|
+| Only the logged-in user, only their own data | Both pages need a login and work on `request.user` only | `DataExportView`, `AccountDeleteView` (`LoginRequiredMixin`) in [accounts/views.py](../apps/accounts/views.py) | `test_guest_is_sent_to_login` in [test_export_views.py](../tests/integration/accounts/test_export_views.py) and [test_account_delete_views.py](../tests/integration/accounts/test_account_delete_views.py) |
+| The export shows nothing the user cannot already see on the site | No password hash, no review that is still hidden, a worker's review signed "Worker" / "Crew of 3", never their name; no other user's applications or jobs (`docs/specs/account-deletion.md` D2) | `export_data` in [accounts/export.py](../apps/accounts/export.py) | `test_password_is_not_exported`, `test_hidden_review_about_me_stays_out`, `test_workers_review_does_not_name_the_worker`, `test_worker_does_not_get_others_applications`, `test_employer_does_not_get_others_jobs` in [test_export.py](../tests/unit/accounts/test_export.py) |
+| The file is never cached | `never_cache` sets `Cache-Control: no-store, private` | `DataExportView` | `test_file_is_never_cached` in [test_export_views.py](../tests/integration/accounts/test_export_views.py) |
+| Deleting only on purpose, by the owner | The user's password is asked (D4); a POST with a CSRF token; the user is logged out; only the user id is logged | `AccountDeleteForm` in [accounts/forms.py](../apps/accounts/forms.py) | `test_wrong_password_is_refused` in [test_deletion.py](../tests/unit/accounts/test_deletion.py); `test_wrong_password_deletes_nothing`, `test_right_password_deletes_and_logs_out` in [test_account_delete_views.py](../tests/integration/accounts/test_account_delete_views.py) |
+| Deleting removes everything | `CASCADE` from the user, photo files in the storage included (D1) | the models' foreign keys | `test_deleting_a_worker_deletes_their_applications_and_chats`, `test_deleting_an_employer_deletes_photo_files` in [test_account_delete_views.py](../tests/integration/accounts/test_account_delete_views.py) |
+| No one is left without their worker | An accepted job still ahead blocks the deletion, also for a hand-made POST (D6) | `jobs_in_the_way` in [accounts/deletion.py](../apps/accounts/deletion.py) | `test_post_with_a_job_ahead_deletes_nothing` in [test_account_delete_views.py](../tests/integration/accounts/test_account_delete_views.py) |
+| A user without a role can still leave | Both pages are open before onboarding (D11) | `OnboardingMiddleware.is_allowed` in [accounts/middleware.py](../apps/accounts/middleware.py) | `test_user_without_role_reaches_both_pages` in [test_account_delete_views.py](../tests/integration/accounts/test_account_delete_views.py) |
+
+## Moderation (#45)
+
+| Protection | How | Code | Tests |
+|---|---|---|---|
+| A blocked user is out at once | `User.blocked_at` / `blocked_reason` / `blocked_note`: a blocked user cannot log in and an open session ends on its next request; their open and filled jobs are removed, contacts with them are hidden, they get no emails; a moderator cannot block themselves (`docs/specs/moderation.md` D8–D15) | `User.block` in [accounts/models.py](../apps/accounts/models.py) | [test_blocking.py](../tests/unit/accounts/test_blocking.py) (e.g. `test_moderator_cannot_block_themselves`), [test_blocking_views.py](../tests/integration/accounts/test_blocking_views.py) (e.g. `test_open_session_ends_after_the_block`) |
+| A removed job is hidden | It answers 404 to everyone but its employer and the workers who applied; its contacts are hidden and nobody can apply (D1–D7, D20–D22) | `Job.objects.visible_to` in [jobs/models.py](../apps/jobs/models.py) | [test_moderation.py](../tests/unit/jobs/test_moderation.py), [test_moderation_views.py](../tests/integration/jobs/test_moderation_views.py) (e.g. `test_guest_gets_404_for_a_removed_job`) |
+| Appeals reach only the right person | `/blocked/` opens only after the right password, through a session mark that holds the user's id for 15 minutes; the page is `never_cache`; one appeal per block or removal; only the job's employer appeals a removed job; the "Appeals" count is shown to staff only. The moderator's note is never shown to the user (D16–D26) | [accounts/views.py](../apps/accounts/views.py), `Appeal` in [accounts/models.py](../apps/accounts/models.py) | [test_appeals.py](../tests/unit/accounts/test_appeals.py), [test_appeal_pages.py](../tests/unit/accounts/test_appeal_pages.py), [test_appeal_views.py](../tests/integration/accounts/test_appeal_views.py) (e.g. `test_blocked_page_is_never_cached`, `test_another_employer_cannot_appeal_the_job`) |
+| A hidden review is gone everywhere | `Review.removed_at` leaves it out of every page, rating and the "about me" part of the export; the row stays, so its author cannot rate again (D30) | `ReviewQuerySet` in [reviews/models.py](../apps/reviews/models.py) | [test_moderation.py](../tests/unit/reviews/test_moderation.py), [test_moderation_views.py](../tests/integration/reviews/test_moderation_views.py) |
+
+## Rate limits (#91)
+
+The counters live in the memory of the one gunicorn worker (Django's default local-memory
+cache, `docs/specs/rate-limits.md` D1, [ADR-0009](adr/0009-one-gunicorn-worker.md)).
+
+| Protection | How | Code | Tests |
+|---|---|---|---|
+| Password guessing is slowed down | 5 failed logins per email and 30 per IP in 15 minutes (a fixed period from the first failure). While blocked even the right password is refused, with one message for every address, so it tells nothing about which accounts exist; a successful login resets only the email's count | `LoginForm.clean` in [accounts/forms.py](../apps/accounts/forms.py), `RateLimit` in [accounts/ratelimit.py](../apps/accounts/ratelimit.py) | `test_after_five_failures_even_the_right_password_is_refused`, `test_an_unknown_email_is_blocked_with_the_same_message`, `test_thirty_failures_from_one_ip_block_every_email`, `test_a_successful_login_keeps_the_ip_counter` in [test_rate_limits.py](../tests/unit/accounts/test_rate_limits.py); `test_login_page_refuses_the_right_password_after_five_failures` in [test_rate_limit_views.py](../tests/integration/accounts/test_rate_limit_views.py) |
+| No one can flood an inbox through us | Password reset and "Send the link again" share 5 per address and 30 per IP in 15 minutes; over the limit nothing is sent, and the page looks the same | `EmailRequestLimitMixin` in [accounts/views.py](../apps/accounts/views.py) | `test_password_reset_sends_at_most_five_emails`, `test_password_reset_limit_does_not_tell_which_addresses_exist`, `test_reset_and_resend_share_one_count_per_address` in [test_rate_limit_views.py](../tests/integration/accounts/test_rate_limit_views.py) |
+| Blocks are logged without personal data | One WARNING when a block starts, with the user id only, never the email or the IP | [accounts/ratelimit.py](../apps/accounts/ratelimit.py) | `test_the_start_of_a_block_is_logged_once_with_the_user_id`, `test_the_block_of_an_ip_is_logged_without_the_ip` in [test_rate_limits.py](../tests/unit/accounts/test_rate_limits.py) |
+| One user cannot use up the translation budget | At most 10 chat messages a minute and 100 a day per user, checked before Claude is asked for the language | [chat/limits.py](../apps/chat/limits.py), `ChatView.post` in [chat/views.py](../apps/chat/views.py) | `test_the_eleventh_message_in_a_minute_is_not_sent` (Claude asked 10 times, not 11) in [test_chat_limit_views.py](../tests/integration/chat/test_chat_limit_views.py), [test_chat_limits.py](../tests/unit/chat/test_chat_limits.py) |
+
 ## Django defaults we rely on
 
 Not tested separately, because they are Django's own behaviour and not our settings:
@@ -280,7 +330,9 @@ accepted on purpose, see [Known limitations](#known-limitations).
   `test_htmx_file_is_served_in_the_chosen_version` in
   [tests/integration/project/test_base_layout.py](../tests/integration/project/test_base_layout.py)). Job photos are the exception: the
   browser loads them from Supabase's public address (`MEDIA_PUBLIC_URL`), so Supabase — already
-  our database host, in the EU — sees the IP address of visitors of pages with photos.
+  our database host, in the EU — sees the IP address of visitors of pages with photos. Map
+  tiles are the other exception (#42): pages with a map load them from OpenStreetMap, which
+  sees the visitor's IP, see [Job places and the map](#job-places-and-the-map-41-42).
 
 ## Tests
 
@@ -315,10 +367,31 @@ accepted on purpose, see [Known limitations](#known-limitations).
   `test_register_with_taken_email_shows_an_error`). Someone could use it to check whether an
   address is registered. Accepted in #81 (`docs/specs/email-verification.md` D3): hiding it
   would mean emailing the owner on every attempt, and anyone could use that to flood a real
-  person. Revisit with #91.
-- **No login rate limiting.** Nothing stops many password guesses in a row; only the password
-  validators make guessing harder. Until #91 the resend page can also send one email every
-  10 minutes to an unconfirmed address. Planned: #91.
+  person. #91 limits logins and emails, not signup: revisit when signup gets its own rate
+  limit.
+- **Rate limits (#91, `docs/specs/rate-limits.md`):** (a) anyone who knows an address can keep
+  its owner from logging in with 5 wrong passwords every 15 minutes; password reset still
+  works, and the block ends by itself. (b) A deploy or restart sets all counters to zero.
+  (c) **The IP limit can be skipped:** Render keeps an `X-Forwarded-For` header sent by the
+  visitor and appends the real address after it, and `client_ip` takes the leftmost one, so a
+  script with a new fake address on every try is never blocked by it (checked on the live site
+  on 2026-12-25: 31 tries, never blocked). A normal browser sends no such header, and the email
+  limit does not depend on the IP. Fix: #198. (d) The chat day limit is per user: a hundred
+  accounts with accepted applications could still send more, but each needs an employer to
+  accept them first.
+- **No privacy page (#43 in Stretch).** The site is a non-commercial student project with test
+  data only, and the footer of every page says so: "Student project with test data only.
+  Please do not enter real personal data." (`templates/base.html`,
+  `test_footer_says_the_site_holds_test_data_only` in
+  [test_base_layout.py](../tests/integration/project/test_base_layout.py)). A privacy notice is
+  required before a real launch (GDPR Art. 13): it must name Anthropic, Brevo, Supabase and
+  OpenStreetMap, and the rights to access, portability and erasure.
+- **Account deletion (#44, `docs/specs/account-deletion.md`):** the other side loses the shared
+  chats and both reviews; an export holds the other person's name and messages; photo links in
+  an old export stop working once the job is deleted.
+- **A blocked user learns why (#45, `moderation.md` D13):** with the right password the login
+  says the account is blocked and why; with a wrong one it shows the usual error, so it still
+  does not reveal which addresses are registered.
 - **Address confirmation (#81):** accounts that are never confirmed stay in the database,
   inactive. One email goes to every address typed at signup, made-up ones included; Brevo
   blocks an address after a hard bounce. While the demo switch is off, new accounts are active
@@ -371,7 +444,8 @@ accepted on purpose, see [Known limitations](#known-limitations).
   names are random (128 bits) and the job list is public anyway (`docs/specs/job-photos.md`
   D30).
 - **Cancelled and past jobs keep a public page** with district, date and description, and their
-  photos stay until the job or the account is deleted. Revisit with data minimisation in M7.
+  photos stay until the job or the account is deleted. Revisit before a real launch (data
+  minimisation).
 - **Translated texts leave the EU (#31–#36).** Job descriptions, application messages and chat
   messages go to
   Anthropic's API, which processes them in the US (no EU region). They can hold personal data,
@@ -403,11 +477,10 @@ accepted on purpose, see [Known limitations](#known-limitations).
   "done" — the price of no revenge ratings.
 - **The employer's page is public (#39):** anyone can see a company's latest ratings with the
   job types and dates of its done jobs (`docs/specs/ratings.md` D4).
-- **Chat (#35):** no limit on how many messages someone sends; an open chat asks the server
-  every 4 seconds, also in a background tab (`docs/specs/chat.md` D11, D13). Each sent message
-  costs a language detection, which is not counted in the 300 a day
-  (`docs/specs/chat-translation.md`), so only the Console's spend limit caps a flood of
-  messages. Messages are
+- **Chat (#35):** an open chat asks the server every 4 seconds, also in a background tab
+  (`docs/specs/chat.md` D11, D13). Each sent message costs a language detection, which is not
+  counted in the 300 a day (`docs/specs/chat-translation.md`); since #91 a user can send at most
+  10 messages a minute and 100 a day, see [Rate limits](#rate-limits-91). Messages are
   stored in plain text: whoever has database access can read them.
 - **Only the phone format is checked:** "+49 (0)151 …" passes, though some phones cannot dial
   the "(0)". Decided not to add a rule for it.
