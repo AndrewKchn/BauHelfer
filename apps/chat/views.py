@@ -17,6 +17,7 @@ from apps.jobs.views import query_id
 from apps.translations.services import detect_language, translate
 
 from .forms import MessageForm
+from .limits import message_limit_error
 from .models import Message, with_has_messages
 from .shown_text import chat_messages_for, chat_previews_for
 
@@ -79,6 +80,12 @@ class ChatView(LoginRequiredMixin, View):
             raise Http404
         form = MessageForm(request.POST)
         if not form.is_valid():
+            return self.show(application, form)
+        # Before Claude is asked for the language (#91, rate-limits.md R11): a refused
+        # message is not saved and costs nothing; its text stays in the field.
+        limit_error = message_limit_error(request.user)
+        if limit_error:
+            form.add_error("text", limit_error)
             return self.show(application, form)
         form.instance.application = application
         form.instance.sender = request.user

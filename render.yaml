@@ -48,8 +48,11 @@ services:
       # request with the User-Agent, the Referer and the full path (#137). Setting this
       # replaces the default whole, so the port and --preload are written out again. Request
       # lines come from config/middleware.py instead (docs/specs/request-logging.md).
+      # Exactly one worker: the login counters live in its memory, and a second worker would
+      # count apart (#91, docs/specs/rate-limits.md D1). Written out, so WEB_CONCURRENCY
+      # cannot change it.
       - key: GUNICORN_CMD_ARGS
-        value: --preload --bind=0.0.0.0:10000
+        value: --preload --bind=0.0.0.0:10000 --workers=1
       - key: DJANGO_SETTINGS_MODULE
         value: config.settings.production
       - key: TAILWINDCSS_VERSION

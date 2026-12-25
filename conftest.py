@@ -1,6 +1,7 @@
 """Pytest setup shared by all tests in the project."""
 
 import pytest
+from django.core.cache import cache
 from django.utils import translation
 
 pytest_plugins = [
@@ -46,3 +47,13 @@ def in_memory_file_storage(settings):
         **settings.STORAGES,
         "default": {"BACKEND": "django.core.files.storage.InMemoryStorage"},
     }
+
+
+@pytest.fixture(autouse=True)
+def empty_cache():
+    """Start every test with an empty cache (#91, docs/specs/rate-limits.md D11).
+
+    The login and email counters live in Django's cache, which is the memory of the test
+    process: five failed logins in one test would block the same address in the next one.
+    """
+    cache.clear()

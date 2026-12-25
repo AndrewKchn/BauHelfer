@@ -3854,3 +3854,25 @@ was wrong: I had used the site the day before. Two `curl` tests then ruled out t
 timeout and the User-Agent. 24/7 did not help: after a day Render stopped the server
 without a deploy, cron-job.org could not wake it and disabled the job. The search found no
 free EU host without a card that does not sleep.
+
+## 2026-12-25 · #91 Login rate limiting: slow down password guessing
+
+**Task:** limit failed logins, password reset emails and, from the issue comment of #98, chat
+messages, with counters in Django's cache and no new dependency.
+
+**My decisions:** I chose LocMemCache over a database cache or a model, with a test that
+production runs one gunicorn worker. I accepted 5 failures per email and 30 per IP for
+15 minutes (the IP limit softer because workers share mobile and dormitory IPs), the leftmost
+`X-Forwarded-For` address with a manual check on Render after the deploy (its docs do not say
+how the proxy treats the header), and a block message without an "attempts left" warning.
+I took the chat limit into the ticket as a second iteration, but lowered Claude's 20 a minute
+and 200 a day to 10 and 100: a chat about one job needs fewer than 100 messages a day, and
+the demo does not need more. `docs/SECURITY.md` waits for the Docs sync.
+
+**What went wrong:** Claude first drafted a sliding period, which would have kept a worker
+who chats every day in the 100-a-day count forever; it found this re-reading the spec before
+I accepted it. The mutation check found two tests that guarded nothing: "refused tries are
+not counted" could not fail with a fixed period (rewritten through the IP counter), and no
+test had both chat limits used up at once (one mutant had first looked caught because it
+also swapped the messages). `makemessages` re-wrapped the iteration 1 translations later,
+which would have failed CI; found before the push.

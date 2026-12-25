@@ -37,6 +37,7 @@ from .export import export_data
 from .forms import (
     AccountDeleteForm,
     AppealForm,
+    ConfirmedPasswordResetForm,
     EmployerProfileForm,
     NameAndPhoneForm,
     ResendVerificationForm,
@@ -46,6 +47,7 @@ from .forms import (
     WorkerUserForm,
 )
 from .models import Appeal, SiteSettings, User
+from .ratelimit import allow_email_request
 from .tokens import email_verification_token
 
 # "apps.accounts.views". Ids only, never an email or other personal data (#124).
@@ -250,7 +252,34 @@ class VerifyEmailView(View):
         return redirect("role_select")  # onboarding: choose a role first (#10)
 
 
-class ResendVerificationView(FormView):
+class EmailRequestLimitMixin:
+    """Refuse a form that sends an email when the address or the IP asked too often (#91).
+
+    docs/specs/rate-limits.md R8: the same message for every address, so it tells nothing
+    about which ones have an account; nothing is sent.
+    """
+
+    too_many_requests = _("Too many requests. Please try again in 15 minutes.")
+
+    @override
+    def form_valid(self, form):
+        """Count the request; show the form again with the message when over the limit."""
+        if not allow_email_request(self.request, form.cleaned_data["email"]):
+            form.add_error(None, self.too_many_requests)
+            return self.form_invalid(form)
+        return super().form_valid(form)
+
+
+class PasswordResetView(EmailRequestLimitMixin, auth_views.PasswordResetView):
+    """Django's "Reset password" page, limited like login (#91, R8)."""
+
+    # Only to confirmed addresses (#27, docs/specs/notifications.md D13).
+    form_class = ConfirmedPasswordResetForm
+    # .txt, not .html: an email is not a page and does not extend base.html.
+    email_template_name = "registration/password_reset_email.txt"
+
+
+class ResendVerificationView(EmailRequestLimitMixin, FormView):
     """ "Send the link again": the same answer for every address (#81, R8, R9).
 
     As password reset: the next page never tells whether an email went out, so the form

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 23:07+0100\n"
+"POT-Creation-Date: 2026-12-25 09:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -51,6 +51,14 @@ msgstr ""
 #, python-format
 msgid "Your account was blocked by a moderator. Reason: %(reason)s."
 msgstr "Hesabınız bir moderatör tarafından engellendi. Gerekçe: %(reason)s."
+
+#: apps/accounts/forms.py
+msgid ""
+"Too many failed login attempts. Please try again in 15 minutes or reset your "
+"password."
+msgstr ""
+"Çok fazla başarısız giriş denemesi. Lütfen 15 dakika sonra tekrar deneyin "
+"veya şifrenizi sıfırlayın."
 
 #: apps/accounts/forms.py templates/accounts/employer_profile.html
 #: templates/accounts/worker_profile.html
@@ -515,6 +523,10 @@ msgid "Your email is confirmed. Welcome to BauHelfer!"
 msgstr "E-postanız onaylandı. BauHelfer'e hoş geldiniz!"
 
 #: apps/accounts/views.py
+msgid "Too many requests. Please try again in 15 minutes."
+msgstr "Çok fazla istek. Lütfen 15 dakika sonra tekrar deneyin."
+
+#: apps/accounts/views.py
 msgid "Profile saved."
 msgstr "Profil kaydedildi."
 
@@ -529,6 +541,14 @@ msgstr "Mesaj"
 #: apps/chat/forms.py
 msgid "Write a message…"
 msgstr "Bir mesaj yazın…"
+
+#: apps/chat/limits.py
+msgid "You have sent 100 messages today. Please continue tomorrow."
+msgstr "Bugün 100 mesaj gönderdiniz. Lütfen yarın devam edin."
+
+#: apps/chat/limits.py
+msgid "You are sending messages too fast. Please wait a little and try again."
+msgstr "Mesajları çok hızlı gönderiyorsunuz. Lütfen biraz bekleyip tekrar deneyin."
 
 #: apps/chat/models.py apps/jobs/models.py apps/reviews/models.py
 msgid "application"
