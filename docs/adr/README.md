@@ -18,3 +18,4 @@ old one gets "Status: Superseded by ADR-NNNN", like "Changed by #N" in the specs
 | [0006](0006-no-background-jobs.md) | No background jobs: time-based states are computed on read | Accepted |
 | [0007](0007-404-for-other-peoples-objects.md) | 404, not 403, for other people's objects | Accepted |
 | [0008](0008-spec-then-failing-tests.md) | Spec → failing tests → code | Accepted |
+| [0009](0009-one-gunicorn-worker.md) | One gunicorn worker: the rate limit counters live in its memory | Accepted |
