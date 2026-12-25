@@ -12,7 +12,7 @@ flowchart LR
     phone["Phone browser<br/>(worker or employer)"]
 
     subgraph render["Render · Frankfurt · free plan"]
-        gunicorn["gunicorn"] --> django["Django app<br/>+ WhiteNoise (CSS, JS)"]
+        gunicorn["gunicorn · 1 worker"] --> django["Django app<br/>+ WhiteNoise (CSS, JS, Leaflet)<br/>+ rate limit counters in memory"]
     end
 
     subgraph supabase["Supabase · Frankfurt · free plan"]
@@ -22,9 +22,11 @@ flowchart LR
 
     brevo["Brevo · France<br/>email HTTP API"]
     claude["Claude API · USA<br/>claude-haiku-5-5"]
+    osm["OpenStreetMap<br/>map tiles"]
 
     phone -- "HTTPS: pages, forms,<br/>HTMX requests" --> gunicorn
     phone -- "photo URLs<br/>(public bucket)" --> storage
+    phone -. "map tiles<br/>(pages with a map only)" .-> osm
     django -- "Session pooler" --> db
     django -- "upload, delete<br/>(S3 API)" --> storage
     django -- "notification and<br/>confirmation emails" --> brevo
@@ -34,7 +36,10 @@ flowchart LR
 Everything that stores data is in the EU ([ADR-0003](adr/0003-eu-hosting-on-free-plans.md));
 the Claude API has no EU region, see [SECURITY.md](SECURITY.md) → Translation. There is no
 worker process and no scheduled task: emails and translations happen inside the request
-([ADR-0006](adr/0006-no-background-jobs.md)).
+([ADR-0006](adr/0006-no-background-jobs.md)). gunicorn runs one worker, because the rate limit
+counters of #91 live in its memory ([ADR-0009](adr/0009-one-gunicorn-worker.md)). The map
+tiles come straight from OpenStreetMap; no address is sent anywhere, a job's point is the centre
+of its place.
 
 **Locally** none of the outside services is used: PostgreSQL runs in Docker, photos are saved
 on disk under `media/`, emails are printed to the console, and a fake translator returns
@@ -146,10 +151,10 @@ folder moved to `apps/` in #172, the label did not.
 
 | App | Owns |
 |---|---|
-| `accounts` | User (email login, role, language), worker and employer profiles, role choice, email confirmation, `seed_demo` |
-| `jobs` | Jobs, photos, applications, accept / reject / cancel / done, contacts after acceptance, notification emails, `shown_text()` ([ADR-0005](adr/0005-one-rule-for-shown-text.md)) |
-| `chat` | Messages between an employer and an accepted worker, the unread count on every page |
-| `reviews` | Reviews after a done job, ratings on profiles |
+| `accounts` | User (email login, role, language), worker and employer profiles, role choice, email confirmation, data export and account deletion (#44), blocking and appeals (#45), the login and email rate limit counters (#91, [ADR-0009](adr/0009-one-gunicorn-worker.md)), `seed_demo` |
+| `jobs` | Jobs, photos, applications, accept / reject / cancel / done, contacts after acceptance, notification emails, `shown_text()` ([ADR-0005](adr/0005-one-rule-for-shown-text.md)), the places and the place search (#41), the map and the "Near me" / radius filter (#42), removing a job (#45) |
+| `chat` | Messages between an employer and an accepted worker, the unread count on every page, the message limits (#91) |
+| `reviews` | Reviews after a done job, ratings on profiles, hiding a review (#45) |
 | `translations` | The Claude translator, its fake, the cache, the limits ([ADR-0004](adr/0004-claude-translation-with-hashed-cache.md)) |
 | `config` | Settings (base, local, production), URLs, request logging |
 
@@ -170,6 +175,8 @@ erDiagram
     User ||--o{ Message : "sends"
     Application ||--o{ Review : "one per side"
     User ||--o{ Review : "writes"
+    User ||--o{ Appeal : "sends"
+    Job |o--o{ Appeal : "removed job (none for a block)"
 
     User {
         string email UK "login"
@@ -179,6 +186,9 @@ erDiagram
         string preferred_language
         datetime email_verified_at
         datetime work_permit_confirmed_at
+        datetime blocked_at "by a moderator"
+        string blocked_reason
+        text blocked_note "moderators only"
     }
     WorkerProfile {
         int team_size "1 = individual, more = crew"
@@ -195,14 +205,16 @@ erDiagram
         text description "max 1000"
         string original_language
         string address "exact: owner and accepted workers"
-        string district
+        string place "district or town, no coordinates"
         date date
         time start_time
         int hours "1-10"
         int workers_needed
         decimal hourly_rate "at least minimum wage"
-        string status "open | filled | done | cancelled"
+        string status "open | filled | done | cancelled | removed"
         datetime done_at
+        string removed_reason
+        datetime removed_at
     }
     JobPhoto {
         image image "max 1600 px, no EXIF"
@@ -223,6 +235,14 @@ erDiagram
     Review {
         int rating "1-5"
         list tags
+        datetime removed_at "hidden by a moderator"
+    }
+    Appeal {
+        text text "max 2000"
+        datetime sent_at
+        string decision "accepted | rejected"
+        text answer "the user reads it"
+        datetime decided_at
     }
     Translation {
         string source_hash "SHA-256, no source text"
