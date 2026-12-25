@@ -3922,3 +3922,23 @@ survived their mutation check (an empty form hid a sent Enter; without JavaScrip
 field has no "Location" name) and were fixed. A test from #191 failed in random order: the
 lists sorted jobs at the same time in no fixed order, so a job could stand on two pages of
 the list. Two of the four reproducing tests passed with the bug and were dropped.
+
+## 2026-12-25 · #99 Docs sync — M7
+
+**Task:** turn the 31 comments of the sprint into doc changes with `/sprint-docs` and check
+the docs against the board and the code.
+
+**My decisions:** I took every recommendation. I fixed the M8 parts of the milestone list
+and the README now, because the new milestones were carried over from the last sprint; the
+project structure stays for #100. The "Report" button became a new Stretch issue #201, not
+M10, because the goal of M10 is the portfolio. I checked the orphaned photo files in the
+Supabase bucket myself instead of opening an issue, because there are few photos and it is
+too small a task for one: 6 files had no row, and I deleted them. One gunicorn worker became
+ADR-0009, because it limits how the site can scale.
+
+**What went wrong:** the comments were partly out of date: one named a test that #42 had
+removed (`test_search_is_for_employers_only`), one put the footer line in #45 (it came with
+#47), and the plan comment gave other due dates for M9 and M10 than GitHub (I kept GitHub's).
+Claude checked every named test and file with grep before writing them in. A draft line
+in `docs/SECURITY.md` kept `?district=moon`, although the filter field is `place` since #41;
+found while checking the form.

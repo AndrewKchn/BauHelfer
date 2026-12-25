@@ -137,6 +137,9 @@ check blocks the merge:
     only the source's size and mtime (in seconds). Run with `PYTHONDONTWRITEBYTECODE=1` (#64),
     or `touch` the file after putting it back (#34: `300` → `500` and back left the mutant
     running).
+  - A mutation that replaces several lines ruff has wrapped can change more than intended: in
+    #91 a "swap the two checks" mutant also swapped their messages and looked caught. Read the
+    mutated code before trusting the result.
 - **`xfail` only with `strict=True, raises=AssertionError`.** A test that must fail until a
   later ticket (#29: the untranslated strings until #30). Without `raises`, an xfail also
   hides unrelated errors: during #29 it hid a `ModuleNotFoundError`. `strict` turns the run
@@ -153,6 +156,24 @@ check blocks the merge:
 - **A fixed clock.** Tests that depend on the time replace `django.utils.timezone.now` with
   pytest's `monkeypatch` (`frozen_now` in `tests/unit/jobs/test_models.py` and
   `tests/unit/jobs/test_job_filter.py`; one shared fixture: #133). No new dependency.
+- **An empty cache and a cache clock** (#91). Every test starts with an empty cache (autouse
+  `empty_cache` in the root `conftest.py`), so rate limit counters never leak between tests.
+  For anything that expires in the cache, the `clock` fixture in `tests/support/cache_clock.py`
+  moves the cache's time forward instead of waiting.
+- **A fixed order in lists** (#179). `order_by("date", "start_time")` gave jobs at the same
+  time no fixed order: PostgreSQL may return such rows in any order, so a job could stand on
+  two pages of the list and another on none. Found from a flaky test,
+  `test_list_has_the_map_of_its_jobs` (#191); fixed with `"pk"` as the last key in the four
+  views (ed58d74). To reproduce it, save the first row again: PostgreSQL then writes it after
+  the others (`tests/integration/jobs/test_job_order_views.py`). A query with a `GROUP BY`
+  (counts) can hide the bug: the list and "My jobs" passed with it. Every `order_by` of a list
+  ends with a unique key (`CLAUDE.md` → Conventions).
+- **HTMX search fields** (#41). A field with both a `focus` and an `input` trigger needs
+  `hx-sync="this:replace"`: by default htmx drops a new request while one is in flight, so the
+  empty focus request was answered and the typed query was not. The built screenshot showed
+  it, not the tests; the integration test checks the attribute.
+- **Failing tests that import a module not written yet** (#41): ruff sorted it as third-party
+  and moved the import. `known-first-party = ["apps", "tests"]` in `pyproject.toml` fixes it.
 - **Uploaded files in tests.** `in_memory_file_storage` (root `conftest.py`) keeps photos in
   memory, never in `media/` or the real bucket. `live_server` cannot serve them, so a
   screenshot that must show photos returns a picture with `page.route("**/media/**", …)`;
@@ -194,6 +215,17 @@ check blocks the merge:
   the difference −15. Pitfall: `page.screenshot(full_page=True)` resizes the window for a
   moment and moves a horizontal scroll strip, so review shots of the tabs are taken of the
   viewport.
+- **Location in E2E** (#42, #179). The browser gives the location only over HTTPS or on
+  `localhost` / `127.0.0.1`: a phone on `http://<laptop IP>:8000` gets "Location not available",
+  so "Near me" on a phone is checked on Render. On a laptop the location comes from the IP and
+  can be far off (another city in my check), which is why there is a radius around a place
+  (`docs/specs/job-map.md` D10). Leaving out the `geolocation` permission is not a refusal
+  everywhere: headless Chromium refused, but with `--headed` it gave the position anyway.
+  `test_near_me_says_so_when_the_location_is_refused` replaces `getCurrentPosition` with
+  `page.add_init_script(...)`, so it gets a refusal (code 1) in every mode.
+- **Map tiles without the internet** (#179). `page.route("https://tile.openstreetmap.org/**",
+  ...)` answers every tile with one grey PNG: the test needs no network, puts no load on OSM,
+  and still checks that the map asked for tiles.
 - **Screen sizes in E2E.** The worker flow and the employer job flow
   ([test_job_flows.py](../tests/e2e/test_job_flows.py), #21) and all application flows
   ([test_application_flows.py](../tests/e2e/test_application_flows.py), #28) run on a 360 px
@@ -226,7 +258,13 @@ check blocks the merge:
   done (#37, in [test_chat_review_flows.py](../tests/e2e/test_chat_review_flows.py)); the chat's
   polling and "Show original" ([test_chat_review_flows.py](../tests/e2e/test_chat_review_flows.py),
   #40) and the "Show original" toggles of descriptions and applications
-  ([test_translation_toggles.py](../tests/e2e/test_translation_toggles.py), #40).
+  ([test_translation_toggles.py](../tests/e2e/test_translation_toggles.py), #40); the place
+  search `static/js/place_search.js` (job form: tap, Enter, Tab + Enter, the plain list without
+  JavaScript; [test_place_search_flows.py](../tests/e2e/test_place_search_flows.py), #179); the
+  "Near me" button in `templates/jobs/_job_filters.html` (position given, position refused)
+  and the map in `templates/jobs/_job_map.html` (markers, popup, link to the job;
+  [test_map_flows.py](../tests/e2e/test_map_flows.py), #179). Not covered: the map next to
+  the list from 1366 px (#191); it is the same `_job_map.html`, only the box is shown.
 - **What HTMX sends in a browser.** The Django test client runs no JavaScript, so an HTMX
   element that is right in the HTML can still send the wrong request. In #36 every test passed,
   and a manual check found that "Show original" did nothing: HTMX adds the `hx-vals` of every

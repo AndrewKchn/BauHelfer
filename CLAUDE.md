@@ -94,7 +94,10 @@ Copy `.env.example` to `.env` before the first run.
 - Every UI string is wrapped in `gettext` / `{% translate %}`; from M5 also translated into all
   7 languages (DE, EN, RU, UK, PL, RO, TR), as in #30: the glossary and polite address of
   `docs/specs/translations.md`, RU / UK reviewed by the student, DE / PL / RO / TR checked by
-  back-translation (an agent that sees only the translations), all plural forms.
+  back-translation (an agent that sees only the translations), all plural forms. A script
+  that fills `.po` files (e.g. with `polib`) rewraps long lines differently from gettext: run
+  `msgcat --width=79 -o <file> <file>` on each `.po` before `makemessages`, so only the new
+  strings change.
 - No secrets or personal data in the repo — it is public.
 - Keep it simple: Django built-ins first, no new dependency without asking.
 - Every method that overrides a parent method — including a mixin method that overrides one in
@@ -102,6 +105,9 @@ Copy `.env.example` to `.env` before the first run.
   `django.utils.translation.override`), so framework hooks stand apart from our own methods.
   Not for `__init__` and `__str__`, and not for methods Django finds by name without a parent
   version (`get`/`post` on `View`, `clean_<field>`).
+- Every `order_by` of a list ends with a unique key (`"pk"`): PostgreSQL returns rows with the
+  same values in any order, so a page could repeat one row and miss another (#179,
+  `docs/TESTING.md`).
 - Texts published in the student's name — issues, comments, PR descriptions, `docs/specs/` —
   are in the first person ("I chose…"), never "the student". Specs mark who decided:
   "(mine, date)", "(Claude's default, accepted)", "(Claude's recommendation)".
@@ -139,9 +145,10 @@ test: docstring = short line (the title in the Allure report) + numbered steps e
 2. `gh issue develop N --checkout`; move the card on the "BauHelfer" board to In Progress
    and set its `Kind` (Feature / Infra / Process, see `docs/PLAN.md`) if empty.
 3. A ticket with screens: compare them with `docs/mockups/` before the spec; every difference
-   becomes a spec decision. Then tests → code → tests, as above. Separate commits: failing
-   tests, then implementation, then
-   any fixes or integration tests. Docs are not edited in the ticket, except `CLAUDE.md`:
+   becomes a spec decision. Then tests → code → tests, as above. Separate commits: the spec
+   (and every later spec change, even one decision added mid-iteration, before the failing
+   tests it leads to), failing tests, then implementation, then any fixes or integration
+   tests. Docs are not edited in the ticket, except `CLAUDE.md`:
    if the ticket makes it wrong (commands, structure, conventions), fix it in the same branch.
    - A reversible decision is tried, not argued: a small experiment without a commit first.
    - A big ticket grows in iterations in one branch and one PR: one spec section per

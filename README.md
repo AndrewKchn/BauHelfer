@@ -101,7 +101,7 @@ The whole path, employer and worker on two phones, step by step:
 
 ## Where the decisions live
 
-- [Architecture decision records](docs/adr/README.md): the 8 decisions that are hard to undo,
+- [Architecture decision records](docs/adr/README.md): the 9 decisions that are hard to undo,
   e.g. Django templates instead of a separate frontend, no background jobs, EU hosting on free
   plans
 - [Architecture](docs/ARCHITECTURE.md): diagrams of the services, the apps, one request and the
@@ -125,14 +125,21 @@ The whole path, employer and worker on two phones, step by step:
 
 ## What it does
 
-- **Employers** post a job: type of work, date, district, number of workers, hourly rate (never
-  below the German minimum wage), up to 5 photos.
-- **Workers and crews** browse and filter the jobs and apply with a short message.
+- **Employers** post a job: type of work, date, location (a Munich district or a town around
+  Munich, found by postcode or name), number of workers, hourly rate (never below the German
+  minimum wage), up to 5 photos.
+- **Workers and crews** browse and filter the jobs, also on a map at `/jobs/map/` with "Near
+  me" or a radius around a place, and apply with a short message.
 - **Employers** accept or reject; once accepted, both sides see the exact address and each
   other's phone and can chat.
 - **After the job** both sides rate each other; the ratings show on worker and employer
   profiles.
 - Emails tell each side when something happens (new application, decision, job done).
+- **Every user** can download their data and delete their account, as the GDPR asks.
+- **Moderators** block a user, remove a job or hide a review in the Django admin; the user can
+  appeal once.
+- Logins, password reset emails and chat messages are limited against password guessing and
+  floods.
 
 ## Stack
 
@@ -141,6 +148,7 @@ The whole path, employer and worker on two phones, step by step:
   — daisyUI and HTMX are kept in the repo as downloaded files (`tailwind/daisyui.mjs`,
   `tailwind/daisyui-theme.mjs`, `static/js/htmx.min.js`), so no Node.js and no CDN are needed
 - PostgreSQL
+- Leaflet + OpenStreetMap tiles for the map (Leaflet kept in the repo, `static/leaflet/`)
 - Claude API for translation
 - Brevo for email (through `django-anymail`); locally emails are printed to the console
 - pytest-django, Playwright, ruff, GitHub Actions, Allure Report (tests grouped by level and
@@ -173,25 +181,19 @@ What is protected and how, the known limitations and how to report a vulnerabili
 
 ## What it does not do yet
 
-Planned in [M7](https://github.com/AndrewKchn/BauHelfer/milestone/7), but not built: I put the
-time into the defense instead.
-
-- a map of the jobs and a "near me" filter (#41, #42)
-- deleting one's account and downloading one's data, as the GDPR asks (#44)
-- moderation: blocking a user, removing a job (#45)
-- limiting login attempts against password guessing (#91)
-
-Polish planned in [M8](https://github.com/AndrewKchn/BauHelfer/milestone/8), also left for
-later: a mobile and accessibility check (#48), own 404 and 500 pages (#132), a clearer test
-report (#121), tidier test comments (#133).
+Planned in [M9](https://github.com/AndrewKchn/BauHelfer/milestone/10): a real-time chat
+(#54; today the chat asks for new messages every 4 seconds) and signing in with Google (#82).
+Planned in [M10](https://github.com/AndrewKchn/BauHelfer/milestone/11): a portfolio README
+with screenshots and a demo login (#183), clearer "My jobs" for employers (#174), and the IP
+rate limit by the real client address (#198).
 
 Ideas for later, in [Stretch](https://github.com/AndrewKchn/BauHelfer/milestone/9):
 
 - an own domain instead of `bauhelfer.onrender.com` (the domain itself costs money)
 - Impressum and privacy policy pages (#43); until then the footer says the site holds test data
   only
-- a real-time chat (#54; today the chat asks for new messages every 4 seconds) and crews with
-  their own members (#52; today a crew is one account with a team size)
+- crews with their own members (#52; today a crew is one account with a team size)
+- a "Report" button for users (#201); today moderators find problems in the admin lists
 
 What is protected, how, and the known weak spots:
 [docs/SECURITY.md → Known limitations](docs/SECURITY.md#known-limitations).
@@ -201,8 +203,8 @@ What is protected, how, and the known weak spots:
 Done: M1 (foundation and first deploy), M2 (accounts and profiles), M3 (jobs), M4
 (applications, contacts after acceptance, email notifications), M5 (the site in 7 languages,
 job descriptions and application messages translated by AI), M6 (chat with AI translation,
-marking a job done, reviews and ratings). M8 (production and defense) is in its last tickets:
-demo data, demo readiness and the manual scenario are done, these docs are being finished, the
-presentation is next. M7 (map, GDPR, moderation, login limits) was not built: I put the time
-into the defense on 1 December 2026 instead; see
+marking a job done, reviews and ratings), M7 (job places and the map, data export and account
+deletion, moderation, rate limits). The project was defended on 1 December 2026; M8
+(production and defense) has its last tickets left (#48, #100). Next: M9 (real-time chat, sign
+in with Google), then M10 (portfolio and employer UX); see
 [What it does not do yet](#what-it-does-not-do-yet).
