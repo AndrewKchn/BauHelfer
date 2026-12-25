@@ -14,6 +14,9 @@ explains each part as it is built, and key decisions are recorded in `docs/AI_LO
 The repository, labels, milestones, issues and project board are set up; application code is
 written issue by issue.
 
+The project was defended on 1 Dec 2026. After the defense the goal is learning and a portfolio,
+portfolio first: M7 and M8 were finished by 20 Dec, M9 and M10 follow.
+
 ## Stack
 
 The decisions here that are hard to undo have a short record each in [`docs/adr/`](adr/README.md);
@@ -25,7 +28,7 @@ the table links to them.
 | Frontend | **Django templates + HTMX 2 + Tailwind CSS 4 + daisyUI 5** | The whole project stays in Python with minimal JavaScript; Tailwind is built by the standalone CLI, no Node.js, no CDN; daisyUI chosen in #3 → [ADR-0001](adr/0001-django-templates-and-htmx.md) |
 | Database | **PostgreSQL**: Docker locally, **Supabase** (Frankfurt, free plan) in production | Django standard, same engine everywhere. Supabase instead of a Render database: Render's free database expires after 30 days, Supabase's does not (it pauses after 7 days without activity). Only plain PostgreSQL is used, via the Session pooler; Data API off, RLS on → [ADR-0003](adr/0003-eu-hosting-on-free-plans.md) |
 | Text translation | **Claude API** (`claude-haiku-5-5`, #31) through the official `anthropic` library | Handles construction slang and context; DeepL and Gemini rejected in #31 → [ADR-0004](adr/0004-claude-translation-with-hashed-cache.md), [ADR-0005](adr/0005-one-rule-for-shown-text.md) |
-| Map | **Leaflet + OpenStreetMap**, Nominatim geocoding — **not built** (#41, #42, M7) | Free, no API keys |
+| Map | **Leaflet 1.9.4** (served from `static/leaflet/`, no CDN) + **OpenStreetMap tiles**, no geocoding (#41, #42) | Free, no API keys. A job's point is the centre of its place: 69 fixed points from OpenStreetMap boundaries in `apps/jobs/places.py`, so no address leaves the site (`docs/specs/job-places.md` D1). Specs: `docs/specs/job-places.md`, `docs/specs/job-map.md` |
 | Job photos | **Supabase Storage** (the same project as the database, Frankfurt) via `django-storages` S3 + `boto3`; **Pillow** for validation, resizing and EXIF stripping | The Render disk is wiped on every deploy. Decided in #64: Cloudflare R2 rejected, it needs a payment card even on the free tier. The database stores only paths, so moving later means new env values and copying the files. Production needs six env variables (`MEDIA_S3_*`, `MEDIA_PUBLIC_URL`) and does not start without them; the app stays stateless (can run several instances) |
 | Email | **Brevo** (France, EU; free plan 300 emails a day, no card) through its HTTP API with `django-anymail` | Decided in #27. Not SMTP: Render's free plan blocks the ports 25, 465 and 587 since 2025-09-26. Without our own domain the sender is the project's Gmail address, shown "via brevosend.com". Locally and in tests the console backend: nothing leaves the computer |
 | Chat | HTMX polling every 4 s (#35) | Simpler than WebSockets, enough for the MVP → [ADR-0002](adr/0002-chat-by-polling.md). WebSockets stay a stretch goal (#54) |
@@ -44,7 +47,8 @@ the table links to them.
   work in Germany"; empty = not confirmed, #13), `email_notifications` (one switch for the
   notification emails, default on, #27), `email_verified_at` (empty = not confirmed: no email
   goes there, #27; filled by the confirmation link, #81), `verification_sent_at` (when the
-  last confirmation link went out, #81).
+  last confirmation link went out, #81), `blocked_at`, `blocked_reason`, `blocked_note` (a
+  block by a moderator: when, the reason the user reads, a note only moderators see, #45).
 - **SiteSettings** (#81): one row with `email_verification_required` (default on), changed in
   Django admin by superusers only, e.g. off for the defense demo.
 - **WorkerProfile**: `team_size` 1–10 (1 = individual, >1 = crew), skills (demolition, cleanup,
@@ -56,11 +60,12 @@ the table links to them.
 - **Job** (#15, `docs/specs/job.md`): employer, job type (the worker `Skill` list), description
   (≤ 1000 characters, #34), `original_language` (found by Claude when a new or changed
   description is saved; empty = a language not among our 7, translated for every reader, #32),
-  address, `district` (the 25 Stadtbezirke + "Munich area (outside the
-  city)"), coordinates as two decimals (no PostGIS), `date` + `start_time` + `hours` 1–10
+  address, `place` (the 25 Stadtbezirke, 44 towns of the Munich region and "Munich area
+  (outside the city)", #41; no coordinates: `Job.map_point` gives the centre of the place,
+  `docs/specs/job-places.md` D7), `date` + `start_time` + `hours` 1–10
   (§ 3 ArbZG), `workers_needed` 1–10, `hourly_rate` in € (at least the minimum wage of the
-  job's date, `settings.MINIMUM_WAGES`, #16), status open | filled | done | cancelled,
-  `created_at`.
+  job's date, `settings.MINIMUM_WAGES`, #16), status open | filled | done | cancelled |
+  removed (#45), `removed_reason`, `removed_at` (a moderator's removal, #45), `created_at`.
 - **JobPhoto** (#64): job, `image` (max 1600 px, EXIF removed), `thumbnail` (300 × 300, for the
   job list), uploaded_at; random file names, up to 5 per job.
 - **Application** (#22, `docs/specs/application.md`): job, worker, message (optional,
@@ -78,7 +83,11 @@ the table links to them.
   only while the application shows contacts, deleted with the application.
 - **Review** (#38, `docs/specs/reviews.md`): application, author, rating 1–5 + optional
   positive tags from a fixed list, no text (D2); one per side, within 14 days of the job's
-  `done_at` (#37); hidden until the other side rates or the 14 days are over.
+  `done_at` (#37); hidden until the other side rates or the 14 days are over; `removed_at`
+  (hidden by a moderator; the row stays, so its author cannot rate again, #45).
+- **Appeal** (#45, `docs/specs/moderation.md` D16–D26): user, job (empty for a block), text
+  (≤ 2000 characters), `sent_at`, decision accepted | rejected, answer (the user reads it),
+  `decided_at`, `decided_by`; one per block or removal.
 
 In the MVP a crew is a single account with a `team_size` field; full crews with members are a stretch goal.
 
@@ -106,7 +115,7 @@ BauHelfer/
 `backend`, `frontend`, `database`, `i18n`, `ai`, `legal`, `devops`, `testing`, `docs`, `stretch`
 (+ default `bug` and `enhancement`; other default labels are removed).
 
-## Milestones and issues (96)
+## Milestones and issues (112)
 
 Each issue has a **Description** and a **Done when…** checklist. Numbers are GitHub issue numbers;
 the status of each issue lives on the board, not here.
@@ -199,46 +208,75 @@ the status of each issue lives on the board, not here.
 - #40 E2E tests (Playwright) and coverage review for M6 (`testing`)
 - #98 Docs sync — M6 (`docs`)
 
-### M7 · Map, Legal & GDPR — due 22 Nov
-- #41 Geocode job address (Nominatim) (`backend`)
+### M7 · Map, Legal & GDPR — due 20 Dec (moved after the defense)
+- #41 Job places: district and town centres, search by postcode (`backend`) — was "Geocode
+  job address (Nominatim)"
 - #42 Job map with Leaflet + "near me" filter (`frontend`)
-- #43 Impressum, privacy policy, platform disclaimer pages (`legal`, `docs`)
 - #44 Account deletion and personal-data export (GDPR) (`legal`, `backend`)
 - #45 Admin panel for moderation: block user, remove job (`backend`)
-- #91 Login rate limiting: slow down password guessing (`backend`, `legal`, `stretch`)
+- #91 Login rate limiting: slow down password guessing (`backend`, `legal`)
+- #179 E2E tests (Playwright) and coverage review for M7 (`testing`)
 - #99 Docs sync — M7 (`docs`)
 
-### M8 · Production & Defense — due 1 Dec
+#43 (Impressum, privacy policy, disclaimer) moved to Stretch: the pages add no feature, and
+the site is a non-commercial student project with test data only. Instead the footer says so
+(#47). A privacy notice is still required before a real launch (GDPR Art. 13).
+
+### M8 · Production & Defense — due 20 Dec (defense on 1 Dec)
 - #46 Demo readiness on free plans: wake-up, Supabase not paused, manual backup (`devops`)
 - #47 Demo seed data: employers, workers, jobs (`backend`)
 - #48 Mobile and accessibility check, fix issues (`frontend`)
 - #49 End-to-end manual test scenario, fix bugs (`testing`)
-- #50 Final docs: architecture diagram, AI_LOG summary (`docs`)
+- #50 Final docs: architecture diagram, ADRs, README, AI_LOG summary (`docs`)
 - #51 Defense presentation and demo script (`docs`)
 - #132 Own 404 and 500 pages on `base.html` (`frontend`)
-- #121 Allure report: history between runs, clearer labels and links, tags (`devops`,
-  `testing`) — moved from M4
-- #133 Test section comments name their spec; one shared `frozen_now` fixture (`testing`) —
-  moved from M4
+- #172 Group the Django apps in an `apps/` folder (`backend`)
+- #73 Error monitoring on production with Sentry — moved from Stretch
+- #84 Logo, icons and images (`frontend`) — moved from Stretch
+- #191 Job list on laptops: the map next to the list
+- #193 Logo: the hard hat alone, without the sledgehammers (`frontend`)
 - #100 Docs sync — M8 (`docs`)
 
+### M9 · Real-time & Sign-in — due 27 Dec
+- #54 Real-time chat via WebSockets (Django Channels) — moved from Stretch
+- #82 Sign in with Google (`backend`, `legal`) — moved from Stretch; new dependency
+- #184 E2E tests (Playwright) and coverage review for M9 (`testing`)
+- #185 Docs sync — M9 (`docs`)
+
+### M10 · Portfolio & Employer UX — due 3 Jan
+- #183 Portfolio showcase: README with screenshots and GIF, demo login on the live site
+  (`frontend`, `docs`)
+- #174 My jobs: show the employer what needs their action (`frontend`)
+- #165 Chat: a system line when the employer cancels (`backend`, `frontend`) — from #35
+  (`docs/specs/chat.md` D2)
+- #143 Choose how many workers of a crew to accept (`backend`)
+- #114 `/accounts/profile/` redirects to the user's own profile page (`frontend`)
+- #192 Editing a job can leave fewer than 0 places: "Needs -1 workers"
+- #198 Rate limit by the real client address, not a faked X-Forwarded-For (`backend`) — from
+  the manual check of #91
+- #186 E2E tests (Playwright) and coverage review for M10 (`testing`)
+- #187 Docs sync — M10 (`docs`)
+
 ### Stretch (no due date)
+- #43 Impressum, privacy policy, platform disclaimer pages (`legal`, `docs`, `stretch`) —
+  moved from M7
 - #52 Real crews: crew leader invites members (`stretch`)
 - #53 Push / browser notifications for nearby jobs (`stretch`)
-- #54 Real-time chat via WebSockets (Django Channels) (`stretch`)
 - #55 Worker availability calendar (`stretch`)
-- #73 Error monitoring on production with Sentry (`stretch`)
 - #74 Staging environment on free plans (`devops`, `stretch`)
 - #75 Modern admin theme with django-unfold (`frontend`, `stretch`)
-- #84 Logo, icons and images (`frontend`, `stretch`) — after the main features
-- #82 Sign in with Google (`backend`, `legal`, `stretch`) — only if time is left; new dependency
-- #114 `/accounts/profile/` redirects to the user's own profile page (`frontend`, `stretch`)
 - #115 Let users suggest a missing trade (`backend`, `stretch`)
-- #143 Choose how many workers of a crew to accept (`backend`, `stretch`)
+- #121 Allure report: history between runs, clearer labels and links, tags (`devops`,
+  `testing`, `stretch`) — moved from M8
+- #133 Test section comments name their spec; one shared `frozen_now` fixture (`testing`,
+  `stretch`) — moved from M8
 - #157 Keep the application state rules in one place (`can_cancel`, `can_decide`) (`backend`,
   `stretch`)
-- #165 Chat: a system line when the employer cancels (`backend`, `frontend`, `stretch`) —
-  from #35 (`docs/specs/chat.md` D2)
+- #176 Live site without cold starts: another host or a keep-awake that survives Render's stops
+- #201 Report button: users report a job, a profile or a chat to the moderators (`backend`,
+  `frontend`, `legal`, `stretch`) — idea from #45
+- Done in Stretch: #171 Load a missing translation with HTMX after the page, #177 Integration
+  tests act through a Visitor instead of the shared test client
 
 ## Testing approach
 
@@ -311,6 +349,8 @@ Board: [BauHelfer](https://github.com/users/AndrewKchn/projects/1), columns Todo
   `Feature` (what a user of the app sees), `Infra` (deploy, CI, tests, logging, dev tools),
   `Process` (how we work: CLAUDE.md, skills, AI_LOG, Docs sync, docs, defense). A bug gets the
   kind of what it fixes. Set when the card moves to In Progress, if empty.
+- **Size:** single-select field S / M / L, set when an issue is planned (since 2026-12-13); an
+  E2E or Docs sync ticket is S.
 - **Dependencies:** issues are linked with "blocked by". The filter `-is:blocked` shows what can
   be started now.
 - **Ticket workflow** (details in `CLAUDE.md`): branch linked to the issue → In Progress →
@@ -329,8 +369,8 @@ Board: [BauHelfer](https://github.com/users/AndrewKchn/projects/1), columns Todo
 
 ## Verification
 
-- `gh label list` — 12 labels; `gh api repos/AndrewKchn/BauHelfer/milestones --jq '.[].title'` — 9 milestones.
-- `gh issue list --state all --limit 300 --json number --jq length` → 96; every issue has a
+- `gh label list` — 12 labels; `gh api repos/AndrewKchn/BauHelfer/milestones --jq '.[].title'` — 11 milestones.
+- `gh issue list --state all --limit 300 --json number --jq length` → 112; every issue has a
   milestone and a label.
 - `gh project item-list 1 --owner AndrewKchn` — all issues are on the board, each non-Stretch
   issue has a Sprint.
