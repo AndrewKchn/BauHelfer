@@ -33,10 +33,15 @@ EMAIL_ENV = {
 TRANSLATION_ENV = {"ANTHROPIC_API_KEY": "sk-ant-test-key"}
 
 
+# Sentry's address for our project (#73, docs/specs/error-monitoring.md R2). Made-up, in the
+# shape of an EU one; conftest.py's fake init never sends anything to it.
+SENTRY_ENV = {"SENTRY_DSN": "https://publickey@o0.ingest.de.sentry.io/0"}
+
+
 # Everything production.py requires besides SECRET_KEY and DATABASE_URL (CI sets those).
 # Every fixture that loads production settings sets these: locally .env may hide a missing
 # one, CI has no .env.
-PRODUCTION_ENV = {**MEDIA_ENV, **EMAIL_ENV, **TRANSLATION_ENV}
+PRODUCTION_ENV = {**MEDIA_ENV, **EMAIL_ENV, **TRANSLATION_ENV, **SENTRY_ENV}
 
 
 @pytest.fixture(autouse=True)
