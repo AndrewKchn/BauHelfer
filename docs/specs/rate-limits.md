@@ -136,6 +136,9 @@ D11. **Every test starts with an empty cache** (Claude's default, accepted): an 
   every 15 minutes. Password reset still works (its own counter), and the block ends by
   itself.
 - A deploy or restart sets all counters to zero (D1).
-- If Render keeps a faked `X-Forwarded-For`, the IP limit can be skipped (D3, manual check).
+- The IP limit can be skipped (D3): Render keeps an `X-Forwarded-For` header sent by the
+  visitor and appends the real address after it, so a script with a new fake address on every
+  try is never blocked by it. Checked on the live site on 2026-12-25 (31 tries, never
+  blocked); the email limit still holds. Fix: #198.
 - The chat day limit is per user: a hundred accounts with accepted applications could still
   send more, but each needs an employer to accept them first.

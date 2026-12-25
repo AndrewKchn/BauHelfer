@@ -236,8 +236,8 @@ D17. **Profile cards: on a phone each label above its value** (mine, 2026-11-07;
 ## Known limitations
 
 - DE / PL / RO / TR have no native-speaker review (D1).
-- Field names seen only in the admin ("latitude", "thumbnail") are translated too: the check
-  allows no untranslated string.
+- Field names seen only in the admin ("thumbnail"; "latitude" until #41 removed it) are
+  translated too: the check allows no untranslated string.
 
 ## Differences from the mockups
 
