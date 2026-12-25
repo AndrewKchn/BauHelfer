@@ -1,9 +1,27 @@
 """Settings for the live server (Render). DEBUG is always off here."""
 
+import sentry_sdk
+
 from .base import *
 from .base import env
 
 DEBUG = False
+
+# Error monitoring (#73, docs/specs/error-monitoring.md). Started here only, so runserver,
+# the tests and CI never send anything (R3). The SDK finds Django by itself: every error in
+# a request and every ERROR log line becomes an event. The DSN is required: without it the
+# server does not start, instead of running unwatched (D2). It is in Sentry -> Settings ->
+# Projects -> bauhelfer -> Client Keys (DSN), EU region (D1).
+# The SDK's default data collection is kept on purpose for now, personal data included;
+# D3 lists what it sends and the data_collection option that turns it off.
+sentry_sdk.init(
+    dsn=env("SENTRY_DSN"),
+    environment="production",
+    # The commit of this deploy, set by Render: Sentry shows after which deploy an error
+    # first appeared (D6). None outside Render, not "".
+    release=env("RENDER_GIT_COMMIT", default="") or None,
+    traces_sample_rate=1.0,  # trace every request: where the time goes (D5)
+)
 
 # Render sets this to the service's own address, e.g. bauhelfer.onrender.com.
 RENDER_EXTERNAL_HOSTNAME = env("RENDER_EXTERNAL_HOSTNAME", default="")

@@ -1,8 +1,11 @@
 """Pytest setup shared by all tests in the project."""
 
 import pytest
+import sentry_sdk
 from django.core.cache import cache
 from django.utils import translation
+
+from tests.support.sentry import FakeSentryInit
 
 pytest_plugins = [
     # runs pytest inside a test, used by tests/integration/project/test_story_labels_plugin.py
@@ -57,3 +60,16 @@ def empty_cache():
     process: five failed logins in one test would block the same address in the next one.
     """
     cache.clear()
+
+
+@pytest.fixture(autouse=True)
+def sentry_init(monkeypatch):
+    """Replace `sentry_sdk.init` with a fake in every test (#73, error-monitoring.md D9).
+
+    Any test may load production.py (some reload it after they ran), and the real init
+    would patch Django for every later test and send events. A test that asks for this
+    fixture reads the options production passed: `sentry_init.options`.
+    """
+    fake = FakeSentryInit()
+    monkeypatch.setattr(sentry_sdk, "init", fake)
+    return fake
