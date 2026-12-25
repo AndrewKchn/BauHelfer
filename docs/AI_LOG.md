@@ -3876,3 +3876,28 @@ not counted" could not fail with a fixed period (rewritten through the IP counte
 test had both chat limits used up at once (one mutant had first looked caught because it
 also swapped the messages). `makemessages` re-wrapped the iteration 1 translations later,
 which would have failed CI; found before the push.
+
+## 2026-12-25 · #73 Error monitoring on production with Sentry
+
+**Task:** report production errors to Sentry on the free plan, with a new dependency
+(`sentry-sdk`) decided first, DSN from Render, nothing sent from local runs or CI.
+
+**My decisions:** I chose Sentry over Render's logs alone and Django's `mail_admins`
+because it groups the same error and emails me once about a new one, where `mail_admins`
+sends an email for every error. I picked the EU region and skipped the GitHub integration.
+Claude recommended turning off everything in the SDK's data collection that may hold
+personal data; I kept the defaults for now, because this is a test project without real
+users' data and I want to see first what Sentry shows. The switch and when to revisit it
+(before #183) are in spec D3. For the same reason I turned on tracing for every request.
+The live check is a permanent `/sentry-check/` for superusers, since Render's free plan has
+no shell. I checked it locally against the real Sentry with a separate key, deleted
+afterwards: the error and the alert email arrived.
+
+**What went wrong:** Claude explained `send_default_pii` and `include_local_variables`,
+which the issue also named, but sentry-sdk 3.1.0 has neither; it found this reading the
+SDK's source after installing it, and the "Done when…" item was rewritten. ruff formatted
+the Python example in the spec and turned the dict into a tuple; seen in the pre-commit
+diff. The first 404 tests passed without the page (`Resolver404` is an `Http404`), found
+when checking that the new tests fail. The mutation check found that the test helper
+imported and then reloaded `production.py`, running it twice, so a test failed when it ran
+first. Claude also wrongly said the region shows in the Sentry URL.
