@@ -7,7 +7,6 @@ starts with an empty one (D11, the autouse fixture in conftest.py).
 import datetime
 
 import pytest
-from django.core.cache.backends import base, locmem
 from django.test import RequestFactory
 
 from apps.accounts.forms import LoginForm
@@ -19,35 +18,12 @@ from apps.accounts.ratelimit import (
     allow_email_request,
     client_ip,
 )
+from tests.support.cache_clock import clock  # noqa: F401 (a fixture)
 
 pytestmark = [pytest.mark.django_db, pytest.mark.story(91)]
 
 PASSWORD = "Gerüst-2026-Munich"
 BLOCKED = "Too many failed login attempts. Please try again in 15 minutes or reset your password."
-
-
-class Clock:
-    """A clock for the cache that the test moves forward by hand."""
-
-    def __init__(self):
-        self.now = 1_000_000.0
-
-    def time(self):
-        """What time.time() returns inside the cache."""
-        return self.now
-
-    def forward(self, **delta):
-        """Move the clock, e.g. forward(minutes=15)."""
-        self.now += datetime.timedelta(**delta).total_seconds()
-
-
-@pytest.fixture
-def clock(monkeypatch):
-    """The cache reads this clock instead of the real time (it calls time.time())."""
-    fake = Clock()
-    monkeypatch.setattr(locmem, "time", fake)
-    monkeypatch.setattr(base, "time", fake)
-    return fake
 
 
 @pytest.fixture
@@ -107,7 +83,7 @@ def test_hit_tells_only_when_the_limit_is_reached():
     assert [limit.hit("key") for _ in range(4)] == [False, False, True, False]
 
 
-def test_count_ends_one_period_after_the_first_hit(clock):
+def test_count_ends_one_period_after_the_first_hit(clock):  # noqa: F811 (the fixture)
     """The period starts at the first hit; later hits do not make it longer (D10).
 
     1. Hit a limit of 5 once, then four more times 14 minutes later
