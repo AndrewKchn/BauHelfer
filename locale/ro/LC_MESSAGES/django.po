@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 23:07+0100\n"
+"POT-Creation-Date: 2026-12-25 09:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -51,6 +51,12 @@ msgstr ""
 #, python-format
 msgid "Your account was blocked by a moderator. Reason: %(reason)s."
 msgstr "Contul dumneavoastră a fost blocat de un moderator. Motiv: %(reason)s."
+
+#: apps/accounts/forms.py
+msgid ""
+"Too many failed login attempts. Please try again in 15 minutes or reset your "
+"password."
+msgstr "Prea multe încercări de autentificare eșuate. Vă rugăm să încercați din nou peste 15 minute sau să resetați parola."
 
 #: apps/accounts/forms.py templates/accounts/employer_profile.html
 #: templates/accounts/worker_profile.html
@@ -515,6 +521,10 @@ msgstr "Bun venit la BauHelfer! Contul dumneavoastră este gata."
 #: apps/accounts/views.py
 msgid "Your email is confirmed. Welcome to BauHelfer!"
 msgstr "Adresa de e-mail este confirmată. Bun venit la BauHelfer!"
+
+#: apps/accounts/views.py
+msgid "Too many requests. Please try again in 15 minutes."
+msgstr "Prea multe cereri. Vă rugăm să încercați din nou peste 15 minute."
 
 #: apps/accounts/views.py
 msgid "Profile saved."

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BauHelfer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 23:07+0100\n"
+"POT-Creation-Date: 2026-12-25 09:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -51,6 +51,12 @@ msgstr "Сначала подтвердите email. Мы отправили в�
 #, python-format
 msgid "Your account was blocked by a moderator. Reason: %(reason)s."
 msgstr "Ваш аккаунт заблокирован модератором. Причина: %(reason)s."
+
+#: apps/accounts/forms.py
+msgid ""
+"Too many failed login attempts. Please try again in 15 minutes or reset your "
+"password."
+msgstr "Слишком много неудачных попыток входа. Пожалуйста, попробуйте ещё раз через 15 минут или сбросьте пароль."
 
 #: apps/accounts/forms.py templates/accounts/employer_profile.html
 #: templates/accounts/worker_profile.html
@@ -515,6 +521,10 @@ msgstr "Добро пожаловать в BauHelfer! Ваш аккаунт го
 #: apps/accounts/views.py
 msgid "Your email is confirmed. Welcome to BauHelfer!"
 msgstr "Ваш email подтверждён. Добро пожаловать в BauHelfer!"
+
+#: apps/accounts/views.py
+msgid "Too many requests. Please try again in 15 minutes."
+msgstr "Слишком много запросов. Пожалуйста, попробуйте ещё раз через 15 минут."
 
 #: apps/accounts/views.py
 msgid "Profile saved."
