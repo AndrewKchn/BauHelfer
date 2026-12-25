@@ -3882,16 +3882,17 @@ which would have failed CI; found before the push.
 **Task:** report production errors to Sentry on the free plan, with a new dependency
 (`sentry-sdk`) decided first, DSN from Render, nothing sent from local runs or CI.
 
-**My decisions:** I chose Sentry over Render's logs alone and Django's `mail_admins`
-because it groups the same error and emails me once about a new one, where `mail_admins`
-sends an email for every error. I picked the EU region and skipped the GitHub integration.
-Claude recommended turning off everything in the SDK's data collection that may hold
-personal data; I kept the defaults for now, because this is a test project without real
-users' data and I want to see first what Sentry shows. The switch and when to revisit it
-(before #183) are in spec D3. For the same reason I turned on tracing for every request.
-The live check is a permanent `/sentry-check/` for superusers, since Render's free plan has
-no shell. I checked it locally against the real Sentry with a separate key, deleted
-afterwards: the error and the alert email arrived.
+**My decisions:** I chose Sentry over Render's logs alone and Django's `mail_admins` because
+it groups the same error and emails me once about a new one, where `mail_admins` sends an
+email for every error. I picked the EU region and skipped the GitHub integration. Claude
+recommended turning off everything in the SDK's data collection that may hold personal data;
+I kept the defaults for now, because this is a test project without real users' data and I
+want to see first what Sentry shows. The switch and when to revisit it (before #183) are in
+spec D3. For the same reason I turned on tracing for every request. The live check is a
+permanent `/sentry-check/` for superusers, since Render's free plan has no shell. After the
+PR was ready I had the idea of our own `SentryCheckError`: a check in Sentry must not look
+like a real bug (spec D10). I checked it locally against the real Sentry with a separate
+key, deleted afterwards: the error and the alert email arrived.
 
 **What went wrong:** Claude explained `send_default_pii` and `include_local_variables`,
 which the issue also named, but sentry-sdk 3.1.0 has neither; it found this reading the
