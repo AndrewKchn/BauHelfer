@@ -237,7 +237,7 @@ class MyJobsView(EmployerRequiredMixin, ListView):
             self.request.user.jobs.annotate(applications_count=Count("applications"))
             .with_workers_found()
             .prefetch_related("photos", "applications__reviews")
-            .order_by("date", "start_time")
+            .order_by("date", "start_time", "pk")
         )
 
     @override
@@ -289,7 +289,7 @@ class MyApplicationsView(WorkerRequiredMixin, ListView):
         return with_has_messages(
             self.request.user.applications.select_related("job__employer")
             .prefetch_related("job__photos", "reviews")
-            .order_by("job__date", "job__start_time")
+            .order_by("job__date", "job__start_time", "job__pk")
         )
 
     @override
@@ -545,7 +545,9 @@ class JobListView(ListView):
             Job.objects.open()
             .upcoming()
             .with_workers_found()
-            .order_by("date", "start_time")
+            # pk last: jobs at the same time keep one order, so no job stands on two
+            # pages and none on no page (#179); the map, "My jobs" and "My applications" too.
+            .order_by("date", "start_time", "pk")
             .prefetch_related("photos")
         )
         return self.filter_form.filter(jobs)
@@ -580,7 +582,7 @@ class JobMapView(TemplateView):
         # The list's jobs without its photos and "workers found": the popup shows neither.
         jobs = list(
             filter_form.filter(
-                Job.objects.open().upcoming().order_by("date", "start_time")
+                Job.objects.open().upcoming().order_by("date", "start_time", "pk")
             )
         )
         for job in jobs:

@@ -7,6 +7,7 @@ starts with an empty one (D11, the autouse fixture in conftest.py).
 import datetime
 
 import pytest
+from django.core.cache import cache
 from django.test import RequestFactory
 
 from apps.accounts.forms import LoginForm
@@ -118,6 +119,31 @@ def test_reset_clears_the_count():
     assert not limit.is_exceeded("key")
     limit.hit("key")
     assert not limit.is_exceeded("key")
+
+
+@pytest.mark.story(179)
+def test_a_period_that_ends_between_add_and_incr_counts_one(monkeypatch):
+    """The count expires between add() and incr(): the try starts a new period (D10).
+
+    1. Make the cache's incr() fail once, as when the key expired just before it
+    2. Hit a limit of 1
+    3. Expect: reached and exceeded: the hit was counted as 1 and stored
+    """
+    limit = RateLimit("test", 1, datetime.timedelta(minutes=15))
+    real_incr = cache.incr
+    calls = []
+
+    def incr_that_misses_once(key, *args, **kwargs):
+        calls.append(key)
+        if len(calls) == 1:
+            cache.delete(key)  # the period ended right here
+            raise ValueError(f"Key '{key}' not found")
+        return real_incr(key, *args, **kwargs)
+
+    monkeypatch.setattr(cache, "incr", incr_that_misses_once)
+
+    assert limit.hit("key") is True
+    assert limit.is_exceeded("key")
 
 
 def test_an_empty_key_is_never_counted():

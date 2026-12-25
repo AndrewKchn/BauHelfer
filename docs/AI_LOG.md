@@ -3902,3 +3902,23 @@ diff. The first 404 tests passed without the page (`Resolver404` is an `Http404`
 when checking that the new tests fail. The mutation check found that the test helper
 imported and then reloaded `production.py`, running it twice, so a test failed when it ran
 first. Claude also wrongly said the region shows in the Sentry URL.
+
+## 2026-12-25 · #179 E2E tests (Playwright) and coverage review for M7
+
+**Task:** E2E tests for the M7 flows (the place search of the job form, the job map and
+"Near me"), a review of M7's coverage, and fixes for the bugs it finds.
+
+**My decisions:** Claude offered to add browser tests for account deletion and moderation;
+I kept only the two flows of the issue, because the others have no JavaScript and already
+have integration tests. The issue promised ↑ / ↓ / Esc in the place search, but the spec
+has only Enter and Tab + Enter, so I changed the issue to match what was built. The bug the
+review found got no issue of its own, because it is small: I fixed it in this branch in
+separate commits and rewrote the "Done when…" item to say so.
+
+**What went wrong:** I ran the new tests with `--headed`, and the "location refused" test
+failed: Chromium gave the position without the permission. Claude had relied on headless
+behaviour and changed the test to refuse inside the page. Two of the first E2E tests
+survived their mutation check (an empty form hid a sent Enter; without JavaScript the search
+field has no "Location" name) and were fixed. A test from #191 failed in random order: the
+lists sorted jobs at the same time in no fixed order, so a job could stand on two pages of
+the list. Two of the four reproducing tests passed with the bug and were dropped.
