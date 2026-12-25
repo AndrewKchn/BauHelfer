@@ -324,21 +324,18 @@ def test_a_successful_login_keeps_the_ip_counter(anna):
     assert log_in("anna@example.com", PASSWORD).non_field_errors() == [BLOCKED]
 
 
-def test_a_refused_try_is_not_counted(anna, clock):
-    """Tries during the block do not make it longer (D10).
+def test_a_refused_try_is_not_counted(anna):
+    """Tries at a blocked email do not count for the IP (D10).
 
-    1. Fail five times as Anna; 14 minutes later try five more times (refused)
-    2. Move the clock to 15 minutes after the first failure
-    3. Log in with the right password
-    4. Expect: the form is valid
+    Otherwise a script knocking at one blocked account would block everyone behind the same
+    IP (a dormitory Wi-Fi, D2).
+
+    1. From one IP fail five times as Bob (blocked), then try 26 more times as Bob
+    2. Log in as Anna with her right password from the same IP
+    3. Expect: the form is valid: only 5 failures counted for the IP, not 31
     """
-    for _ in range(5):
-        log_in("anna@example.com")
-    clock.forward(minutes=14)
-    for _ in range(5):
-        log_in("anna@example.com")
-
-    clock.forward(minutes=1, seconds=1)
+    for _ in range(31):
+        log_in("bob@example.com")
 
     assert log_in("anna@example.com", PASSWORD).is_valid()
 
