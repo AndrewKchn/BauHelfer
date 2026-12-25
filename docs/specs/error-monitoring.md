@@ -1,8 +1,8 @@
 # Spec: error monitoring on production with Sentry (#73)
 
-Status: **agreed**. I decided D1, D3, D5 and D8 on 2026-12-25 (my criteria: portfolio first,
-free plans only, and for now: see how Sentry works before tuning it). D2, D4, D6, D7 and D9
-are Claude's defaults, which I accepted on 2026-12-25, before any tests.
+Status: **agreed**. I decided D1, D3, D5, D8 and D10 on 2026-12-25 (my criteria: portfolio
+first, free plans only, and for now: see how Sentry works before tuning it). D2, D4, D6, D7
+and D9 are Claude's defaults, which I accepted on 2026-12-25, before any tests.
 
 Marks: **(mine, date)** — my decision; **(Claude's default, accepted)** — Claude's default
 that I accepted.
@@ -44,9 +44,9 @@ R4. `init` gets `environment="production"` and `release` = `RENDER_GIT_COMMIT`, 
 R5. `init` gets `traces_sample_rate=1.0`: every request is traced (D5).
 R6. The SDK's default data collection is kept, no `data_collection` argument (D3).
 R7. `render.yaml` lists `SENTRY_DSN` with `sync: false` (a secret, set in the dashboard).
-R8. `/sentry-check/` (URL name `sentry_check`) raises `ZeroDivisionError` for a superuser and
-    answers 404 to everyone else, logged in or not (D8). It exists in every settings
-    module, so a test can reach it; only production reports the error.
+R8. `/sentry-check/` (URL name `sentry_check`) raises `SentryCheckError` (D10) for a
+    superuser and answers 404 to everyone else, logged in or not (D8). It exists in every
+    settings module, so a test can reach it; only production reports the error.
 R9. Every test that loads `production.py` replaces `sentry_sdk.init` with a fake, so no test
     starts the real SDK (D9).
 
@@ -118,10 +118,18 @@ D8. **A permanent `/sentry-check/` for superusers only** (mine, 2026-12-25, opti
     temporary URL (it must be merged to be deployed, then a second PR removes it) and an
     event sent from the build command (every deploy uses quota, and it checks sending, not
     catching an error in a request). 404 for everyone else, so the page does not exist for
-    them. After a change to the Sentry settings I can check again in seconds.
+    them. After a change to the Sentry settings I can check again in seconds. The error it
+    raises: see D10.
 D9. **Tests never start the real SDK** (Claude's default, accepted): `sentry_sdk.init`
     patches Django and logging for the rest of the process, so the fixture that loads
     `production.py` replaces it with a fake that records its arguments.
+D10. **The check raises our own `SentryCheckError`, not `ZeroDivisionError`** (mine,
+    2026-12-25, my idea after the PR was ready; first built with `1 / 0`). The issue in
+    Sentry is titled "SentryCheckError: Test error from /sentry-check/, not a bug", so a
+    check is never mistaken for a real bug, nor grouped near a real division by zero. The
+    class lives next to the view in `config/views.py`. Not ignored in Sentry: the check
+    must still arrive.
+    Revisit when: the checks clutter Sentry's issue list (then `ignore_errors` or resolve).
 
 ## Known limitations (→ docs/SECURITY.md)
 
