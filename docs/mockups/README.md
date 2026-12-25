@@ -27,7 +27,7 @@ theme, full page, test data only. A ticket that changes a screen overwrites its 
 | --- | --- | --- | --- |
 | <img src="jobs-list.png" width="180" alt="Jobs list + filters"> | <img src="job-detail.png" width="180" alt="Job detail + apply"> | <img src="map.png" width="180" alt="Map, near me"> | <img src="my-applications.png" width="180" alt="My applications"> |
 | #18 | #19, #22, #32, #64 | #41, #42 | #25, #26 |
-| **Built:** <img src="built/jobs-list.png" width="180" alt="Jobs list as built"> | <img src="built/job-detail.png" width="180" alt="Job detail as built"> | not built yet | <img src="built/my-applications.png" width="180" alt="My applications as built"> |
+| **Built:** <img src="built/jobs-list.png" width="180" alt="Jobs list as built"> | <img src="built/job-detail.png" width="180" alt="Job detail as built"> | <img src="built/map.png" width="180" alt="Map as built"> | <img src="built/my-applications.png" width="180" alt="My applications as built"> |
 
 ## Employer: post a job, pick workers, chat, review
 
@@ -42,13 +42,14 @@ theme, full page, test data only. A ticket that changes a screen overwrites its 
 | Screen | Mockup | App | Decided in |
 | --- | --- | --- | --- |
 | Post a job | "From · To" | start time + hours | #15 (`docs/specs/job.md` D2) |
-| Post a job | district found on the map | district drop-down until geocoding (#41) | #16 |
+| Post a job | district found on the map ("Found on the map · Schwabing-West") | a search field "Postcode or place" with suggestions from the server (HTMX); the employer picks a district or a town, no geocoding | #16, #41 (`docs/specs/job-places.md` D1, D14, D17) |
+| Post a job, Jobs list | a district | a location: a Munich district or a town around Munich; the label says "Location" | #41 (D9) |
 | Post a job | rate "12,00" with a comma | a dot: the number field (`<input type="number">`) takes only a dot; the browser may show a comma in its own language. Kept in #97 | #16, #97 |
 | Post a job | photo tiles in the form | photos are added on the job's edit page, which opens after "Publish" at `#photos`; the form says so | #64 (D10, D13, D21) |
 | Post a job | an "Add" tile with a camera | a file field (several files) and an "Add photos" button | #64 (D14) |
-| Jobs list | district · date · time on one line | district on its own line (cut with "…"), date and time below | #18 (D8) |
+| Jobs list | district · date · time on one line | location on its own line (cut with "…"), date and time below | #18 (D8) |
 | Jobs list | "This week" | "Next 7 days" / "Next 30 days", counted from today | #18 (D12) |
-| Jobs list | filters change the list at once | a "Show" button next to the district, the page reloads | #18 (D9, D11) |
+| Jobs list | filters change the list at once | a "Show" button next to the location, the page reloads | #18 (D9, D11) |
 | Jobs list | phone only | on laptops (from 1024 px) the filters are a column on the left | #18 (D13) |
 | Jobs list | "No photo" tile | a hard-hat icon with "No photo" | #64 (D26) |
 | Job detail | "1 of 3 workers found" | "Needs 3 workers" until someone is accepted, then "1 of 3 workers found" | #19, #24 (`docs/specs/accept-reject.md` D10) |
@@ -60,7 +61,7 @@ theme, full page, test data only. A ticket that changes a screen overwrites its 
 | My jobs | one list | swipeable groups with status tabs | #20 (`docs/specs/my-jobs.md` D1, D2) |
 | My jobs | a status badge on the card | none: the tab above says it | #20 (D13) |
 | My jobs | "Demolition · Thu 22 Oct" on one line | the date on its own line under the job type | #20 (D9) |
-| My jobs | the district | the photo square, the address above the district | #20 (D3) |
+| My jobs | the district | the photo square, the address above the location | #20 (D3) |
 | My jobs | "Applications (3)" with the list in the card | "3 applications", a link to the job page; the job page shows the list to its employer instead of the employer card | #20, #23 (`docs/specs/applications-list.md` D15, D16) |
 | My jobs | Accept / Reject in the card | on the job page, in the owner's list | #24 (`docs/specs/accept-reject.md`, `applications-list.md` D15) |
 | My jobs | "Accept 2" | "Accept 2", or "Accept 1 of 2" when fewer places are left | #24 (D1) |
@@ -85,3 +86,9 @@ theme, full page, test data only. A ticket that changes a screen overwrites its 
 | Chat, dark mode | "translated from Ukrainian · original" in the footer | under the bubble "Translated from Ukrainian by AI · Show original", as for descriptions and applications | #36 (`docs/specs/chat-translation.md` D7) |
 | Chat, dark mode | "New messages load every few seconds" | "New messages appear every few seconds." | #35 (D14) |
 | Chat, dark mode | — | a "Chats" page and an unread count in the menu | #35 (D16) |
+| Map, near me | price markers spread at the jobs' addresses | one round marker per place with the number of its jobs; the prices are in the popup | #42 (`docs/specs/job-map.md` D3) |
+| Map, near me | a dashed circle of the radius around "me" | only the point "me"; no circle | #42 (D7) |
+| Map, near me | a card of the chosen job at the bottom of the map | a popup above the marker, one line per job | #42 (D3) |
+| Map, near me | "Schwabing-West · 1,2 km" | the distance to the centre of the job's place, not its address | #41, #42 (D5) |
+| Map, near me | "Near me", "within 5 km" and "6 jobs" above the map | the same, plus all the other filters of the list; a radius around a place too | #42 (D2, D10) |
+| Map, near me | the map right under "Near me" | on a phone the map stands under all the filters; from 1024 px the filters are a column on its left | #42 (D2) |
